@@ -84,13 +84,18 @@ return `<div class="row noprint"><select onchange="Mo=+this.value;R()">${M.map((
 /* পাঠক */
 function vR(){const e=ed?D.readers.find(r=>r.emp==ed):{};
 return `<h2>Reader Details</h2><div class=card><h3>${ed?'রিডার এডিট':'নতুন রিডার'}</h3>
-<input id=re placeholder="EMP ID" value="${E(e.emp||'')}" ${ed?'readonly':''}><input id=rn placeholder="নাম" value="${E(e.name||'')}"><input id=ra placeholder="ঠিকানা" value="${E(e.addr||'')}">
+<label>Emp No<input id=re placeholder="Emp No" value="${E(e.emp||'')}" ${ed?'readonly':''}></label>
+<label>Name<input id=rn placeholder="Name" value="${E(e.name||'')}"></label>
+<label>Address<input id=ra placeholder="Address" value="${E(e.addr||'')}"></label>
+<label>Personal Contact<input id=rc type=tel inputmode=tel placeholder="Personal Contact" value="${E(e.contact||'')}"></label>
+<label>Device ID<input id=rdv placeholder="Device ID" value="${E(e.deviceId||'')}"></label>
 <button class=p onclick=sR()>সেভ করুন</button>${ed?'<button onclick="ed=null;R()">বাতিল</button>':''}</div>`+
-rd().map(r=>`<div class="card li"><div><b>${E(r.emp)}</b> · ${E(r.name)}<br><details><summary>বিস্তারিত</summary><small>${E(r.addr||'ঠিকানা নেই')}</small></details></div><div><button onclick="ed='${E(r.emp)}';R();scrollTo(0,0)">এডিট</button><button class=d onclick="dR('${E(r.emp)}')">ডিলিট</button></div></div>`).join('')}
-function sR(){const emp=$('#re').value.trim().replace(/[^\w-]/g,''),name=$('#rn').value.trim(),addr=$('#ra').value.trim();
-if(!emp||!name)return alert('EMP ID আর নাম লিখুন');
-const i=D.readers.findIndex(r=>r.emp==emp);if(i>=0&&!ed)return alert('এই EMP ID আগে থেকেই আছে');
-if(i>=0)D.readers[i]={emp,name,addr};else D.readers.push({emp,name,addr});ed=null;save();R()}
+rd().map(r=>`<div class="card"><div class=li><div><b>${E(r.emp)}</b> · ${E(r.name)}</div><div><button onclick="ed='${E(r.emp)}';R();scrollTo(0,0)">এডিট</button><button class=d onclick="dR('${E(r.emp)}')">ডিলিট</button></div></div>
+<details><summary>বিস্তারিত</summary><small>Address: ${E(r.addr||'—')}<br>Personal Contact: ${E(r.contact||'—')}<br>Device ID: ${E(r.deviceId||'—')}</small></details></div>`).join('')}
+function sR(){const emp=$('#re').value.trim().replace(/[^\w-]/g,''),name=$('#rn').value.trim(),addr=$('#ra').value.trim(),contact=$('#rc').value.trim(),deviceId=$('#rdv').value.trim();
+if(!emp||!name)return alert('Emp No আর Name লিখুন');
+const i=D.readers.findIndex(r=>r.emp==emp);if(i>=0&&!ed)return alert('এই Emp No আগে থেকেই আছে');
+if(i>=0)D.readers[i]={...D.readers[i],emp,name,addr,contact,deviceId};else D.readers.push({emp,name,addr,contact,deviceId});ed=null;save();R()}
 function dR(emp){if(!confirm('এই রিডার আর তার সব মাসের এন্ট্রি মুছে যাবে। ঠিক আছে?'))return;
 D.readers=D.readers.filter(r=>r.emp!=emp);for(const k in D.entries)delete D.entries[k][emp];save();R()}
 
