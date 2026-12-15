@@ -46,22 +46,18 @@ tr.tot td{font-weight:700}
 .pb.s{height:8px;margin:4px 0}
 .rl{border-top:1px solid var(--b);padding:7px 0}.cg{color:var(--g)}.uw{color:var(--wt)}
 .dt th.nm{white-space:normal;min-width:96px}
-.print-tables{display:none}
 @page dr{size:A4 landscape;margin:8mm}
 @media print{
-.dprint{page:dr}.pt{display:block!important;font:700 20px system-ui,sans-serif;color:#1f6b4f;margin:0 0 2mm}
+.dprint{page:dr}.pt{display:block!important;font:700 18px system-ui,sans-serif;color:var(--g);margin:0}
 .tw{overflow:visible!important}.rlist{display:none}.ms>div,.pb,.pb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.screen-table{display:none!important}.print-tables{display:block!important}
-.dt{table-layout:fixed;width:100%;border-collapse:collapse}
-.dt th,.dt td,.dt td:nth-child(2),.dt th:nth-child(2){font-size:var(--pfs,8px);padding:2px 3px;white-space:normal;word-break:break-word;overflow:hidden}
+.dt{table-layout:fixed;width:100%}
+.dt th,.dt td,.dt td:nth-child(2),.dt th:nth-child(2){font-size:var(--pfs,7px);padding:1px 2px;white-space:normal;word-break:break-word;overflow:hidden}
 .dt th.dc{width:5.5%}.dt .sc{position:static}.dt td.sc{background:#fff}
-.dt tr.sm td,.dt tr.sm th{background:#e8f1ec!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dt tr.sm td{background:#e8f1ec!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .dt tr{page-break-inside:avoid}
-.dt-page{break-after:page;page-break-after:always}
-.dt-page:last-child{break-after:auto;page-break-after:auto}
-:root{--bg:#fff;--c:#fff;--t:#000;--b:#aeb8b2;--g:#1f6b4f;--s:#e8f1ec;--w:#fff3cd;--wt:#5c4400}
+:root{--bg:#fff;--c:#fff;--t:#000;--b:#000;--g:#1f6b4f;--s:#e8f1ec;--w:#fff3cd;--wt:#5c4400}
 body{padding:0}.nav,.top,.noprint,.banner{display:none!important}
-.card{border:0;padding:0}th,td{border:1px solid #aeb8b2!important}th{color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.card{border:0;padding:0}th,td{border:1px solid #000!important}th{color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
 <div id="v"></div>
 <script>
@@ -77,9 +73,7 @@ D=D||{readers:[],entries:{},bk:0};
 function mig(){if(D.cv>=2)return;const o=D.cyc||{},nc={};for(const k in o){let[y,m]=k.split('-').map(Number);m++;if(m>12){m=1;y++}nc[y+'-'+m]=o[k]}D.cyc=nc;D.cv=2}
 mig();
 const save=()=>{try{localStorage.setItem('rbt',JSON.stringify(D))}catch{alert('ডেটা সেভ করা যায়নি')}};
-const now=new Date();let T=-1;
-try{const savedTab=sessionStorage.getItem('rbt-active-tab');if(savedTab!==null&&Number.isInteger(+savedTab)&&+savedTab>=-1&&+savedTab<=6)T=+savedTab}catch{}
-let fr='',fm='',Yr=now.getFullYear(),Mo=now.getMonth(),ed=null,sel='';
+const now=new Date();let T=-1,fr='',fm='',Yr=now.getFullYear(),Mo=now.getMonth(),ed=null,sel='';
 const key=()=>Yr+'-'+(Mo+1),ents=()=>D.entries[key()]||{},
 rd=()=>[...D.readers].sort((a,b)=>String(a.emp).localeCompare(String(b.emp),'en',{numeric:true}));
 function c(e){const t=e.s+e.m;return{...e,t,u:e.a-t,sp:t?e.s/t*100:0,mp:t?e.m/t*100:0}}
@@ -90,18 +84,13 @@ return `<div class="row noprint"><select onchange="Mo=+this.value;R()">${M.map((
 /* পাঠক */
 function vR(){const e=ed?D.readers.find(r=>r.emp==ed):{};
 return `<h2>Reader Details</h2><div class=card><h3>${ed?'রিডার এডিট':'নতুন রিডার'}</h3>
-<label>Emp No<input id=re placeholder="Emp No" value="${E(e.emp||'')}" ${ed?'readonly':''}></label>
-<label>Name<input id=rn placeholder="Name" value="${E(e.name||'')}"></label>
-<label>Address<input id=ra placeholder="Address" value="${E(e.addr||'')}"></label>
-<label>Personal Contact<input id=rc type=tel inputmode=tel placeholder="Personal Contact" value="${E(e.contact||'')}"></label>
-<label>Device ID<input id=rdv placeholder="Device ID" value="${E(e.deviceId||'')}"></label>
+<input id=re placeholder="EMP ID" value="${E(e.emp||'')}" ${ed?'readonly':''}><input id=rn placeholder="নাম" value="${E(e.name||'')}"><input id=ra placeholder="ঠিকানা" value="${E(e.addr||'')}">
 <button class=p onclick=sR()>সেভ করুন</button>${ed?'<button onclick="ed=null;R()">বাতিল</button>':''}</div>`+
-rd().map(r=>`<div class="card"><div class=li><div><b>${E(r.emp)}</b> · ${E(r.name)}</div><div><button onclick="ed='${E(r.emp)}';R();scrollTo(0,0)">এডিট</button><button class=d onclick="dR('${E(r.emp)}')">ডিলিট</button></div></div>
-<details><summary>বিস্তারিত</summary><small>Address: ${E(r.addr||'—')}<br>Personal Contact: ${E(r.contact||'—')}<br>Device ID: ${E(r.deviceId||'—')}</small></details></div>`).join('')}
-function sR(){const emp=$('#re').value.trim().replace(/[^\w-]/g,''),name=$('#rn').value.trim(),addr=$('#ra').value.trim(),contact=$('#rc').value.trim(),deviceId=$('#rdv').value.trim();
-if(!emp||!name)return alert('Emp No আর Name লিখুন');
-const i=D.readers.findIndex(r=>r.emp==emp);if(i>=0&&!ed)return alert('এই Emp No আগে থেকেই আছে');
-if(i>=0)D.readers[i]={...D.readers[i],emp,name,addr,contact,deviceId};else D.readers.push({emp,name,addr,contact,deviceId});ed=null;save();R()}
+rd().map(r=>`<div class="card li"><div><b>${E(r.emp)}</b> · ${E(r.name)}<br><details><summary>বিস্তারিত</summary><small>${E(r.addr||'ঠিকানা নেই')}</small></details></div><div><button onclick="ed='${E(r.emp)}';R();scrollTo(0,0)">এডিট</button><button class=d onclick="dR('${E(r.emp)}')">ডিলিট</button></div></div>`).join('')}
+function sR(){const emp=$('#re').value.trim().replace(/[^\w-]/g,''),name=$('#rn').value.trim(),addr=$('#ra').value.trim();
+if(!emp||!name)return alert('EMP ID আর নাম লিখুন');
+const i=D.readers.findIndex(r=>r.emp==emp);if(i>=0&&!ed)return alert('এই EMP ID আগে থেকেই আছে');
+if(i>=0)D.readers[i]={emp,name,addr};else D.readers.push({emp,name,addr});ed=null;save();R()}
 function dR(emp){if(!confirm('এই রিডার আর তার সব মাসের এন্ট্রি মুছে যাবে। ঠিক আছে?'))return;
 D.readers=D.readers.filter(r=>r.emp!=emp);for(const k in D.entries)delete D.entries[k][emp];save();R()}
 
@@ -174,7 +163,7 @@ function vD(){const rs=rd(),H='<h2 class=noprint>Daily Reading Report</h2>';if(!
 if(!rs.find(r=>r.emp==dsel))dsel=rs[0].emp;
 const cy=(D.cyc||{})[dkey()]||{},ds=[];for(let d=new Date(DYr,DMo-1,18);d<=new Date(DYr,DMo,17);d.setDate(d.getDate()+1))ds.push(new Date(d));
 const td=new Date(),si=Math.max(ds.findIndex(d=>dk(d)==dk(td)),0),e=cy[dsel]||{},end=ds[ds.length-1],rg=fd(ds[0])+' – '+fd(end),gen=td.getDate()+' '+M[td.getMonth()]+' '+td.getFullYear();
-const B=rs.filter(r=>cy[r.emp]).map(r=>{const o=cy[r.emp],dd=o.d||{};return{nm:r.name,a:o.a,d:dd,dn:Object.values(dd).reduce((x,y)=>x+y,0)}});
+const B=rs.filter(r=>cy[r.emp]&&Number(cy[r.emp].a)>0).map(r=>{const o=cy[r.emp],dd=o.d||{};return{emp:r.emp,nm:r.name,a:Number(o.a)||0,d:dd,dn:Object.values(dd).reduce((x,y)=>x+(Number(y)||0),0)}});
 const T0={nm:'Total',a:0,dn:0,d:{}};B.forEach(g=>{T0.a+=g.a;T0.dn+=g.dn;for(const k in g.d)T0.d[k]=(T0.d[k]||0)+g.d[k]});
 const G=B.length>1?B.concat([T0]):B,pc=g=>g.a?g.dn/g.a*100:0,up=g=>g.a?Math.max(0,100-pc(g)):0,ub=g=>Math.max(0,g.a-g.dn);
 dtxt=`Daily Reading Report — ${rg}\nTotal: ${n(T0.a)} | Complete ${n(T0.dn)} (${p(pc(T0))}) | Unbill ${n(ub(T0))} (${p(up(T0))})\n\n`+B.map(g=>`${g.nm}: ${n(g.a)}, Complete ${n(g.dn)} (${p(pc(g))}), Unbill ${n(ub(g))} (${p(up(g))})`).join('\n');
@@ -183,15 +172,12 @@ const sc=B.length?`<div class=card><div class=li><b style="color:var(--g);font-s
 <div class=pb><i style="width:${Math.min(100,pc(T0))}%"></i></div>
 <div class=rlist><b>রিডার ধরে</b>${B.map(g=>`<div class=rl><div class=li><b>${E(g.nm)}</b><small>${n(g.a)}</small></div><div class="pb s"><i style="width:${Math.min(100,pc(g))}%"></i></div><div class=li><small class=cg>Complete ${n(g.dn)} (${p(pc(g))})</small><small class=uw>Unbill ${n(ub(g))} (${p(up(g))})</small></div></div>`).join('')}</div>
 <div class=noprint style="margin-top:8px"><button class=p onclick=pd()>⬇️ PDF সেভ</button><button onclick=sd()>↗️ শেয়ার</button></div></div>`:'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
-const fs=Math.max(6,Math.min(9,(1050/(3*Math.min(B.length,2)+5)-3)/3.2)).toFixed(1),
+const fs=Math.max(4,Math.min(8,(1050/(3*G.length+2)-3)/3.2)).toFixed(1),
 gc=g=>`<td>${n(g.a)}</td><td>${n(g.dn)}<br>${p(pc(g))}</td><td>${n(ub(g))}<br>${p(up(g))}</td>`,
-makeTable=groups=>`<table class=dt style="--pfs:${fs}px"><tr><th class="sc dc" rowspan=2>Date</th>${groups.map(g=>`<th class=nm colspan=3>${E(g.nm).toUpperCase()}</th>`).join('')}</tr>
-<tr>${groups.map(()=>'<th>Total<br>Allocation</th><th>Complete</th><th>Unbill</th>').join('')}</tr>
-<tr class=sm><th class=sc>Summary</th>${groups.map(gc).join('')}</tr>`+
-ds.map(d=>{const k=dk(d);return `<tr><td class=sc>${dlb(d)}</td>${groups.map(g=>`<td colspan=3>${g.d[k]!=null?n(g.d[k]):''}</td>`).join('')}</tr>`}).join('')+`</table>`,
-tb=G.length?makeTable(G):'',
-printGroups=B.length>2?Array.from({length:Math.ceil(B.length/2)},(_,i)=>B.slice(i*2,i*2+2).concat([T0])):G,
-ptb=printGroups.length?printGroups.map((groups,i)=>`<div class=dt-page>${i===0?'':`<div class=pt>Daily Reading Report — continued</div>`}${makeTable(groups)}</div>`).join(''):'';
+tb=G.length?`<table class=dt style="--pfs:${fs}px"><tr><th class="sc dc" rowspan=2>Date</th>${G.map(g=>`<th class=nm colspan=3>${E(g.nm).toUpperCase()}</th>`).join('')}</tr>
+<tr>${G.map(()=>'<th>Total<br>Allocation</th><th>Complete</th><th>Unbill</th>').join('')}</tr>
+<tr class=sm><th class=sc>Summary</th>${G.map(gc).join('')}</tr>`+
+ds.map(d=>{const k=dk(d);return `<tr><td class=sc>${dlb(d)}</td>${G.map(g=>`<td colspan=3>${g.d[k]!=null?n(g.d[k]):''}</td>`).join('')}</tr>`}).join('')+`</table>`:'';
 return H+pickD()+`<div class=dprint><div class=pt>Daily Reading Report</div>${sc}
 <div class="card noprint"><h3 style="margin:0 0 6px">রোজকার রিডিং এন্ট্রি</h3><select id=dr onchange="dsel=this.value;R()">${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==dsel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
 <label>Allocate Reading<input id=da type=number inputmode=numeric min=0 value="${e.a??''}" oninput=dc()></label>
@@ -199,7 +185,18 @@ return H+pickD()+`<div class=dprint><div class=pt>Daily Reading Report</div>${sc
 ${ds.map((d,i)=>`<label class=dl style="display:${i==si?'block':'none'}">Reading — ${lab(d)}<input class=dn data-d="${dk(d)}" type=number inputmode=numeric min=0 value="${(e.d||{})[dk(d)]??''}" oninput=dc()></label>`).join('')}
 <button onclick=dpv()>◀ Previous date</button><button onclick=dnx()>Next date ▶</button>
 <div id=dcv class=pv></div><button class=p onclick=sD()>Save</button></div>
-${B.length?`<div class=tw style="margin-top:10px"><div class=screen-table>${tb}</div><div class=print-tables>${ptb}</div></div>`:''}</div>`}
+<div class="card noprint" style="margin-top:12px">
+<h3 style="margin:0 0 10px">Reader-wise Review</h3>
+${B.length?B.map(g=>`<div class=rl style="margin:12px 0;padding:10px;border:1px solid var(--b);border-radius:10px">
+<div class=li><b>${E(g.emp)} · ${E(g.nm)}</b><b>${p(pc(g))} Complete</b></div>
+<div class=pb style="height:12px;margin:8px 0"><i style="width:${Math.min(100,pc(g))}%;background:var(--g)"></i></div>
+<div class=li style="gap:8px;flex-wrap:wrap">
+<small><b>Total Work:</b> ${n(g.a)}</small>
+<small class=cg><b>Complete:</b> ${n(g.dn)}</small>
+<small class=uw><b>Unbill:</b> ${n(ub(g))}</small>
+</div></div>`).join(''):`<small>এই রিপোর্টিং সময়ে যেসব Reader-কে Reading Allocate করা হয়েছে, শুধু তাদের Review এখানে দেখা যাবে।</small>`}
+</div>
+${B.length?`<div class=tw style="margin-top:10px">${tb}</div>`:''}</div>`}
 function sd(){if(navigator.share)navigator.share({title:'Daily Reading Report',text:dtxt}).catch(()=>{});else navigator.clipboard.writeText(dtxt).then(()=>alert('রিপোর্ট কপি হয়েছে'))}
 function pd(){const o=document.title;document.title='Daily-Reading-Report-'+M[DMo]+'-'+DYr;print();document.title=o}
 function ds1(){const i=+$('#dsd').value;document.querySelectorAll('.dl').forEach((l,j)=>l.style.display=j==i?'block':'none');document.querySelectorAll('.dn')[i].focus()}
@@ -230,8 +227,7 @@ let lastT=-1;
 function goH(){if(history.state&&history.state.p)history.back();else{T=-1;R();scrollTo(0,0)}}
 addEventListener('popstate',()=>{T=-1;R();scrollTo(0,0)});
 try{if(history.state&&history.state.p)history.replaceState(null,'')}catch{}
-function R(){try{sessionStorage.setItem('rbt-active-tab',String(T))}catch{}
-if(T>=0&&lastT<0){try{history.pushState({p:1},'')}catch{}}lastT=T;const old=!D.bk||Date.now()-D.bk>15*864e5,
+function R(){if(T>=0&&lastT<0){try{history.pushState({p:1},'')}catch{}}lastT=T;const old=!D.bk||Date.now()-D.bk>15*864e5,
 b=old&&(D.readers.length||Object.keys(D.entries).length)?`<div class="banner noprint">⚠️ ${D.bk?'১৫ দিনের বেশি হয়ে গেছে,':'এখনও'} ব্যাকআপ নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
 $('#v').innerHTML=(T>=0?'<div class="top noprint"><button onclick="goH()">← হোম</button></div>':'')+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD][T])();
 if(T==1)pv(1);if(T==6&&$('#dcv'))dc()}
