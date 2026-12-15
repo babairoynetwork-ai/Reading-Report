@@ -116,16 +116,17 @@ return `<h2>Chart — ${M[Mo]} ${Yr}</h2>`+pick()+
 x.map((o,i)=>`<div><span style="color:${COL[i%11]}">●</span> ${E(o.r.name)} — ${p(o.t/T0*100)}</div>`).join('')+`</div>`}
 
 /* ব্যাকআপ */
-function vB(){return `<h2>Backup &amp; Restore</h2><div class=card>শেষ ব্যাকআপ: <b>${D.bk?new Date(D.bk).toLocaleDateString('en-GB'):'এখনও নেওয়া হয়নি'}</b><br><small>প্রতি ১৫ দিনে একবার নিন। শেয়ার মেনু এলে "Drive" বেছে নিন, নইলে ফাইল ফোনে নামবে — পরে ড্রাইভে তুলে রাখুন।</small><br><button class=p onclick=ex()>ব্যাকআপ নিন</button></div>
-<div class=card><h3>রিস্টোর</h3><small>আগের ব্যাকআপ ফাইল বেছে নিন। বর্তমান ডেটা বদলে যাবে।</small><input type=file accept=".json,application/json" onchange=rs(this)></div>`}
-function ex(){const f=new File([JSON.stringify(D)],'reader-backup-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'}),
-ok=()=>{D.bk=Date.now();save();R()};
-if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).then(ok).catch(()=>{});
-else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();ok()}}
-function rs(f){const fr=new FileReader();fr.onload=()=>{try{const j=JSON.parse(fr.result);
-if(!Array.isArray(j.readers)||typeof j.entries!='object')throw 0;
-if(!confirm('বর্তমান সব ডেটা মুছে ব্যাকআপের ডেটা বসবে। এগিয়ে যাবেন?'))return;
-D={...j,bk:Date.now()};save();R()}catch{alert('এটা সঠিক ব্যাকআপ ফাইল নয়')}};fr.readAsText(f.files[0])}
+function vB(){return `<h2>Backup &amp; Restore</h2><div class=card>শেষ ব্যাকআপ: <b>${D.bk?new Date(D.bk).toLocaleDateString('en-GB'):'এখনও নেওয়া হয়নি'}</b><br><small>প্রতি ১৫ দিনে একবার নিন। যেকোনো একটা উপায়ে নিন, তারপর ফাইল/লেখা ড্রাইভ বা নিজের চ্যাটে রেখে দিন।</small><br>
+<button class=p onclick=ex()>ব্যাকআপ নিন (Share / Drive)</button><button onclick=dl()>ফাইল ডাউনলোড</button><button onclick=cp()>ব্যাকআপ কপি করুন</button></div>
+<div class=card><h3>রিস্টোর</h3><small>ফাইল বেছে নিন, অথবা কপি করা ব্যাকআপ লেখা পেস্ট করুন। বর্তমান ডেটা বদলে যাবে।</small><input type=file onchange=rs(this)>
+<textarea id=pt rows=3 placeholder="ব্যাকআপ লেখা এখানে পেস্ট করুন" style="width:100%;margin:4px 0;padding:9px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t)"></textarea><button onclick="ld($('#pt').value)">পেস্ট করা লেখা থেকে রিস্টোর</button></div>`}
+const bf=t=>new File([JSON.stringify(D)],'reader-backup-'+new Date().toISOString().slice(0,10)+'.json',{type:t}),bok=()=>{D.bk=Date.now();save();R()};
+function dl(){try{const f=bf('application/json'),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);alert('ফাইল ডাউনলোড হচ্ছে — Downloads ফোল্ডারে reader-backup-….json পাবেন');bok()}catch(e){alert('ডাউনলোড হয়নি: '+e.message+'\n"ব্যাকআপ কপি করুন" ব্যবহার করুন')}}
+function ex(){const f=bf('text/plain');if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).then(bok).catch(e=>{if(e.name!='AbortError'){alert('শেয়ার হয়নি ('+e.name+'), এখন ফাইল ডাউনলোড হচ্ছে');dl()}});else dl()}
+function cp(){const t=JSON.stringify(D);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{alert('ব্যাকআপ কপি হয়েছে। এবার Google Keep বা নিজের WhatsApp চ্যাটে পেস্ট করে রাখুন');bok()},()=>{const q=document.createElement('textarea');q.value=t;document.body.appendChild(q);q.select();const ok=document.execCommand('copy');q.remove();if(ok){alert('ব্যাকআপ কপি হয়েছে। নিজের চ্যাট বা Keep-এ পেস্ট করে রাখুন');bok()}else alert('কপি করা যায়নি')})}
+function ld(t){try{const j=JSON.parse(t);if(!Array.isArray(j.readers)||typeof j.entries!='object')throw 0;
+if(!confirm('বর্তমান সব ডেটা মুছে ব্যাকআপের ডেটা বসবে। এগিয়ে যাবেন?'))return;D={...j,bk:Date.now()};save();R()}catch{alert('এটা সঠিক ব্যাকআপ নয়')}}
+function rs(f){if(!f.files[0])return;const fr=new FileReader();fr.onload=()=>ld(fr.result);fr.readAsText(f.files[0])}
 
 /* Daily Reading Report */
 let dsel='';
