@@ -5,8 +5,8 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Reader Bill Tracker</title>
 <style>
-:root{--g:#1f6b4f;--bg:#f6f8f7;--c:#fff;--t:#1b2a24;--m:#6b7a73;--b:#d5ddd9;--r:#c0392b}
-@media(prefers-color-scheme:dark){:root{--g:#3fa77c;--bg:#121a17;--c:#1c2723;--t:#e6efeb;--m:#8fa098;--b:#2f3d37}}
+:root{--g:#1f6b4f;--bg:#f6f8f7;--c:#fff;--t:#1b2a24;--m:#6b7a73;--b:#d5ddd9;--r:#c0392b;--s:#e8f1ec}
+@media(prefers-color-scheme:dark){:root{--g:#3fa77c;--bg:#121a17;--c:#1c2723;--t:#e6efeb;--m:#8fa098;--b:#2f3d37;--s:#25352f}}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 system-ui,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--t);padding:0 12px 80px}
 h2,h3{margin:12px 0 8px;color:var(--g)}
@@ -34,7 +34,19 @@ tr.tot td{font-weight:700}
 .nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--c);border-top:1px solid var(--b);padding-bottom:env(safe-area-inset-bottom,0)}
 .nav button{flex:1;border:0;border-radius:0;margin:0;font-size:12px;background:none}
 .nav button.on{color:var(--g);font-weight:700}
+.dt th,.dt td,.dt td:nth-child(2),.dt th:nth-child(2){text-align:center;padding:4px 6px;font-size:12px;line-height:1.25}
+.dt .sc{position:sticky;left:0;z-index:2}.dt td.sc{background:var(--c);font-weight:700}
+.dt tr.sm td{background:var(--s);font-weight:700}
+.dsub{margin:6px 0}.pt{display:none}
+@page dr{size:A4 landscape;margin:8mm}
 @media print{
+.dprint{page:dr}.pt{display:block!important;font:700 18px system-ui,sans-serif;color:var(--g);margin:0}
+.tw{overflow:visible!important}
+.dt{table-layout:fixed;width:100%}
+.dt th,.dt td,.dt td:nth-child(2),.dt th:nth-child(2){font-size:var(--pfs,7px);padding:1px 2px;white-space:normal;word-break:break-word;overflow:hidden}
+.dt th.dc{width:5.5%}.dt .sc{position:static}.dt td.sc{background:#fff}
+.dt tr.sm td{background:#e8f1ec!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dt tr{page-break-inside:avoid}
 :root{--bg:#fff;--c:#fff;--t:#000;--b:#000;--g:#1f6b4f}
 body{padding:0}.nav,.top,.noprint,.banner{display:none!important}
 .card{border:0;padding:0}th,td{border:1px solid #000!important}th{color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -49,6 +61,9 @@ g=id=>+($('#'+id).value)||0,
 COL=['#1f6b4f','#e08e0b','#2f6fb5','#a23b72','#6c8e23','#c0392b','#16a2a8','#7a5ccf','#b5651d','#4d6b7a','#d1478d'];
 let D;try{D=JSON.parse(localStorage.getItem('rbt'))}catch{}
 D=D||{readers:[],entries:{},bk:0};
+/* ডেলি রিপোর্টের মাস এখন সাইকেল শেষ হওয়া মাস (যেমন জানুয়ারি = ১৮ ডিসেম্বর → ১৭ জানুয়ারি) — পুরনো ডেটা নতুন নিয়মে সরানো */
+function mig(){if(D.cv>=2)return;const o=D.cyc||{},nc={};for(const k in o){let[y,m]=k.split('-').map(Number);m++;if(m>12){m=1;y++}nc[y+'-'+m]=o[k]}D.cyc=nc;D.cv=2}
+mig();
 const save=()=>{try{localStorage.setItem('rbt',JSON.stringify(D))}catch{alert('ডেটা সেভ করা যায়নি')}};
 const now=new Date();let T=-1,fr='',fm='',Yr=now.getFullYear(),Mo=now.getMonth(),ed=null,sel='';
 const key=()=>Yr+'-'+(Mo+1),ents=()=>D.entries[key()]||{},
@@ -125,36 +140,48 @@ function dl(){try{const f=bf('application/json'),a=document.createElement('a');a
 function ex(){const f=bf('text/plain');if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).then(bok).catch(e=>{if(e.name!='AbortError'){alert('শেয়ার হয়নি ('+e.name+'), এখন ফাইল ডাউনলোড হচ্ছে');dl()}});else dl()}
 function cp(){const t=JSON.stringify(D);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{alert('ব্যাকআপ কপি হয়েছে। এবার Google Keep বা নিজের WhatsApp চ্যাটে পেস্ট করে রাখুন');bok()},()=>{const q=document.createElement('textarea');q.value=t;document.body.appendChild(q);q.select();const ok=document.execCommand('copy');q.remove();if(ok){alert('ব্যাকআপ কপি হয়েছে। নিজের চ্যাট বা Keep-এ পেস্ট করে রাখুন');bok()}else alert('কপি করা যায়নি')})}
 function ld(t){try{const j=JSON.parse(t);if(!Array.isArray(j.readers)||typeof j.entries!='object')throw 0;
-if(!confirm('বর্তমান সব ডেটা মুছে ব্যাকআপের ডেটা বসবে। এগিয়ে যাবেন?'))return;D={...j,bk:Date.now()};save();R()}catch{alert('এটা সঠিক ব্যাকআপ নয়')}}
+if(!confirm('বর্তমান সব ডেটা মুছে ব্যাকআপের ডেটা বসবে। এগিয়ে যাবেন?'))return;D={...j,bk:Date.now()};mig();save();R()}catch{alert('এটা সঠিক ব্যাকআপ নয়')}}
 function rs(f){if(!f.files[0])return;const fr=new FileReader();fr.onload=()=>ld(fr.result);fr.readAsText(f.files[0])}
 
 /* Daily Reading Report */
 let dsel='';
-const dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),lab=d=>d.getDate()+' '+M[d.getMonth()].slice(0,3);
-function vD(){const rs=rd(),H='<h2>Daily Reading Report</h2>';if(!rs.length)return H+'<div class=card>আগে "Reader Details" ট্যাবে রিডার যোগ করুন।</div>';
+const dd0=new Date();let DYr=dd0.getFullYear(),DMo=dd0.getMonth()+(dd0.getDate()>=18?1:0);if(DMo>11){DMo=0;DYr++}
+const dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),lab=d=>d.getDate()+' '+M[d.getMonth()].slice(0,3),
+dlb=d=>String(d.getDate()).padStart(2,'0')+' '+M[d.getMonth()].slice(0,3),fd=d=>lab(d)+' '+d.getFullYear(),dkey=()=>DYr+'-'+(DMo+1);
+function pickD(){let y='';for(let i=2024;i<=now.getFullYear()+1;i++)y+=`<option ${i==DYr?'selected':''}>${i}</option>`;
+return `<div class="row noprint"><select onchange="DMo=+this.value;R()">${M.map((m,i)=>`<option value=${i} ${i==DMo?'selected':''}>${m}</option>`).join('')}</select><select onchange="DYr=+this.value;R()">${y}</select></div>`}
+function vD(){const rs=rd(),H='<h2 class=noprint>Daily Reading Report</h2>';if(!rs.length)return H+'<div class=card>আগে "Reader Details" ট্যাবে রিডার যোগ করুন।</div>';
 if(!rs.find(r=>r.emp==dsel))dsel=rs[0].emp;
-const cy=(D.cyc||{})[key()]||{},ds=[];for(let d=new Date(Yr,Mo,18);d<=new Date(Yr,Mo+1,17);d.setDate(d.getDate()+1))ds.push(new Date(d));
-const si=Math.max(ds.findIndex(d=>dk(d)==dk(new Date())),0),e=cy[dsel]||{},end=ds[ds.length-1],A={a:0,d:0};
-const tr=rs.filter(r=>cy[r.emp]).map(r=>{const o=cy[r.emp],dn=Object.values(o.d||{}).reduce((x,y)=>x+y,0),cp=o.a?dn/o.a*100:0;A.a+=o.a;A.d+=dn;
-return `<tr onclick="dsel='${E(r.emp)}';R();scrollTo(0,0)"><td>${E(r.name)}</td><td>${n(o.a)}</td><td>${n(dn)}</td><td>${p(cp)}</td><td>${p(Math.max(0,100-cp))}</td></tr>`}).join(''),tc=A.a?A.d/A.a*100:0;
-return H+pick()+`<small>${lab(ds[0])} ${Yr} → ${lab(end)} ${end.getFullYear()}</small>
-<div class="card noprint"><select id=dr onchange="dsel=this.value;R()">${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==dsel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
+const cy=(D.cyc||{})[dkey()]||{},ds=[];for(let d=new Date(DYr,DMo-1,18);d<=new Date(DYr,DMo,17);d.setDate(d.getDate()+1))ds.push(new Date(d));
+const td=new Date(),si=Math.max(ds.findIndex(d=>dk(d)==dk(td)),0),e=cy[dsel]||{},end=ds[ds.length-1];
+const G=rs.filter(r=>cy[r.emp]).map(r=>{const o=cy[r.emp],dd=o.d||{};return{nm:r.name,a:o.a,d:dd,dn:Object.values(dd).reduce((x,y)=>x+y,0)}});
+if(G.length>1){const t={nm:'Total',a:0,dn:0,d:{}};G.forEach(g=>{t.a+=g.a;t.dn+=g.dn;for(const k in g.d)t.d[k]=(t.d[k]||0)+g.d[k]});G.push(t)}
+const gc=g=>{const cp=g.a?g.dn/g.a*100:0;return `<td>${n(g.a)}</td><td>${n(g.dn)}<br>${p(cp)}</td><td>${n(Math.max(0,g.a-g.dn))}<br>${p(g.a?Math.max(0,100-cp):0)}</td>`},
+fs=Math.max(4,Math.min(8,(1050/(3*G.length+2)-3)/3.2)).toFixed(1),
+tb=G.length?`<table class=dt style="--pfs:${fs}px"><tr><th class="sc dc" rowspan=2>Date</th>${G.map(g=>`<th colspan=3>${E(g.nm).toUpperCase()}</th>`).join('')}</tr>
+<tr>${G.map(()=>'<th>Total Allocation</th><th>Complete</th><th>Unbill</th>').join('')}</tr>
+<tr class=sm><th class=sc>Summary</th>${G.map(gc).join('')}</tr>`+
+ds.map(d=>{const k=dk(d);return `<tr><td class=sc>${dlb(d)}</td>${G.map(g=>`<td colspan=3>${g.d[k]!=null?n(g.d[k]):''}</td>`).join('')}</tr>`}).join('')+`</table>`:'';
+return H+pickD()+`<div class="card noprint"><select id=dr onchange="dsel=this.value;R()">${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==dsel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
 <label>Allocate Reading<input id=da type=number inputmode=numeric min=0 value="${e.a??''}" oninput=dc()></label>
 <label>Date<select id=dsd onchange=ds1()>${ds.map((d,i)=>`<option value=${i} ${i==si?'selected':''}>${lab(d)}${(e.d||{})[dk(d)]!=null?' ✓':''}</option>`).join('')}</select></label>
 ${ds.map((d,i)=>`<label class=dl style="display:${i==si?'block':'none'}">Reading — ${lab(d)}<input class=dn data-d="${dk(d)}" type=number inputmode=numeric min=0 value="${(e.d||{})[dk(d)]??''}" oninput=dc()></label>`).join('')}
-<button onclick=dnx()>Next date ▶</button>
+<button onclick=dpv()>◀ Previous date</button><button onclick=dnx()>Next date ▶</button>
 <div id=dcv class=pv></div><button class=p onclick=sD()>Save</button></div>
-<div class=card><h3>Summary — ${lab(ds[0])} to ${lab(end)}</h3><div class=tw><table><tr><th>Reader</th><th>Allocate</th><th>Done</th><th>Complete %</th><th>Unbill %</th></tr>${tr}<tr class=tot><td>Total</td><td>${n(A.a)}</td><td>${n(A.d)}</td><td>${p(tc)}</td><td>${p(A.a?Math.max(0,100-tc):0)}</td></tr></table></div><button class=noprint onclick=print()>⬇️ PDF সেভ</button></div>`}
+<div class=dprint><div class=pt>Daily Reading Report</div><div class=dsub><small>${fd(ds[0])} – ${fd(end)} · Generated: ${td.getDate()} ${M[td.getMonth()]} ${td.getFullYear()}</small></div>
+${G.length?`<div class=tw>${tb}</div>`:'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>'}</div>${G.length?'<button class="noprint p" onclick=pd()>⬇️ PDF সেভ</button>':''}`}
+function pd(){const o=document.title;document.title='Daily-Reading-Report-'+M[DMo]+'-'+DYr;print();document.title=o}
 function ds1(){const i=+$('#dsd').value;document.querySelectorAll('.dl').forEach((l,j)=>l.style.display=j==i?'block':'none');document.querySelectorAll('.dn')[i].focus()}
+function dpv(){const q=$('#dsd');if(q.selectedIndex>0){q.selectedIndex--;ds1()}}
 function dnx(){const q=$('#dsd');if(q.selectedIndex<q.options.length-1){q.selectedIndex++;ds1()}}
 function dc(){const a=g('da'),s=[...document.querySelectorAll('.dn')].reduce((x,i)=>x+(+i.value||0),0),cp=a?s/a*100:0;
 $('#dcv').innerHTML=`Done <b>${n(s)}</b> / ${n(a)} · Complete <b>${p(cp)}</b> · Unbill <b>${p(Math.max(0,100-cp))}</b>`+(a&&s>a?' <span class=w>⚠️ Allocate-এর চেয়ে বেশি</span>':'')}
 function sD(){const a=g('da');if(!a)return alert('Allocate Reading লিখুন');const d={};
 document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.value});
-((D.cyc??={})[key()]??={})[$('#dr').value]={a,d};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
+((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
 /* হোম */
-function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button onclick="T=${t[2]};R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 3 · 15 Dec 2026</small></p>`}
+function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button onclick="T=${t[2]};R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 4 · 15 Dec 2026</small></p>`}
 
 /* সার্চ */
 function vS(){const f=k=>k.split('-').reduce((y,m)=>y*100+ +m),keys=Object.keys(D.entries).sort((a,b)=>f(b)-f(a)),ml=k=>{const q=k.split('-');return M[q[1]-1]+' '+q[0]};
