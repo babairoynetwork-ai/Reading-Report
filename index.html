@@ -163,7 +163,7 @@ function vD(){const rs=rd(),H='<h2 class=noprint>Daily Reading Report</h2>';if(!
 if(!rs.find(r=>r.emp==dsel))dsel=rs[0].emp;
 const cy=(D.cyc||{})[dkey()]||{},ds=[];for(let d=new Date(DYr,DMo-1,18);d<=new Date(DYr,DMo,17);d.setDate(d.getDate()+1))ds.push(new Date(d));
 const td=new Date(),si=Math.max(ds.findIndex(d=>dk(d)==dk(td)),0),e=cy[dsel]||{},end=ds[ds.length-1],rg=fd(ds[0])+' – '+fd(end),gen=td.getDate()+' '+M[td.getMonth()]+' '+td.getFullYear();
-const B=rs.filter(r=>cy[r.emp]&&Number(cy[r.emp].a)>0).map(r=>{const o=cy[r.emp],dd=o.d||{};return{emp:r.emp,nm:r.name,a:Number(o.a)||0,d:dd,dn:Object.values(dd).reduce((x,y)=>x+(Number(y)||0),0)}});
+const B=rs.filter(r=>cy[r.emp]).map(r=>{const o=cy[r.emp],dd=o.d||{};return{nm:r.name,a:o.a,d:dd,dn:Object.values(dd).reduce((x,y)=>x+y,0)}});
 const T0={nm:'Total',a:0,dn:0,d:{}};B.forEach(g=>{T0.a+=g.a;T0.dn+=g.dn;for(const k in g.d)T0.d[k]=(T0.d[k]||0)+g.d[k]});
 const G=B.length>1?B.concat([T0]):B,pc=g=>g.a?g.dn/g.a*100:0,up=g=>g.a?Math.max(0,100-pc(g)):0,ub=g=>Math.max(0,g.a-g.dn);
 dtxt=`Daily Reading Report — ${rg}\nTotal: ${n(T0.a)} | Complete ${n(T0.dn)} (${p(pc(T0))}) | Unbill ${n(ub(T0))} (${p(up(T0))})\n\n`+B.map(g=>`${g.nm}: ${n(g.a)}, Complete ${n(g.dn)} (${p(pc(g))}), Unbill ${n(ub(g))} (${p(up(g))})`).join('\n');
@@ -185,18 +185,13 @@ return H+pickD()+`<div class=dprint><div class=pt>Daily Reading Report</div>${sc
 ${ds.map((d,i)=>`<label class=dl style="display:${i==si?'block':'none'}">Reading — ${lab(d)}<input class=dn data-d="${dk(d)}" type=number inputmode=numeric min=0 value="${(e.d||{})[dk(d)]??''}" oninput=dc()></label>`).join('')}
 <button onclick=dpv()>◀ Previous date</button><button onclick=dnx()>Next date ▶</button>
 <div id=dcv class=pv></div><button class=p onclick=sD()>Save</button></div>
+${B.length?`<div class=tw style="margin-top:10px">${tb}</div>`:''}
 <div class="card noprint" style="margin-top:12px">
-<h3 style="margin:0 0 10px">Reader-wise Review</h3>
-${B.length?B.map(g=>`<div class=rl style="margin:12px 0;padding:10px;border:1px solid var(--b);border-radius:10px">
-<div class=li><b>${E(g.emp)} · ${E(g.nm)}</b><b>${p(pc(g))} Complete</b></div>
-<div class=pb style="height:12px;margin:8px 0"><i style="width:${Math.min(100,pc(g))}%;background:var(--g)"></i></div>
-<div class=li style="gap:8px;flex-wrap:wrap">
-<small><b>Total Work:</b> ${n(g.a)}</small>
-<small class=cg><b>Complete:</b> ${n(g.dn)}</small>
-<small class=uw><b>Unbill:</b> ${n(ub(g))}</small>
-</div></div>`).join(''):`<small>এই রিপোর্টিং সময়ে যেসব Reader-কে Reading Allocate করা হয়েছে, শুধু তাদের Review এখানে দেখা যাবে।</small>`}
-</div>
-${B.length?`<div class=tw style="margin-top:10px">${tb}</div>`:''}</div>`}
+<h3 style="margin:0 0 8px">Saved Report History</h3>
+<small>আগে Save করা রিপোর্ট খুলে তথ্য Edit করে আবার Save করতে পারবে।</small>
+${Object.keys(D.cyc||{}).length?Object.keys(D.cyc||{}).sort((a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return by-ay||bm-am}).map(k=>{const [y,m]=k.split('-').map(Number),items=Object.entries(D.cyc[k]||{}),count=items.length;return `<div class=rl><div class=li><b>${M[m-1]} ${y}</b><small>${count} Reader</small></div><button onclick="loadDailyCycle('${k}')">Open / Edit</button></div>`}).join(''):'<small>এখনও কোনো Saved Report নেই।'}
+</div></div>`}
+function loadDailyCycle(k){const q=k.split('-').map(Number);DYr=q[0];DMo=q[1]-1;const entries=Object.keys((D.cyc||{})[k]||{});if(entries.length)dsel=entries[0];R();scrollTo(0,0)}
 function sd(){if(navigator.share)navigator.share({title:'Daily Reading Report',text:dtxt}).catch(()=>{});else navigator.clipboard.writeText(dtxt).then(()=>alert('রিপোর্ট কপি হয়েছে'))}
 function pd(){const o=document.title;document.title='Daily-Reading-Report-'+M[DMo]+'-'+DYr;print();document.title=o}
 function ds1(){const i=+$('#dsd').value;document.querySelectorAll('.dl').forEach((l,j)=>l.style.display=j==i?'block':'none');document.querySelectorAll('.dn')[i].focus()}
@@ -206,7 +201,7 @@ function dc(){const a=g('da'),s=[...document.querySelectorAll('.dn')].reduce((x,
 $('#dcv').innerHTML=`Done <b>${n(s)}</b> / ${n(a)} · Complete <b>${p(cp)}</b> · Unbill <b>${p(Math.max(0,100-cp))}</b>`+(a&&s>a?' <span class=w>⚠️ Allocate-এর চেয়ে বেশি</span>':'')}
 function sD(){const a=g('da');if(!a)return alert('Allocate Reading লিখুন');const d={};
 document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.value});
-((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
+((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
 /* হোম */
 function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button onclick="T=${t[2]};R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 5 · 15 Dec 2026</small></p>`}
