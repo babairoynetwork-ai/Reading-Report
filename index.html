@@ -77,7 +77,9 @@ D=D||{readers:[],entries:{},bk:0};
 function mig(){if(D.cv>=2)return;const o=D.cyc||{},nc={};for(const k in o){let[y,m]=k.split('-').map(Number);m++;if(m>12){m=1;y++}nc[y+'-'+m]=o[k]}D.cyc=nc;D.cv=2}
 mig();
 const save=()=>{try{localStorage.setItem('rbt',JSON.stringify(D))}catch{alert('ডেটা সেভ করা যায়নি')}};
-const now=new Date();let T=-1,fr='',fm='',Yr=now.getFullYear(),Mo=now.getMonth(),ed=null,sel='';
+const now=new Date();let T=-1;
+try{const savedTab=sessionStorage.getItem('rbt-active-tab');if(savedTab!==null&&Number.isInteger(+savedTab)&&+savedTab>=-1&&+savedTab<=6)T=+savedTab}catch{}
+let fr='',fm='',Yr=now.getFullYear(),Mo=now.getMonth(),ed=null,sel='';
 const key=()=>Yr+'-'+(Mo+1),ents=()=>D.entries[key()]||{},
 rd=()=>[...D.readers].sort((a,b)=>String(a.emp).localeCompare(String(b.emp),'en',{numeric:true}));
 function c(e){const t=e.s+e.m;return{...e,t,u:e.a-t,sp:t?e.s/t*100:0,mp:t?e.m/t*100:0}}
@@ -228,7 +230,8 @@ let lastT=-1;
 function goH(){if(history.state&&history.state.p)history.back();else{T=-1;R();scrollTo(0,0)}}
 addEventListener('popstate',()=>{T=-1;R();scrollTo(0,0)});
 try{if(history.state&&history.state.p)history.replaceState(null,'')}catch{}
-function R(){if(T>=0&&lastT<0){try{history.pushState({p:1},'')}catch{}}lastT=T;const old=!D.bk||Date.now()-D.bk>15*864e5,
+function R(){try{sessionStorage.setItem('rbt-active-tab',String(T))}catch{}
+if(T>=0&&lastT<0){try{history.pushState({p:1},'')}catch{}}lastT=T;const old=!D.bk||Date.now()-D.bk>15*864e5,
 b=old&&(D.readers.length||Object.keys(D.entries).length)?`<div class="banner noprint">⚠️ ${D.bk?'১৫ দিনের বেশি হয়ে গেছে,':'এখনও'} ব্যাকআপ নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
 $('#v').innerHTML=(T>=0?'<div class="top noprint"><button onclick="goH()">← হোম</button></div>':'')+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD][T])();
 if(T==1)pv(1);if(T==6&&$('#dcv'))dc()}
