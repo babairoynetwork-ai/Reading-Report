@@ -86,11 +86,13 @@ function vR(){const e=ed?D.readers.find(r=>r.emp==ed):{};
 return `<h2>Reader Details</h2><div class=card><h3>${ed?'রিডার এডিট':'নতুন রিডার'}</h3>
 <input id=re placeholder="EMP ID" value="${E(e.emp||'')}" ${ed?'readonly':''}><input id=rn placeholder="নাম" value="${E(e.name||'')}"><input id=ra placeholder="ঠিকানা" value="${E(e.addr||'')}"><input id=rc type=tel inputmode=tel placeholder="পার্সোনাল কন্ট্যাক্ট" value="${E(e.ph||'')}"><input id=rv placeholder="ডিভাইস নাম্বার" value="${E(e.dev||'')}">
 <button class=p onclick=sR()>সেভ করুন</button>${ed?'<button onclick="ed=null;R()">বাতিল</button>':''}</div>`+
-rd().map(r=>`<div class="card li"><div><b>${E(r.emp)}</b> · ${E(r.name)}<br><details><summary>বিস্তারিত</summary><small>ঠিকানা: ${E(r.addr||'নেই')}<br>পার্সোনাল কন্ট্যাক্ট: ${r.ph?`<a style="color:var(--g)" href="tel:${E(r.ph.replace(/[^\d+]/g,''))}">${E(r.ph)}</a>`:'নেই'}<br>ডিভাইস নাম্বার: ${E(r.dev||'নেই')}</small></details></div><div><button onclick="ed='${E(r.emp)}';R();scrollTo(0,0)">এডিট</button><button class=d onclick="dR('${E(r.emp)}')">ডিলিট</button></div></div>`).join('')}
-function sR(){const emp=$('#re').value.trim().replace(/[^\w-]/g,''),name=$('#rn').value.trim(),addr=$('#ra').value.trim(),ph=$('#rc').value.trim(),dev=$('#rv').value.trim();
+rd().map(r=>`<div class="card li"><div><b>${E(r.emp)}</b> · ${E(r.name)}<br><details><summary>বিস্তারিত</summary><small>ঠিকানা: ${E(r.addr||'নেই')}<br>পার্সোনাল কন্ট্যাক্ট: ${r.ph?`<a style="color:var(--g)" href="tel:${E(r.ph.replace(/[^\d+]/g,''))}">${E(r.ph)}</a>`:'নেই'}<br>ডিভাইস নাম্বার: ${E(r.dev||'নেই')}</small></details></div><div><button onclick="eR(${D.readers.indexOf(r)})">এডিট</button><button class=d onclick="dRi(${D.readers.indexOf(r)})">ডিলিট</button></div></div>`).join('')}
+function sR(){const emp=ed!=null?ed:$('#re').value.trim().replace(/[^\w-]/g,''),name=$('#rn').value.trim(),addr=$('#ra').value.trim(),ph=$('#rc').value.trim(),dev=$('#rv').value.trim();
 if(!emp||!name)return alert('EMP ID আর নাম লিখুন');
 const i=D.readers.findIndex(r=>r.emp==emp);if(i>=0&&!ed)return alert('এই EMP ID আগে থেকেই আছে');
 if(i>=0)D.readers[i]={emp,name,addr,ph,dev};else D.readers.push({emp,name,addr,ph,dev});ed=null;save();R()}
+function eR(i){const r=D.readers[i];if(!r)return;ed=r.emp;R();scrollTo(0,0)}
+function dRi(i){const r=D.readers[i];if(r)dR(r.emp)}
 function dR(emp){if(!confirm('এই রিডার আর তার সব মাসের এন্ট্রি মুছে যাবে। ঠিক আছে?'))return;
 D.readers=D.readers.filter(r=>r.emp!=emp);for(const k in D.entries)delete D.entries[k][emp];save();R()}
 
@@ -204,7 +206,7 @@ document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.v
 ((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
 /* হোম */
-function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button onclick="T=${t[2]};R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 6 · 16 Dec 2026</small></p>`}
+function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button onclick="T=${t[2]};R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 7 · 16 Dec 2026</small></p>`}
 
 /* সার্চ */
 function vS(){const f=k=>k.split('-').reduce((y,m)=>y*100+ +m),keys=Object.keys(D.entries).sort((a,b)=>f(b)-f(a)),ml=k=>{const q=k.split('-');return M[q[1]-1]+' '+q[0]};
