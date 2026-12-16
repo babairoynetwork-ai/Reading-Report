@@ -228,8 +228,19 @@ async function claimOwner(){
 }
 
 /* Reader Details */
-function vR(){const e=ed?D.readers.find(r=>r.emp==ed):{};
-return `<h2>Reader Details</h2><div class=card><h3>${ed?'Edit Reader':'New Reader'}</h3>
+let admRSel=false;
+async function pickAdmCCC(id){
+  if(!id){admRSel=false;R();return}
+  const off=ALL_OFF.find(o=>o.id===id);
+  await loadOffice(id,off?off.officeName:id,off?off.pmUid:'');
+  admRSel=true;showR=true;ed=null;R();
+}
+function vR(){
+  const isOwn=UP&&UP.role==='owner';
+  const cccBox=isOwn?`<div class=card><label>CCC Name (Total CCC: ${ALL_OFF.length})<select onchange="pickAdmCCC(this.value)"><option value="">-- Select CCC --</option>${ALL_OFF.map(o=>`<option value="${E(o.id)}" ${admRSel&&o.id===OID?'selected':''}>${E(o.officeName||o.id)}</option>`).join('')}</select></label></div>`:'';
+  if(isOwn&&!admRSel)return `<h2>Reader Details</h2>${cccBox}`;
+  const e=ed?D.readers.find(r=>r.emp==ed):{};
+  return `<h2>Reader Details</h2>${cccBox}<div class=card><h3>${ed?'Edit Reader':'New Reader'}</h3>
 <input id=re placeholder="EMP ID" value="${E(e.emp||'')}" ${ed?'readonly':''}><input id=rn placeholder="Name" value="${E(e.name||'')}"><input id=ra placeholder="Address" value="${E(e.addr||'')}"><input id=rc type=tel inputmode=tel placeholder="Personal Contact" value="${E(e.ph||'')}"><input id=rv placeholder="Device Number" value="${E(e.dev||'')}">
 <button class=p onclick=sR()>Save</button>${ed?'<button onclick="ed=null;R()">Cancel</button>':''}</div>
 <div class=card><button class=p onclick="showR=!showR;R()">${showR?'Hide Reader Details':'Show Reader Details'}</button></div>`+
@@ -580,7 +591,7 @@ function vH(){
   const hdrHtml=isOwn?'Admin':isPM?'PM<br><small style="font-size:14px;font-weight:400">(Project Manager)</small>':E(ORG);
   return `<div class=ubadge><span>👤 ${E(UP.name||CU.email)}</span><span><span id=syncst style="margin-right:6px">${SYNC_ST}</span><button onclick="doLogout()" style="padding:4px 8px;margin:0;font-size:12px">Logout</button></span></div>
   <div class=home><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
-  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${i==4&&bdue()?'due':''}" style="background:${c}" onclick="T=${i};showR=false;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
+  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${i==4&&bdue()?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
   <div class=hf><span>Version 23 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
 }
