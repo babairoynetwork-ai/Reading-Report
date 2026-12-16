@@ -478,7 +478,6 @@ function vManage(){
     <input id=pmnm placeholder="Project Manager Name">
     <input id=pmem type=email placeholder="Email ID">
     <input id=pmph type=tel inputmode=tel placeholder="Phone Number">
-    <input id=pmpw type=password placeholder="Password (min 6 chars; blank = Phone Number)">
     <button class=p id=pmbtn onclick=createPM()>Create Project Manager</button>
   </div>`:''}
   <div class=card><h3>CCC Admin Creation</h3>
@@ -487,7 +486,6 @@ function vManage(){
     <input id=nuph type=tel inputmode=tel placeholder="Admin Phone Number">
     <input id=nucc placeholder="CCC Name (e.g. (CHANDKURI CCC))">
     ${pmDrop}
-    <input id=nupw type=password placeholder="Password (blank = Phone Number)">
     <button class=p id=cubtn onclick=createCCCAdmin()>Create CCC Admin</button>
   </div>
   <div class=sum>
@@ -503,20 +501,20 @@ function vManage(){
   </div>`;
 }
 async function createPM(){
-  const nm=$('#pmnm').value.trim(), em=$('#pmem').value.trim(), ph=$('#pmph').value.trim(), pw=$('#pmpw').value||ph;
-  if(!nm||!em||!ph||pw.length<6)return alert('Enter Name, Email ID, and valid Phone Number / Password (min 6 chars)');
+  const nm=$('#pmnm').value.trim(), em=$('#pmem').value.trim(), ph=$('#pmph').value.trim(), pw=ph;
+  if(!nm||!em||ph.length<6)return alert('Enter Name, Email ID, and valid Phone Number (min 6 digits)');
   const btn=$('#pmbtn');btn.disabled=true;btn.textContent='Creating...';
   try{
     const sec=firebase.apps.find(a=>a.name==='Secondary')||firebase.initializeApp(firebaseConfig,'Secondary');
     const cred=await sec.auth().createUserWithEmailAndPassword(em,pw);
     await db.collection('users').doc(cred.user.uid).set({name:nm,email:em,phone:ph,role:'pm',officeId:'',officeName:''});
     await sec.auth().signOut();
-    await refreshHierarchyLists();R();alert(`Project Manager created!\nEmail: ${em}\nPassword: ${pw}`);
+    await refreshHierarchyLists();R();alert(`Project Manager Created!\n\nName: ${nm}\nUsername (Email ID): ${em}\nPassword (Phone Number): ${ph}`);
   }catch(e){alert('Error: '+e.message);btn.disabled=false;btn.textContent='Create Project Manager'}
 }
 async function createCCCAdmin(){
-  const nm=$('#cunm').value.trim(), em=$('#nuem').value.trim(), ph=$('#nuph').value.trim(), cc=$('#nucc').value.trim(), pw=$('#nupw').value||ph;
-  if(!nm||!em||!ph||!cc||pw.length<6)return alert('Enter Admin Name, Email ID, Phone Number, and CCC Name (min 6 chars for password)');
+  const nm=$('#cunm').value.trim(), em=$('#nuem').value.trim(), ph=$('#nuph').value.trim(), cc=$('#nucc').value.trim(), pw=ph;
+  if(!nm||!em||ph.length<6||!cc)return alert('Enter Admin Name, Email ID, valid Phone Number (min 6 digits), and CCC Name');
   const pmUid=UP.role==='owner'&&$('#cupm')?$('#cupm').value:CU.uid;
   const oid=cc.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||('ccc_'+Date.now());
   const btn=$('#cubtn');btn.disabled=true;btn.textContent='Creating...';
@@ -534,7 +532,7 @@ async function createCCCAdmin(){
     await sec.auth().signOut();
     await refreshHierarchyLists();
     if(!OID)await loadOffice(oid,cc,pmUid);
-    R();alert(`CCC Admin created!\nCCC: ${cc}\nEmail: ${em}\nPassword: ${pw}`);
+    R();alert(`CCC Admin Created!\n\nName: ${nm}\nCCC: ${cc}\nUsername (Email ID): ${em}\nPassword (Phone Number): ${ph}`);
   }catch(e){alert('Error: '+e.message);btn.disabled=false;btn.textContent='Create CCC Admin'}
 }
 async function delAppUser(uid){
