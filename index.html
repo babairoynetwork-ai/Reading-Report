@@ -65,6 +65,7 @@ tr.tot td{font-weight:700}
 .auth-box{max-width:400px;margin:36px auto}
 .ubadge{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--s);border:1px solid var(--b);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
 .pw-wrap{position:relative}.pw-wrap input{padding-right:42px}.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;padding:6px;margin:0;color:var(--m);display:inline-flex;align-items:center;justify-content:center;width:auto}
+.csave{display:inline-flex;align-items:center;justify-content:center;padding:5px 7px;margin:0 6px 0 0;background:var(--s);color:var(--g);border:1px solid var(--g);border-radius:8px;width:auto}
 @page dr{size:A4 landscape;margin:8mm}
 @media print{
 .ov{display:none!important}
@@ -130,6 +131,25 @@ const save=()=>{
   db.collection('offices').doc(OID).set(payload,{merge:true}).then(()=>{SYNC_ST='☁️ Synced';updSync()}).catch(e=>{SYNC_ST='⚠️ Sync error';updSync();console.error(e)})
 };
 function updSync(){const el=$('#syncst');if(el)el.textContent=SYNC_ST}
+const CS_BTN='<button type=button class=csave onclick="cloudSave()" title="Save All Data to Cloud" aria-label="Save All Data to Cloud"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/></svg></button>';
+async function cloudSave(){
+  if(!CU||!UP)return;
+  SYNC_ST='⏳ Saving...';updSync();
+  try{
+    if(OID){
+      try{localStorage.setItem('rbt_'+OID,JSON.stringify(D))}catch{}
+      const payload={...D,officeName:ORG,updatedAt:new Date().toISOString()};
+      if(O_PM)payload.pmUid=O_PM;
+      await db.collection('offices').doc(OID).set(payload,{merge:true});
+    }
+    if(UP.role==='owner'||UP.role==='pm')await refreshHierarchyLists();
+    SYNC_ST='☁️ Synced';updSync();
+    alert('All data saved to cloud successfully!');
+  }catch(e){
+    SYNC_ST='⚠️ Sync error';updSync();
+    alert('Cloud save failed: '+e.message);
+  }
+}
 
 const now=new Date();let T=-1,fr='',fm='',Yr=now.getFullYear(),Mo=now.getMonth(),ed=null,sel='',showR=false;
 const key=()=>Yr+'-'+(Mo+1),ents=()=>D.entries[key()]||{},
@@ -607,11 +627,11 @@ function vH(){
   }
   const sw=isSup&&ALL_OFF.length?`<div class=card style="text-align:left;margin-top:8px"><label>Active CCC (Supply Office)<select onchange="switchOffice(this.value)">${ALL_OFF.map(o=>`<option value="${E(o.id)}" ${o.id===OID?'selected':''}>${E(o.officeName||o.id)}</option>`).join('')}</select></label>${isPM?`<small>CCC Admins Created: <b>${ALL_USR.filter(u=>u.role==='ccc').length}</b></small>`:''}</div>`:'';
   const hdrHtml=isOwn?'Admin':isPM?'PM<br><small style="font-size:14px;font-weight:400">(Project Manager)</small>':E(ORG);
-  return `<div class=ubadge><span>👤 ${E(UP.name||CU.email)}</span><span><span id=syncst style="margin-right:6px">${SYNC_ST}</span><button onclick="doLogout()" style="padding:4px 8px;margin:0;font-size:12px">Logout</button></span></div>
+  return `<div class=ubadge><span>👤 ${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center">${CS_BTN}<span id=syncst style="margin-right:6px">${SYNC_ST}</span><button onclick="doLogout()" style="padding:4px 8px;margin:0;font-size:12px">Logout</button></span></div>
   <div class=home><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
   <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${i==4&&bdue()?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;pmNWSel=false;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
-  <div class=hf><span>Version 24 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
+  <div class=hf><span>Version 25 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
 }
 setInterval(()=>{const el=$('#hdt');if(el)el.textContent=fmtDT()},1000);
 
@@ -772,7 +792,7 @@ function R(){
   if(T>=0&&lastT<0){try{history.pushState({p:1},'')}catch{}}lastT=T;try{sessionStorage.setItem('rbtT',T)}catch{}
   const old=bdue(),
   b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
-  const top=T>=0?`<div class="top noprint"><button class=hb onclick="goH()" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><small id=syncst>${SYNC_ST}</small></div>`:'';
+  const top=T>=0?`<div class="top noprint"><button class=hb onclick="goH()" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><span style="display:inline-flex;align-items:center">${CS_BTN}<small id=syncst>${SYNC_ST}</small></span></div>`:'';
   $('#v').innerHTML=top+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails][T])();
   if(T==1)pv(1);if(T==6&&$('#dcv'))dc();
 }
