@@ -38,6 +38,9 @@ tr.tot td{font-weight:700}
 .dt .sc{position:sticky;left:0;z-index:2}.dt td.sc{background:var(--c);font-weight:700}
 .dt tr.sm td{background:var(--s);font-weight:700}
 .pt{display:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs button{width:100%;margin:0}
+.hb{display:inline-flex;padding:8px 10px;color:var(--g)}
+.dy td:first-child,.dy th:first-child{text-align:left}.dy td:nth-child(2),.dy th:nth-child(2){text-align:right}
 .ms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .ms>div{border-radius:8px;padding:10px;font-size:13px}.ms b{display:block;font-size:20px;font-weight:600;line-height:1.3}
 .ms .t{grid-column:span 2;background:var(--bg)}.ms .t b{font-size:22px}
@@ -55,6 +58,7 @@ tr.tot td{font-weight:700}
 .bub{background:var(--s);border-radius:12px 12px 2px 12px;padding:10px 12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
 @page dr{size:A4 landscape;margin:8mm}
 @media print{
+.pt.org{text-align:center;font-size:20px;margin-bottom:4px}.dprint>.pt,.rp h2{text-align:center}
 .dprint{page:dr}.pt{display:block!important;font:700 18px system-ui,sans-serif;color:var(--g);margin:0}
 .tw{overflow:visible!important}.rlist{display:none}.ms>div,.pb,.pb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .dt{table-layout:fixed;width:100%}
@@ -76,6 +80,7 @@ body{padding:0}.nav,.top,.noprint,.banner{display:none!important}
 </style></head><body>
 <div id="v"></div>
 <script>
+const ORG='(CHANDKURI CCC)';
 const $=s=>document.querySelector(s),
 M=['January','February','March','April','May','June','July','August','September','October','November','December'],
 E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
@@ -132,7 +137,7 @@ function dE(emp){if(!confirm('এই এন্ট্রি মুছবেন?')
 function tots(x){const o=x.reduce((q,w)=>({a:q.a+w.a,s:q.s+w.s,m:q.m+w.m}),{a:0,s:0,m:0});return c(o)}
 function vRp(){const x=rows();if(!x.length)return `<h2>Report</h2>`+pick()+'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
 const t=tots(x),d=`${now.getDate()} ${M[now.getMonth()]} ${now.getFullYear()}`;
-return `<h2>Reader Bill Report — ${M[Mo]} ${Yr}</h2>`+pick()+
+return `<div class="pt org">${ORG}</div><div class=rp><h2>Reader Bill Report — ${M[Mo]} ${Yr}</h2></div>`+pick()+
 `<div class=noprint><button class=p onclick=pr()>⬇️ PDF সেভ</button><button onclick=xr()>📊 Excel সেভ</button></div>
 <small>তৈরি: ${d}</small>
 <div class=sum><div>মোট বরাদ্দ<b>${n(t.a)}</b></div><div>Unbill<b>${n(t.u)}</b></div><div>Spot বিল %<b>${p(t.sp)}</b></div><div>Manual বিল %<b>${p(t.mp)}</b></div></div>
@@ -153,14 +158,14 @@ let cs=0;for(const c of C)cs+=c.length;
 const e=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(fs.length),...u16(fs.length),...u32(cs),...u32(o),0,0]);
 return new Blob([...L,...C,e],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 function xml(v){return String(v).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'')}
-function xsheet(rows,w){const cl=i=>String.fromCharCode(65+i);
+function xsheet(rows,w,hr){const cl=i=>String.fromCharCode(65+i);
 const sd=rows.map((r,ri)=>`<row r="${ri+1}">`+r.map((c,ci)=>{const a=cl(ci)+(ri+1);
 return typeof c.v=='number'?`<c r="${a}" s="${c.s}"><v>${c.v}</v></c>`:`<c r="${a}" s="${c.s}" t="inlineStr"><is><t>${xml(c.v)}</t></is></c>`}).join('')+'</row>').join('');
-return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((x,i)=>`<col min="${i+1}" max="${i+1}" width="${x}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData></worksheet>`}
-function xbook(name,rows,w){const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${hr}" topLeftCell="A${hr+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((x,i)=>`<col min="${i+1}" max="${i+1}" width="${x}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData><mergeCells count="${hr-1}">${Array.from({length:hr-1},(_,i)=>`<mergeCell ref="A${i+1}:${cl(w.length-1)}${i+1}"/>`).join('')}</mergeCells></worksheet>`}
+function xbook(name,rows,w,hr){const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const bd='<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>';
 const xf=(nf,f,fl,al)=>`<xf numFmtId="${nf}" fontId="${f}" fillId="${fl}" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"${al?' applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>':'/>'}`;
-const st=X+`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F6B4F"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F1EC"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8">${xf(0,0,0)}${xf(0,2,2,1)}${xf(3,0,0)}${xf(164,0,0)}${xf(0,0,0)}${xf(0,1,3)}${xf(3,1,3)}${xf(164,1,3)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+const st=X+`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F6B4F"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F1EC"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9">${xf(0,0,0)}${xf(0,2,2,1)}${xf(3,0,0)}${xf(164,0,0)}${xf(0,0,0)}${xf(0,1,3)}${xf(3,1,3)}${xf(164,1,3)}${xf(0,3,0,1)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 const nm=name.replace(/[\\\/\?\*\[\]:]/g,'').slice(0,31)||'Report';
 return xzip([
 {n:'[Content_Types].xml',d:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
@@ -168,13 +173,13 @@ return xzip([
 {n:'xl/workbook.xml',d:X+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xml(nm)}" sheetId="1" r:id="rId1"/></sheets></workbook>`},
 {n:'xl/_rels/workbook.xml.rels',d:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
 {n:'xl/styles.xml',d:st},
-{n:'xl/worksheets/sheet1.xml',d:xsheet(rows,w)}])}
+{n:'xl/worksheets/sheet1.xml',d:xsheet(rows,w,hr)}])}
 function xr(){const x=rows();if(!x.length)return alert('এই মাসে কোনো এন্ট্রি নেই');
 try{const t=tots(x),H=['EMP No.','Reader Name','Allocated','Spot','Manual','Unbill','Total bill','Spot %','Manual %'];
-const rw=[H.map(v=>({v,s:1}))];
+const rw=[ORG,`Reader Bill Report — ${M[Mo]} ${Yr}`].map(t=>H.map((_,i)=>({v:i?'':t,s:8})));rw.push(H.map(v=>({v,s:1})));
 x.forEach(o=>rw.push([{v:String(o.r.emp),s:4},{v:o.r.name,s:4},{v:o.a,s:2},{v:o.s,s:2},{v:o.m,s:2},{v:o.u,s:2},{v:o.t,s:2},{v:o.sp/100,s:3},{v:o.mp/100,s:3}]));
 rw.push([{v:'',s:5},{v:'TOTAL',s:5},{v:t.a,s:6},{v:t.s,s:6},{v:t.m,s:6},{v:t.u,s:6},{v:t.t,s:6},{v:t.sp/100,s:7},{v:t.mp/100,s:7}]);
-const f=xbook(`${M[Mo]} ${Yr}`,rw,[10,26,11,10,10,10,11,10,11]),nm=`Reader-Report-${M[Mo]}-${Yr}.xlsx`,a=document.createElement('a');
+const f=xbook(`${M[Mo]} ${Yr}`,rw,[10,26,11,10,10,10,11,10,11],3),nm=`Reader-Report-${M[Mo]}-${Yr}.xlsx`,a=document.createElement('a');
 a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);
 alert('Excel ফাইল ডাউনলোড হচ্ছে — Downloads ফোল্ডারে '+nm+' পাবেন')}catch(e){alert('Excel বানানো যায়নি: '+e.message)}}
 
@@ -249,7 +254,7 @@ tb=G.length?`<table class=dt style="--pfs:${fs}px"><tr><th class="sc dc" rowspan
 <tr>${G.map(()=>'<th>Total<br>Allocation</th><th>Complete</th><th>Unbill</th>').join('')}</tr>
 <tr class=sm><th class=sc>Summary</th>${G.map(gc).join('')}</tr>`+sch+
 ds.map(d=>{const k=dk(d);return `<tr><td class=sc>${dlb(d)}</td>${G.map(g=>`<td colspan=3>${g.d[k]!=null?n(g.d[k]):''}</td>`).join('')}</tr>`}).join('')+`</table>`:'';
-return H+pickD()+`<div class=dprint><div class=pt>Daily Reading Report</div>${sc}${wp}
+return H+pickD()+`<div class=dprint><div class="pt org">${ORG}</div><div class=pt>Daily Reading Report</div>${sc}${wp}
 <div class="card noprint"><h3 style="margin:0 0 6px">রোজকার রিডিং এন্ট্রি</h3><select id=dr onchange="dsel=this.value;R()">${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==dsel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
 <label>Allocate Reading<input id=da type=number inputmode=numeric min=0 value="${e.a??''}" oninput=dc()></label>
 <label>Date<select id=dsd onchange=ds1()>${ds.map((d,i)=>`<option value=${i} ${i==si?'selected':''}>${lab(d)}${(e.d||{})[dk(d)]!=null?' ✓':''}</option>`).join('')}</select></label>
@@ -285,19 +290,29 @@ document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.v
 ((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
 /* হোম */
-function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button onclick="T=${t[2]};R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 10 · 16 Dec 2026</small></p>`}
+function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button onclick="T=${t[2]};R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 11 · 16 Dec 2026</small></p>`}
 
 /* সার্চ */
-function vS(){const f=k=>k.split('-').reduce((y,m)=>y*100+ +m),keys=Object.keys(D.entries).sort((a,b)=>f(b)-f(a)),ml=k=>{const q=k.split('-');return M[q[1]-1]+' '+q[0]};
-const x=[];keys.forEach(k=>{if(fm&&k!=fm)return;for(const emp in D.entries[k]){if(fr&&emp!=fr)continue;const r=D.readers.find(q=>q.emp==emp);if(r)x.push({k,r,...c(D.entries[k][emp])})}});
+let stab='m';try{if(sessionStorage.getItem('rbtS')=='d')stab='d'}catch{}
+function stb(t){stab=t;try{sessionStorage.setItem('rbtS',t)}catch{}R()}
+const kv=k=>k.split('-').reduce((y,m)=>y*100+ +m),ml=k=>{const q=k.split('-');return M[q[1]-1]+' '+q[0]},
+skeys=o=>Object.keys(o||{}).filter(k=>Object.keys(o[k]).length);
+function vS(){const keys=[...new Set([...skeys(D.entries),...skeys(D.cyc)])].sort((a,b)=>kv(b)-kv(a)),
+dm=fm||skeys(D.cyc).sort((a,b)=>kv(b)-kv(a))[0]||keys[0]||'',cur=stab=='d'?dm:fm;
+return `<h2>Search &amp; Filter</h2><div class=tabs><button class="${stab=='m'?'p':''}" onclick="stb('m')">Monthly Report</button><button class="${stab=='d'?'p':''}" onclick="stb('d')">Daily Reading Report</button></div>
+<div class=card><label>মাস দিয়ে<select onchange="fm=this.value;R()">${stab=='m'?'<option value="">সব মাস</option>':keys.length?'':'<option value="">কোনো মাস নেই</option>'}${keys.map(k=>`<option value="${k}" ${k==cur?'selected':''}>${ml(k)}</option>`).join('')}</select></label>
+<label>রিডার দিয়ে<select onchange="fr=this.value;R()"><option value="">সব রিডার (All Reader)</option>${rd().map(r=>`<option value="${E(r.emp)}" ${r.emp==fr?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select></label>
+<button onclick="fr='';fm='';R()">ফিল্টার মুছুন</button></div>`+(stab=='m'?sM(keys):sDy(dm))}
+function sM(keys){const x=[];keys.forEach(k=>{if(fm&&k!=fm)return;for(const emp in D.entries[k]){if(fr&&emp!=fr)continue;const r=D.readers.find(q=>q.emp==emp);if(r)x.push({k,r,...c(D.entries[k][emp])})}});
 const t=tots(x);
-return `<h2>Search &amp; Filter</h2><div class=card><label>রিডার দিয়ে<select onchange="fr=this.value;R()"><option value="">সব রিডার</option>${rd().map(r=>`<option value="${E(r.emp)}" ${r.emp==fr?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select></label>
-<label>মাস দিয়ে<select onchange="fm=this.value;R()"><option value="">সব মাস</option>${keys.map(k=>`<option value="${k}" ${k==fm?'selected':''}>${ml(k)}</option>`).join('')}</select></label>
-<button onclick="fr='';fm='';R()">ফিল্টার মুছুন</button></div>
-<div class=sum><div>এন্ট্রি<b>${x.length}</b></div><div>মোট বরাদ্দ<b>${n(t.a)}</b></div><div>Spot %<b>${p(t.sp)}</b></div><div>Manual %<b>${p(t.mp)}</b></div></div>
+return `<div class=sum><div>এন্ট্রি<b>${x.length}</b></div><div>মোট বরাদ্দ<b>${n(t.a)}</b></div><div>Spot %<b>${p(t.sp)}</b></div><div>Manual %<b>${p(t.mp)}</b></div></div>
 <div class=tw><table><tr><th>মাস</th><th>Reader</th><th>Alloc</th><th>Spot</th><th>Man.</th><th>Spot %</th><th>Man. %</th></tr>`+
 x.map(o=>`<tr><td>${ml(o.k)}</td><td>${E(o.r.name)}</td><td>${n(o.a)}</td><td>${n(o.s)}</td><td>${n(o.m)}</td><td>${p(o.sp)}</td><td>${p(o.mp)}</td></tr>`).join('')+
 `<tr class=tot><td></td><td>Total</td><td>${n(t.a)}</td><td>${n(t.s)}</td><td>${n(t.m)}</td><td>${p(t.sp)}</td><td>${p(t.mp)}</td></tr></table></div>`}
+function sDy(k){const cy=(D.cyc||{})[k]||{},x=rd().filter(r=>cy[r.emp]&&(!fr||r.emp==fr)).map(r=>{const o=cy[r.emp],dn=Object.values(o.d||{}).reduce((a,b)=>a+b,0);return{r,a:o.a,dn,u:Math.max(0,o.a-dn)}});
+if(!x.length)return '<div class=card>এই বাছাইয়ে কোনো Daily Reading এন্ট্রি নেই।</div>';
+const t=x.reduce((q,o)=>({a:q.a+o.a,dn:q.dn+o.dn,u:q.u+o.u}),{a:0,dn:0,u:0}),row=(nm,o,cl)=>`<tr${cl}><td>${nm}</td><td>${n(o.a)}</td><td>${n(o.dn)}</td><td>${n(o.u)}</td></tr>`;
+return `<div class=sum><div>মোট বরাদ্দ<b>${n(t.a)}</b></div><div>বাকি<b>${n(t.u)}</b></div></div><div class=tw><table class=dy><tr><th>Reader</th><th>Alloc</th><th>Complete</th><th>বাকি</th></tr>`+x.map(o=>row(E(o.r.name),o,'')).join('')+row('Total',t,' class=tot')+'</table></div>'}
 
 let lastT=-1;
 function goH(){if(history.state&&history.state.p)history.back();else{T=-1;R();scrollTo(0,0)}}
@@ -305,7 +320,7 @@ addEventListener('popstate',()=>{T=-1;R();scrollTo(0,0)});
 try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=6){T=s;lastT=s}else history.replaceState(null,'')}}catch{}
 function R(){if(T>=0&&lastT<0){try{history.pushState({p:1},'')}catch{}}lastT=T;try{sessionStorage.setItem('rbtT',T)}catch{}const old=!D.bk||Date.now()-D.bk>15*864e5,
 b=old&&(D.readers.length||Object.keys(D.entries).length)?`<div class="banner noprint">⚠️ ${D.bk?'১৫ দিনের বেশি হয়ে গেছে,':'এখনও'} ব্যাকআপ নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
-$('#v').innerHTML=(T>=0?'<div class="top noprint"><button onclick="goH()">← হোম</button></div>':'')+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD][T])();
+$('#v').innerHTML=(T>=0?'<div class="top noprint"><button class=hb onclick="goH()" aria-label="হোম" title="হোম"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button></div>':'')+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD][T])();
 if(T==1)pv(1);if(T==6&&$('#dcv'))dc()}
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(T<0)R()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
