@@ -116,29 +116,29 @@ function vE(){const rs=rd(),en=ents();if(!rs.length)return '<div class=card>আ�
 if(!rs.find(r=>r.emp==sel))sel=rs[0].emp;
 return `<h2>Monthly Report</h2>`+pick()+`<div class=card><select id=er onchange=pv(1)>${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==sel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
 <div class=g2><label>মোট বরাদ্দ<input id=ea type=number inputmode=numeric min=0 oninput=pv()></label><label>Spot বিল<input id=es type=number inputmode=numeric min=0 oninput=pv()></label>
-<label>Manual বিল<input id=em type=number inputmode=numeric min=0 oninput=pv()></label><label>Extra<input id=ex type=number inputmode=numeric min=0 oninput=pv()></label></div>
+<label>Manual বিল<input id=em type=number inputmode=numeric min=0 oninput=pv()></label></div>
 <div id=pvw class=pv></div><button class=p onclick=sE()>সেভ করুন</button></div>`+
-rs.filter(r=>en[r.emp]).map(r=>{const o=en[r.emp];return `<div class="card li" onclick="sel='${E(r.emp)}';R();scrollTo(0,0)"><div><b>${E(r.emp)}</b> ${E(r.name)}<br><small>বরাদ্দ ${n(o.a)} · Spot ${n(o.s)} · Manual ${n(o.m)} · Extra ${n(o.x)}</small></div><button class=d onclick="event.stopPropagation();dE('${E(r.emp)}')">✕</button></div>`}).join('')}
+rs.filter(r=>en[r.emp]).map(r=>{const o=en[r.emp];return `<div class="card li" onclick="sel='${E(r.emp)}';R();scrollTo(0,0)"><div><b>${E(r.emp)}</b> ${E(r.name)}<br><small>বরাদ্দ ${n(o.a)} · Spot ${n(o.s)} · Manual ${n(o.m)}</small></div><button class=d onclick="event.stopPropagation();dE('${E(r.emp)}')">✕</button></div>`}).join('')}
 function pv(f){const r=$('#er');if(!r)return;sel=r.value;
-if(f){const e=ents()[sel]||{};['a','s','m','x'].forEach(k=>$('#e'+k).value=e[k]??'')}
-const a=g('ea'),s=g('es'),m=g('em'),o=c({a,s,m,x:g('ex')});
+if(f){const e=ents()[sel]||{};['a','s','m'].forEach(k=>$('#e'+k).value=e[k]??'')}
+const a=g('ea'),s=g('es'),m=g('em'),o=c({a,s,m});
 $('#pvw').innerHTML=o.t>a?'<span class=w>⚠️ Spot + Manual বরাদ্দের চেয়ে বেশি</span>':`মোট বিল <b>${n(o.t)}</b> · Unbill <b>${n(o.u)}</b> · Spot <b>${p(o.sp)}</b> · Manual <b>${p(o.mp)}</b>`}
-function sE(){const r=$('#er').value,a=g('ea'),s=g('es'),m=g('em'),x=g('ex');
+function sE(){const r=$('#er').value,a=g('ea'),s=g('es'),m=g('em');
 if(s+m>a)return alert('Spot + Manual বরাদ্দের বেশি হতে পারে না');
-(D.entries[key()]??={})[r]={a,s,m,x};save();const l=rd(),i=l.findIndex(q=>q.emp==r);sel=(l[i+1]||l[i]).emp;R()}
+(D.entries[key()]??={})[r]={a,s,m};save();const l=rd(),i=l.findIndex(q=>q.emp==r);sel=(l[i+1]||l[i]).emp;R()}
 function dE(emp){if(!confirm('এই এন্ট্রি মুছবেন?'))return;delete D.entries[key()][emp];save();R()}
 
 /* রিপোর্ট */
-function tots(x){const o=x.reduce((q,w)=>({a:q.a+w.a,s:q.s+w.s,m:q.m+w.m,x:q.x+w.x}),{a:0,s:0,m:0,x:0});return c(o)}
+function tots(x){const o=x.reduce((q,w)=>({a:q.a+w.a,s:q.s+w.s,m:q.m+w.m}),{a:0,s:0,m:0});return c(o)}
 function vRp(){const x=rows();if(!x.length)return `<h2>Report</h2>`+pick()+'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
 const t=tots(x),d=`${now.getDate()} ${M[now.getMonth()]} ${now.getFullYear()}`;
 return `<h2>Reader Bill Report — ${M[Mo]} ${Yr}</h2>`+pick()+
 `<div class=noprint><button class=p onclick=pr()>⬇️ PDF সেভ</button><button onclick=xr()>📊 Excel সেভ</button></div>
 <small>তৈরি: ${d}</small>
 <div class=sum><div>মোট বরাদ্দ<b>${n(t.a)}</b></div><div>Unbill<b>${n(t.u)}</b></div><div>Spot বিল %<b>${p(t.sp)}</b></div><div>Manual বিল %<b>${p(t.mp)}</b></div></div>
-<div class=tw><table><tr><th>EMP</th><th>Reader</th><th>Alloc</th><th>Spot</th><th>Man.</th><th>Extra</th><th>Spot %</th><th>Man. %</th></tr>`+
-x.map(o=>`<tr><td>${E(o.r.emp)}</td><td>${E(o.r.name)}</td><td>${n(o.a)}</td><td>${n(o.s)}</td><td>${n(o.m)}</td><td>${n(o.x)}</td><td>${p(o.sp)}</td><td>${p(o.mp)}</td></tr>`).join('')+
-`<tr class=tot><td></td><td>Total</td><td>${n(t.a)}</td><td>${n(t.s)}</td><td>${n(t.m)}</td><td>${n(t.x)}</td><td>${p(t.sp)}</td><td>${p(t.mp)}</td></tr></table></div>`}
+<div class=tw><table><tr><th>EMP</th><th>Reader</th><th>Alloc</th><th>Spot</th><th>Man.</th><th>Spot %</th><th>Man. %</th></tr>`+
+x.map(o=>`<tr><td>${E(o.r.emp)}</td><td>${E(o.r.name)}</td><td>${n(o.a)}</td><td>${n(o.s)}</td><td>${n(o.m)}</td><td>${p(o.sp)}</td><td>${p(o.mp)}</td></tr>`).join('')+
+`<tr class=tot><td></td><td>Total</td><td>${n(t.a)}</td><td>${n(t.s)}</td><td>${n(t.m)}</td><td>${p(t.sp)}</td><td>${p(t.mp)}</td></tr></table></div>`}
 function pr(){const o=document.title;document.title=`Reader-Report-${M[Mo]}-${Yr}`;print();document.title=o}
 /* Excel (.xlsx) — ছোট নিজস্ব লেখক, কোনো বাইরের লাইব্রেরি লাগে না */
 const XC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=-1;for(const v of b)c=t[(c^v)&255]^(c>>>8);return(c^-1)>>>0}})();
@@ -170,11 +170,11 @@ return xzip([
 {n:'xl/styles.xml',d:st},
 {n:'xl/worksheets/sheet1.xml',d:xsheet(rows,w)}])}
 function xr(){const x=rows();if(!x.length)return alert('এই মাসে কোনো এন্ট্রি নেই');
-try{const t=tots(x),H=['EMP No.','Reader Name','Allocated','Spot','Manual','Extra','Unbill','Total bill','Spot %','Manual %'];
+try{const t=tots(x),H=['EMP No.','Reader Name','Allocated','Spot','Manual','Unbill','Total bill','Spot %','Manual %'];
 const rw=[H.map(v=>({v,s:1}))];
-x.forEach(o=>rw.push([{v:String(o.r.emp),s:4},{v:o.r.name,s:4},{v:o.a,s:2},{v:o.s,s:2},{v:o.m,s:2},{v:o.x,s:2},{v:o.u,s:2},{v:o.t,s:2},{v:o.sp/100,s:3},{v:o.mp/100,s:3}]));
-rw.push([{v:'',s:5},{v:'TOTAL',s:5},{v:t.a,s:6},{v:t.s,s:6},{v:t.m,s:6},{v:t.x,s:6},{v:t.u,s:6},{v:t.t,s:6},{v:t.sp/100,s:7},{v:t.mp/100,s:7}]);
-const f=xbook(`${M[Mo]} ${Yr}`,rw,[10,26,11,10,10,9,10,11,10,11]),nm=`Reader-Report-${M[Mo]}-${Yr}.xlsx`,a=document.createElement('a');
+x.forEach(o=>rw.push([{v:String(o.r.emp),s:4},{v:o.r.name,s:4},{v:o.a,s:2},{v:o.s,s:2},{v:o.m,s:2},{v:o.u,s:2},{v:o.t,s:2},{v:o.sp/100,s:3},{v:o.mp/100,s:3}]));
+rw.push([{v:'',s:5},{v:'TOTAL',s:5},{v:t.a,s:6},{v:t.s,s:6},{v:t.m,s:6},{v:t.u,s:6},{v:t.t,s:6},{v:t.sp/100,s:7},{v:t.mp/100,s:7}]);
+const f=xbook(`${M[Mo]} ${Yr}`,rw,[10,26,11,10,10,10,11,10,11]),nm=`Reader-Report-${M[Mo]}-${Yr}.xlsx`,a=document.createElement('a');
 a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);
 alert('Excel ফাইল ডাউনলোড হচ্ছে — Downloads ফোল্ডারে '+nm+' পাবেন')}catch(e){alert('Excel বানানো যায়নি: '+e.message)}}
 
@@ -285,7 +285,7 @@ document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.v
 ((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
 /* হোম */
-function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button onclick="T=${t[2]};R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 9 · 16 Dec 2026</small></p>`}
+function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button onclick="T=${t[2]};R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 10 · 16 Dec 2026</small></p>`}
 
 /* সার্চ */
 function vS(){const f=k=>k.split('-').reduce((y,m)=>y*100+ +m),keys=Object.keys(D.entries).sort((a,b)=>f(b)-f(a)),ml=k=>{const q=k.split('-');return M[q[1]-1]+' '+q[0]};
@@ -295,9 +295,9 @@ return `<h2>Search &amp; Filter</h2><div class=card><label>রিডার দ�
 <label>মাস দিয়ে<select onchange="fm=this.value;R()"><option value="">সব মাস</option>${keys.map(k=>`<option value="${k}" ${k==fm?'selected':''}>${ml(k)}</option>`).join('')}</select></label>
 <button onclick="fr='';fm='';R()">ফিল্টার মুছুন</button></div>
 <div class=sum><div>এন্ট্রি<b>${x.length}</b></div><div>মোট বরাদ্দ<b>${n(t.a)}</b></div><div>Spot %<b>${p(t.sp)}</b></div><div>Manual %<b>${p(t.mp)}</b></div></div>
-<div class=tw><table><tr><th>মাস</th><th>Reader</th><th>Alloc</th><th>Spot</th><th>Man.</th><th>Extra</th><th>Spot %</th><th>Man. %</th></tr>`+
-x.map(o=>`<tr><td>${ml(o.k)}</td><td>${E(o.r.name)}</td><td>${n(o.a)}</td><td>${n(o.s)}</td><td>${n(o.m)}</td><td>${n(o.x)}</td><td>${p(o.sp)}</td><td>${p(o.mp)}</td></tr>`).join('')+
-`<tr class=tot><td></td><td>Total</td><td>${n(t.a)}</td><td>${n(t.s)}</td><td>${n(t.m)}</td><td>${n(t.x)}</td><td>${p(t.sp)}</td><td>${p(t.mp)}</td></tr></table></div>`}
+<div class=tw><table><tr><th>মাস</th><th>Reader</th><th>Alloc</th><th>Spot</th><th>Man.</th><th>Spot %</th><th>Man. %</th></tr>`+
+x.map(o=>`<tr><td>${ml(o.k)}</td><td>${E(o.r.name)}</td><td>${n(o.a)}</td><td>${n(o.s)}</td><td>${n(o.m)}</td><td>${p(o.sp)}</td><td>${p(o.mp)}</td></tr>`).join('')+
+`<tr class=tot><td></td><td>Total</td><td>${n(t.a)}</td><td>${n(t.s)}</td><td>${n(t.m)}</td><td>${p(t.sp)}</td><td>${p(t.mp)}</td></tr></table></div>`}
 
 let lastT=-1;
 function goH(){if(history.state&&history.state.p)history.back();else{T=-1;R();scrollTo(0,0)}}
