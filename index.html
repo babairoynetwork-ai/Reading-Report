@@ -302,7 +302,7 @@ document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.v
 ((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
 /* হোম */
-function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6],['📤','Upload Excel',7],...(D.nw?[['📋','Reader Report (Note Wise)',8]]:[])].map(t=>`<button ${t[2]==4&&bdue()?'class=due ':''}onclick="T=${t[2]};eSet(false);R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 15 · 16 Dec 2026</small></p>`}
+function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6],['📤','Upload Excel',7],...(D.nw?[['📋','Reader Report (Note Wise)',8]]:[])].map(t=>`<button ${t[2]==4&&bdue()?'class=due ':''}onclick="T=${t[2]};eSet(false);R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 16 · 16 Dec 2026</small></p>`}
 
 /* সার্চ */
 let stab='m';try{if(sessionStorage.getItem('rbtS')=='d')stab='d'}catch{}
@@ -363,13 +363,17 @@ async function upX(i){const f=i.files[0];if(!f||busy)return;busy=true;$('#ust').
 try{if(!window.DecompressionStream)throw Error('Chrome আপডেট করুন');D.nw={...mkRep(await readX(await f.arrayBuffer())),file:f.name};save();busy=false;T=8;R();scrollTo(0,0)}
 catch(e){busy=false;$('#ust').textContent='';alert('ফাইল পড়া যায়নি: '+e.message)}}
 function vU(){return `<h2>Upload Excel File</h2><div class=card><small>Image Verification Report (.xlsx) বেছে নিন</small><input type=file accept=".xlsx" onchange=upX(this)><div id=ust></div></div>${D.nw?`<div class=card>শেষ আপলোড: <b>${E(D.nw.file)}</b><br>${D.nw.total}টি এন্ট্রি<br><button class=p onclick="T=8;R()">Reader Report দেখুন</button></div>`:''}`}
-function setDev(id,v){(D.dev??={})[id]=v.trim();save();R()}
-function nwData(){const w=D.nw,ids=Object.keys(w.m).sort(),head=['Reader / Device ID',...w.notes,'Total'];
-const body=ids.map((id,i)=>{const c=w.notes.map(n=>w.m[id][n]||0);return[`${i+1}. ${(D.dev||{})[id]||'[নাম]'}\n${id}`,...c,c.reduce((a,b)=>a+b,0)]});
+/* Excel-এর Device ID ↔ Reader Details-এর ডিভাইস নাম্বার */
+const dkey10=v=>String(v||'').replace(/[০-৯]/g,c=>c.charCodeAt(0)-2534).replace(/\D/g,'').slice(-10),
+devR=id=>rd().filter(r=>String(r.dev||'').split(/[,;\/]/).some(x=>dkey10(x)&&dkey10(x)==dkey10(id)));
+function nwData(){const w=D.nw,order=rd().map(r=>r.emp),
+list=Object.keys(w.m).map(id=>{const x=devR(id);return{id,x,pos:x.length?order.indexOf(x[0].emp):1e9}}).sort((a,b)=>a.pos-b.pos||a.id.localeCompare(b.id)),
+head=['Reader / Device ID',...w.notes,'Total'];
+const body=list.map((o,i)=>{const c=w.notes.map(n=>w.m[o.id][n]||0);return[`${i+1}. ${o.x.map(r=>r.name).join(' / ')||'[নাম মেলেনি]'}\n${o.id}`,...c,c.reduce((a,b)=>a+b,0)]});
 body.push(['Total',...w.notes.map((n,j)=>body.reduce((s,r)=>s+r[j+1],0)),w.total]);
-return{ids,head,body,title:'Reader Report: Note Wise',sub:`CCC: ${w.ccc}  |  Month: ${w.month}/${w.year}`}}
+return{miss:list.filter(o=>!o.x.length).map(o=>o.id),dup:list.filter(o=>o.x.length>1).map(o=>o.id),head,body,title:'Reader Report: Note Wise',sub:`CCC: ${w.ccc}  |  Month: ${w.month}/${w.year}`}}
 function vN(){if(!D.nw)return '<div class=card>আগে Excel ফাইল আপলোড করুন।<br><button class=p onclick="T=7;R()">Upload Excel</button></div>';
-const d=nwData();return `<div class=noprint><h2>Reader Report: Note Wise</h2><div class=card><b>রিডারের নাম ও Device ID</b>${d.ids.map(id=>`<label>${E(id)}<input value="${E((D.dev||{})[id]||'')}" placeholder="রিডারের নাম" data-id="${E(id)}" onchange="setDev(this.dataset.id,this.value)"></label>`).join('')}</div>
+const d=nwData();return `<div class=noprint><h2>Reader Report: Note Wise</h2>${d.miss.length?`<div class=banner>⚠️ এই Device ID-গুলো Reader Details-এ মেলেনি: <b>${d.miss.map(E).join(', ')}</b><br>রিডারের "ডিভাইস নাম্বার" ঘরে নম্বরটা লিখুন।<br><button onclick="T=0;R();scrollTo(0,0)">Reader Details খুলুন</button></div>`:''}${d.dup.length?`<div class=banner>⚠️ একই ডিভাইস নাম্বার একাধিক রিডারের: <b>${d.dup.map(E).join(', ')}</b></div>`:''}
 <button class=p onclick=pn()>⬇️ PDF সেভ</button><button onclick=xn()>📊 Excel সেভ</button></div>
 <div class=nwp><div class=nwh><b>${d.title}</b><br>${E(d.sub)}</div><div class=tw><table class=nw><tr>${d.head.map(h=>`<th>${E(h)}</th>`).join('')}</tr>${d.body.map(r=>`<tr>${r.map(v=>`<td>${E(String(v)).replace('\n','<br>')}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
 function pn(){const o=document.title;document.title=`Reader-Note-Wise-${D.nw.month}-${D.nw.year}`;print();document.title=o}
