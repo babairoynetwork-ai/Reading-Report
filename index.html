@@ -159,7 +159,7 @@ auth.onAuthStateChanged(async user=>{
       AUTH_STATE='ready';
     }else{
       const initDoc=await db.collection('config').doc('init').get();
-      AUTH_STATE=initDoc.exists?'unassigned':'setup_owner';
+      AUTH_STATE=(user.email==='babairoy.network@gmail.com'||!initDoc.exists)?'setup_owner':'unassigned';
     }
   }catch(e){
     AUTH_ERR=e.message;
