@@ -4,6 +4,9 @@
 <meta name="theme-color" content="#1f6b4f">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Reader Bill Tracker</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
 :root{--g:#1f6b4f;--bg:#f6f8f7;--c:#fff;--t:#1b2a24;--m:#6b7a73;--b:#d5ddd9;--r:#c0392b;--s:#e8f1ec;--w:#fff3cd;--wt:#5c4400}
 @media(prefers-color-scheme:dark){:root{--g:#3fa77c;--bg:#121a17;--c:#1c2723;--t:#e6efeb;--m:#8fa098;--b:#2f3d37;--s:#25352f;--w:#3a3217;--wt:#e8cf85}}
@@ -15,7 +18,7 @@ input,select,button{font:inherit;color:var(--t);background:var(--c);border:1px s
 button{width:auto;cursor:pointer;margin:4px 4px 4px 0}
 button.p{background:var(--g);color:#fff;border-color:var(--g)}
 button.d{color:var(--r)}
-.row{display:flex;gap:8px}.row select{flex:1}
+.row{display:flex;gap:8px;align-items:center}.row select{flex:1}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 label{font-size:13px;color:var(--m)}
 .li{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -30,7 +33,7 @@ th,td{border:1px solid var(--b);padding:5px;text-align:right;white-space:nowrap}
 th{background:var(--g);color:#fff}td:nth-child(2),th:nth-child(2){text-align:left}
 tr.tot td{font-weight:700}
 .bar{height:12px;border-radius:6px;margin:2px 0}
-.top{margin:10px 0}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.tiles button{margin:0;width:100%;padding:24px 8px;font-size:16px;line-height:1.8}
+.top{margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.tiles button{margin:0;width:100%;padding:24px 8px;font-size:16px;line-height:1.8}
 .nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--c);border-top:1px solid var(--b);padding-bottom:env(safe-area-inset-bottom,0)}
 .nav button{flex:1;border:0;border-radius:0;margin:0;font-size:12px;background:none}
 .nav button.on{color:var(--g);font-weight:700}
@@ -59,6 +62,8 @@ tr.tot td{font-weight:700}
 .tg{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--w);color:var(--wt);white-space:nowrap}.tg.k{background:var(--s);color:var(--g)}.tg.m{background:var(--bg);color:var(--m);border:1px solid var(--b)}
 .bub{background:var(--s);border-radius:12px 12px 2px 12px;padding:10px 12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
 .hf{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding:6px 2px;font-size:12px;color:var(--m)}
+.auth-box{max-width:400px;margin:36px auto}
+.ubadge{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--s);border:1px solid var(--b);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
 @page dr{size:A4 landscape;margin:8mm}
 @media print{
 .ov{display:none!important}
@@ -79,31 +84,52 @@ tr.tot td{font-weight:700}
 .dt tr.sl td{font-size:5.8px!important;white-space:nowrap;word-break:normal;letter-spacing:-.2px}.dt tr.sh th{font-size:5.8px!important}
 .dprint .ms{grid-template-columns:repeat(3,1fr)}.dprint .ms .t{grid-column:auto}.dprint .ms>div{padding:3px 8px}.dprint .ms b{font-size:13px;line-height:1.2}.dprint .ms .t b{font-size:14px}
 :root{--bg:#fff;--c:#fff;--t:#000;--b:#000;--g:#1f6b4f;--s:#e8f1ec;--w:#fff3cd;--wt:#5c4400}
-body{padding:0}.nav,.top,.noprint,.banner{display:none!important}
+body{padding:0}.nav,.top,.noprint,.banner,.ubadge{display:none!important}
 .card{border:0;padding:0}th,td{border:1px solid #000!important}th{color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .nwh{text-align:center;margin:10px 0}.nw th,.nw td,.nw td:nth-child(2),.nw th:nth-child(2){text-align:center;vertical-align:middle}.nw th{white-space:normal;min-width:64px}
 @page nw{size:A4 landscape;margin:7mm}
 @media print{.nwp{page:nw}.nw{table-layout:fixed;font-size:9px}.nw th,.nw td{padding:4px 2px;min-width:0;overflow-wrap:break-word}.nw th{font-size:8px;background:#1f6b4f!important}.nw th:first-child{width:13%}.nw tr{break-inside:avoid}.nwp,.nwp table{color:#000}.nw th{color:#fff}}
 .org{text-align:center;font-weight:700}.home{text-align:center}.home .org{font-size:22px;margin:14px 0 0;color:var(--g)}
 .tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#fff;border:0;border-radius:14px;min-height:104px;line-height:1.35;padding:16px 8px}
-.tiles button:last-child{grid-column:span 2}.tiles svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tiles button.full{grid-column:span 2}.tiles svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tiles button.due{background:#c0392b!important}
 </style></head><body>
 <div id="v"></div>
 <script>
-const ORG='(CHANDKURI CCC)';
+const firebaseConfig = {
+  apiKey: "AIzaSyCq0WeGl_oo4w02JpwdWLPAPW4Euj1q0I4",
+  authDomain: "reader-billing-tracker.firebaseapp.com",
+  projectId: "reader-billing-tracker",
+  storageBucket: "reader-billing-tracker.firebasestorage.app",
+  messagingSenderId: "267654207273",
+  appId: "1:267654207273:web:d49f06117ab31bf0328938",
+  measurementId: "G-CLWG2WEN03"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.firestore();
+
+let ORG = '(CHANDKURI CCC)';
+let CU = null, UP = null, OID = '', O_PM = '', ALL_OFF = [], ALL_USR = [], AUTH_STATE = 'loading', AUTH_ERR = '', SYNC_ST = '';
+
 const $=s=>document.querySelector(s),
 M=['January','February','March','April','May','June','July','August','September','October','November','December'],
 E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
 n=v=>(+v).toLocaleString('en-IN'),p=v=>(+v).toFixed(1)+'%',
 g=id=>+($('#'+id).value)||0,
 COL=['#1f6b4f','#e08e0b','#2f6fb5','#a23b72','#6c8e23','#c0392b','#16a2a8','#7a5ccf','#b5651d','#4d6b7a','#d1478d'];
-let D;try{D=JSON.parse(localStorage.getItem('rbt'))}catch{}
-D=D||{readers:[],entries:{},bk:0};
-/* ডেলি রিপোর্টের মাস এখন সাইকেল শেষ হওয়া মাস (যেমন জানুয়ারি = ১৮ ডিসেম্বর → ১৭ জানুয়ারি) — পুরনো ডেটা নতুন নিয়মে সরানো */
+let D={readers:[],entries:{},bk:0,cv:2};
+
 function mig(){if(D.cv>=2)return;const o=D.cyc||{},nc={};for(const k in o){let[y,m]=k.split('-').map(Number);m++;if(m>12){m=1;y++}nc[y+'-'+m]=o[k]}D.cyc=nc;D.cv=2}
-mig();
-const save=()=>{try{localStorage.setItem('rbt',JSON.stringify(D))}catch{alert('Could not save data')}};
+const save=()=>{
+  if(!OID)return;
+  try{localStorage.setItem('rbt_'+OID,JSON.stringify(D))}catch{}
+  SYNC_ST='⏳ Syncing...';updSync();
+  const payload={...D,officeName:ORG,updatedAt:new Date().toISOString()};
+  if(O_PM)payload.pmUid=O_PM;
+  db.collection('offices').doc(OID).set(payload,{merge:true}).then(()=>{SYNC_ST='☁️ Synced';updSync()}).catch(e=>{SYNC_ST='⚠️ Sync error';updSync();console.error(e)})
+};
+function updSync(){const el=$('#syncst');if(el)el.textContent=SYNC_ST}
+
 const now=new Date();let T=-1,fr='',fm='',Yr=now.getFullYear(),Mo=now.getMonth(),ed=null,sel='',showR=false;
 const key=()=>Yr+'-'+(Mo+1),ents=()=>D.entries[key()]||{},
 rd=()=>[...D.readers].sort((a,b)=>String(a.emp).localeCompare(String(b.emp),'en',{numeric:true}));
@@ -112,20 +138,109 @@ function rows(){const en=ents();return rd().filter(r=>en[r.emp]).map(r=>({r,...c
 function pick(){let y='';for(let i=2024;i<=now.getFullYear()+1;i++)y+=`<option ${i==Yr?'selected':''}>${i}</option>`;
 return `<div class="row noprint"><select onchange="Mo=+this.value;R()">${M.map((m,i)=>`<option value=${i} ${i==Mo?'selected':''}>${m}</option>`).join('')}</select><select onchange="Yr=+this.value;R()">${y}</select></div>`}
 
+/* Auth & 3-Tier Hierarchy (Owner -> Project Manager -> CCC Admin) */
+const roleLabel=r=>r==='owner'?'Owner':r==='pm'?'Project Manager':'CCC Admin';
+auth.onAuthStateChanged(async user=>{
+  CU=user;UP=null;OID='';O_PM='';AUTH_ERR='';
+  if(!user){AUTH_STATE='login';R();return}
+  AUTH_STATE='loading';R();
+  try{
+    const uDoc=await db.collection('users').doc(user.uid).get();
+    if(uDoc.exists){
+      UP=uDoc.data();
+      if(UP.role==='owner'||UP.role==='pm'){
+        await refreshHierarchyLists();
+        const defOff=ALL_OFF.find(o=>o.id===UP.officeId)||ALL_OFF[0];
+        if(defOff)await loadOffice(defOff.id,defOff.officeName,defOff.pmUid);
+        else{OID='';ORG=UP.role==='owner'?'Owner Panel':'No CCC Assigned Yet';D={readers:[],entries:{},cyc:{},nwm:{},wa:{},bk:0,cv:2}}
+      }else{
+        await loadOffice(UP.officeId,UP.officeName,UP.pmUid||'');
+      }
+      AUTH_STATE='ready';
+    }else{
+      const initDoc=await db.collection('config').doc('init').get();
+      AUTH_STATE=initDoc.exists?'unassigned':'setup_owner';
+    }
+  }catch(e){
+    AUTH_ERR=e.message;
+    AUTH_STATE='error';
+  }
+  R();
+});
+
+async function loadOffice(id,name,pmUid){
+  OID=id;ORG=name||id;O_PM=pmUid||'';
+  try{const cached=JSON.parse(localStorage.getItem('rbt_'+OID));if(cached)D=cached}catch{}
+  const doc=await db.collection('offices').doc(OID).get();
+  if(doc.exists){
+    const data=doc.data();
+    D={readers:data.readers||[],entries:data.entries||{},cyc:data.cyc||{},nwm:data.nwm||{},wa:data.wa||{},bk:data.bk||0,cv:data.cv||2};
+    if(data.officeName)ORG=data.officeName;
+    if(data.pmUid)O_PM=data.pmUid;
+  }else{
+    D={readers:[],entries:{},cyc:{},nwm:{},wa:{},bk:0,cv:2};
+  }
+  mig();SYNC_ST='☁️ Synced';
+}
+
+async function refreshHierarchyLists(){
+  if(!UP)return;
+  try{
+    if(UP.role==='owner'){
+      const [os,us]=await Promise.all([db.collection('offices').get(),db.collection('users').get()]);
+      ALL_OFF=os.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.officeName||a.id).localeCompare(b.officeName||b.id));
+      ALL_USR=us.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>(a.email||'').localeCompare(b.email||''));
+    }else if(UP.role==='pm'){
+      const [os,us]=await Promise.all([
+        db.collection('offices').where('pmUid','==',CU.uid).get(),
+        db.collection('users').where('pmUid','==',CU.uid).get()
+      ]);
+      ALL_OFF=os.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.officeName||a.id).localeCompare(b.officeName||b.id));
+      ALL_USR=us.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>(a.email||'').localeCompare(b.email||''));
+    }
+  }catch(e){console.error(e)}
+}
+
+async function doLogin(){
+  const em=$('#le').value.trim(),pw=$('#lp').value;
+  if(!em||!pw)return alert('Please enter Email and Password');
+  AUTH_ERR='';$('#lbtn').disabled=true;$('#lbtn').textContent='Logging in...';
+  try{await auth.signInWithEmailAndPassword(em,pw)}
+  catch(e){AUTH_ERR=e.message;$('#lbtn').disabled=false;$('#lbtn').textContent='Login';$('#lerr').textContent=AUTH_ERR}
+}
+async function doLogout(){if(confirm('Logout from this account?')){T=-1;await auth.signOut()}}
+
+async function claimOwner(){
+  const oname=$('#son').value.trim()||'(CHANDKURI CCC)';
+  const oid=oname.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'ccc_1';
+  const useLocal=$('#sml')&&$('#sml').checked;
+  let initData={readers:[],entries:{},cyc:{},nwm:{},wa:{},bk:0,cv:2};
+  if(useLocal){try{const loc=JSON.parse(localStorage.getItem('rbt'));if(loc&&Array.isArray(loc.readers))initData={...initData,...loc}}catch{}}
+  try{
+    await db.collection('config').doc('init').set({ownerUid:CU.uid,createdAt:new Date().toISOString()});
+    await db.collection('users').doc(CU.uid).set({email:CU.email,name:'Owner',role:'owner',officeId:oid,officeName:oname});
+    await db.collection('offices').doc(oid).set({...initData,officeName:oname,pmUid:CU.uid,updatedAt:new Date().toISOString()});
+    UP={email:CU.email,name:'Owner',role:'owner',officeId:oid,officeName:oname};
+    await loadOffice(oid,oname,CU.uid);
+    await refreshHierarchyLists();
+    AUTH_STATE='ready';R();
+  }catch(e){alert('Setup failed: '+e.message)}
+}
+
 /* Reader Details */
 function vR(){const e=ed?D.readers.find(r=>r.emp==ed):{};
-return `<h2>Reader Details</h2><div class=card><h3>${ed?'রিডার এডিট':'নতুন রিডার'}</h3>
-<input id=re placeholder="EMP ID" value="${E(e.emp||'')}" ${ed?'readonly':''}><input id=rn placeholder="নাম" value="${E(e.name||'')}"><input id=ra placeholder="ঠিকানা" value="${E(e.addr||'')}"><input id=rc type=tel inputmode=tel placeholder="পার্সোনাল কন্ট্যাক্ট" value="${E(e.ph||'')}"><input id=rv placeholder="ডিভাইস নাম্বার" value="${E(e.dev||'')}">
-<button class=p onclick=sR()>সেভ করুন</button>${ed?'<button onclick="ed=null;R()">বাতিল</button>':''}</div>
+return `<h2>Reader Details</h2><div class=card><h3>${ed?'Edit Reader':'New Reader'}</h3>
+<input id=re placeholder="EMP ID" value="${E(e.emp||'')}" ${ed?'readonly':''}><input id=rn placeholder="Name" value="${E(e.name||'')}"><input id=ra placeholder="Address" value="${E(e.addr||'')}"><input id=rc type=tel inputmode=tel placeholder="Personal Contact" value="${E(e.ph||'')}"><input id=rv placeholder="Device Number" value="${E(e.dev||'')}">
+<button class=p onclick=sR()>Save</button>${ed?'<button onclick="ed=null;R()">Cancel</button>':''}</div>
 <div class=card><button class=p onclick="showR=!showR;R()">${showR?'Hide Reader Details':'Show Reader Details'}</button></div>`+
-(showR?rd().map(r=>`<div class="card li"><div><b>${E(r.emp)}</b> · ${E(r.name)}<br><details><summary>বিস্তারিত</summary><small>ঠিকানা: ${E(r.addr||'নেই')}<br>পার্সোনাল কন্ট্যাক্ট: ${r.ph?`<a style="color:var(--g)" href="tel:${E(r.ph.replace(/[^\d+]/g,''))}">${E(r.ph)}</a>`:'নেই'}<br>ডিভাইস নাম্বার: ${E(r.dev||'নেই')}</small></details></div><div><button onclick="eR(${D.readers.indexOf(r)})">এডিট</button><button class=d onclick="dRi(${D.readers.indexOf(r)})">ডিলিট</button></div></div>`).join(''):'')}
+(showR?rd().map(r=>`<div class="card li"><div><b>${E(r.emp)}</b> · ${E(r.name)}<br><details><summary>Details</summary><small>Address: ${E(r.addr||'N/A')}<br>Personal Contact: ${r.ph?`<a style="color:var(--g)" href="tel:${E(r.ph.replace(/[^\d+]/g,''))}">${E(r.ph)}</a>`:'N/A'}<br>Device Number: ${E(r.dev||'N/A')}</small></details></div><div><button onclick="eR(${D.readers.indexOf(r)})">Edit</button><button class=d onclick="dRi(${D.readers.indexOf(r)})">Delete</button></div></div>`).join(''):'')}
 function sR(){const emp=ed!=null?ed:$('#re').value.trim().replace(/[^\w-]/g,''),name=$('#rn').value.trim(),addr=$('#ra').value.trim(),ph=$('#rc').value.trim(),dev=$('#rv').value.trim();
-if(!emp||!name)return alert('EMP ID আর নাম লিখুন');
-const i=D.readers.findIndex(r=>r.emp==emp);if(i>=0&&!ed)return alert('এই EMP ID আগে থেকেই আছে');
+if(!emp||!name)return alert('Please enter EMP ID and Name');
+const i=D.readers.findIndex(r=>r.emp==emp);if(i>=0&&!ed)return alert('This EMP ID already exists');
 if(i>=0)D.readers[i]={emp,name,addr,ph,dev};else D.readers.push({emp,name,addr,ph,dev});ed=null;save();R()}
 function eR(i){const r=D.readers[i];if(!r)return;ed=r.emp;R();scrollTo(0,0)}
 function dRi(i){const r=D.readers[i];if(r)dR(r.emp)}
-function dR(emp){if(!confirm('এই রিডার আর তার সব মাসের এন্ট্রি মুছে যাবে। ঠিক আছে?'))return;
+function dR(emp){if(!confirm('This reader and all their monthly entries will be deleted. Continue?'))return;
 D.readers=D.readers.filter(r=>r.emp!=emp);for(const k in D.entries)delete D.entries[k][emp];save();R()}
 
 /* Monthly Report Entry */
@@ -155,7 +270,7 @@ function dE(emp){if(!confirm('Delete this entry?'))return;delete D.entries[key()
 function tots(x){const o=x.reduce((q,w)=>({a:q.a+w.a,s:q.s+w.s,m:q.m+w.m}),{a:0,s:0,m:0});return c(o)}
 function vRp(){const x=rows();if(!x.length)return `<h2>Report</h2>`+pick()+'<div class=card>No entries for this month.</div>';
 const t=tots(x),d=`${now.getDate()} ${M[now.getMonth()]} ${now.getFullYear()}`;
-return `<div class="pt org">${ORG}</div><div class=rp><h2>Reader Bill Report — ${M[Mo]} ${Yr}</h2></div>`+pick()+
+return `<div class="pt org">${E(ORG)}</div><div class=rp><h2>Reader Bill Report — ${M[Mo]} ${Yr}</h2></div>`+pick()+
 `<div class=noprint><button class=p onclick=pr()>⬇️ Save PDF</button><button onclick=xr()>📊 Save Excel</button></div>
 <small>Generated: ${d}</small>
 <div class=sum><div>Total Allocation<b>${n(t.a)}</b></div><div>Unbill<b>${n(t.u)}</b></div><div>Spot Bill %<b>${p(t.sp)}</b></div><div>Manual Bill %<b>${p(t.mp)}</b></div></div>
@@ -163,7 +278,6 @@ return `<div class="pt org">${ORG}</div><div class=rp><h2>Reader Bill Report —
 x.map(o=>`<tr><td>${E(o.r.emp)}</td><td>${E(o.r.name)}</td><td>${n(o.a)}</td><td>${n(o.s)}</td><td>${n(o.m)}</td><td>${p(o.sp)}</td><td>${p(o.mp)}</td></tr>`).join('')+
 `<tr class=tot><td></td><td>Total</td><td>${n(t.a)}</td><td>${n(t.s)}</td><td>${n(t.m)}</td><td>${p(t.sp)}</td><td>${p(t.mp)}</td></tr></table></div>`}
 function pr(){const o=document.title;document.title=`Reader-Report-${M[Mo]}-${Yr}`;print();document.title=o}
-/* Excel (.xlsx) — ছোট নিজস্ব লেখক, কোনো বাইরের লাইব্রেরি লাগে না */
 const XC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=-1;for(const v of b)c=t[(c^v)&255]^(c>>>8);return(c^-1)>>>0}})();
 function xzip(fs){const te=new TextEncoder(),L=[],C=[];let o=0;
 const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>24&255];
@@ -211,7 +325,7 @@ return `<h2>Chart — ${M[Mo]} ${Yr}</h2>`+pick()+
 <div class=card><h3>Share by Reader</h3><svg viewBox="0 0 42 42" width="200" style="display:block;margin:auto">${arcs}</svg>`+
 x.map((o,i)=>`<div><span style="color:${COL[i%11]}">●</span> ${E(o.r.name)} — ${p(o.t/T0*100)}</div>`).join('')+`</div>`}
 
-/* ব্যাকআপ */
+/* Backup */
 function vB(){return `<h2>Backup &amp; Restore</h2><div class=card>শেষ ব্যাকআপ: <b>${D.bk?new Date(D.bk).toLocaleDateString('en-GB'):'এখনও নেওয়া হয়নি'}</b><br><small>প্রতি মাসের ১, ৮, ১৫, ২২ ও ২৯ তারিখে ব্যাকআপ নিন। যেকোনো একটা উপায়ে নিন, তারপর ফাইল/লেখা ড্রাইভ বা নিজের চ্যাটে রেখে দিন।</small><br>
 <button class=p onclick=ex()>ব্যাকআপ নিন (Share / Drive)</button><button onclick=dl()>ফাইল ডাউনলোড</button><button onclick=cp()>ব্যাকআপ কপি করুন</button></div>
 <div class=card><h3>রিস্টোর</h3><small>ফাইল বেছে নিন, অথবা কপি করা ব্যাকআপ লেখা পেস্ট করুন। বর্তমান ডেটা বদলে যাবে।</small><input type=file onchange=rs(this)>
@@ -272,7 +386,7 @@ tb=G.length?`<table class=dt style="--pfs:${fs}px"><tr><th class="sc dc" rowspan
 <tr>${G.map(()=>'<th>Total<br>Allocation</th><th>Complete</th><th>Unbill</th>').join('')}</tr>
 <tr class=sm><th class=sc>Summary</th>${G.map(gc).join('')}</tr>`+sch+
 ds.map(d=>{const k=dk(d);return `<tr><td class=sc>${dlb(d)}</td>${G.map(g=>`<td colspan=3>${g.d[k]!=null?n(g.d[k]):''}</td>`).join('')}</tr>`}).join('')+`</table>`:'';
-return H+pickD()+`<div class=dprint><div class="pt org">${ORG}</div><div class=pt>Daily Reading Report</div>${sc}${wp}
+return H+pickD()+`<div class=dprint><div class="pt org">${E(ORG)}</div><div class=pt>Daily Reading Report</div>${sc}${wp}
 <div class="card noprint"><h3 style="margin:0 0 6px">রোজকার রিডিং এন্ট্রি</h3><select id=dr onchange="dsel=this.value;R()">${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==dsel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
 <label>Allocate Reading<input id=da type=number inputmode=numeric min=0 value="${e.a??''}" oninput=dc()></label>
 <label>Date<select id=dsd onchange=ds1()>${ds.map((d,i)=>`<option value=${i} ${i==si?'selected':''}>${lab(d)}${(e.d||{})[dk(d)]!=null?' ✓':''}</option>`).join('')}</select></label>
@@ -283,7 +397,7 @@ ${B.length?`<div class=lg>Completion Schedule (cumulative % of total allocation)
 <div class="card noprint" style="margin-top:12px">
 <h3 style="margin:0 0 8px">Saved Report History</h3>
 <small>আগে Save করা রিপোর্ট খুলে তথ্য Edit করে আবার Save করতে পারবে।</small>
-${Object.keys(D.cyc||{}).length?Object.keys(D.cyc||{}).sort((a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return by-ay||bm-am}).map(k=>{const [y,m]=k.split('-').map(Number),items=Object.entries(D.cyc[k]||{}),count=items.length;return `<div class=rl><div class=li><b>${M[m-1]} ${y}</b><small>${count} Reader</small></div><button onclick="loadDailyCycle('${k}')">Open / Edit</button></div>`}).join(''):'<small>এখনও কোনো Saved Report নেই।'}
+${Object.keys(D.cyc||{}).length?Object.keys(D.cyc||{}).sort((a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return by-ay||bm-am}).map(k=>{const [y,m]=k.split('-').map(Number),items=Object.entries(D.cyc[k]||{}),count=items.length;return `<div class=rl><div class=li><b>${M[m-1]} ${y}</b><small>${count} Reader</small></div><button onclick="loadDailyCycle('${k}')">Open / Edit</button></div>`}).join(''):'<small>এখনও কোনো Saved Report নেই।</small>'}
 </div></div>`}
 function loadDailyCycle(k){const q=k.split('-').map(Number);DYr=q[0];DMo=q[1]-1;wsl=-1;wcur='';const entries=Object.keys((D.cyc||{})[k]||{});if(entries.length)dsel=entries[0];R();scrollTo(0,0)}
 function wmsg(g,x,s){return `নমস্কার ${g.nm},\nDaily Reading Report অনুযায়ী ${lab(s.e)} পর্যন্ত ${s.q}% কাজ সম্পন্ন করার লক্ষ্য ছিল।\nলক্ষ্য: ${n(x.tg)} · আপনার সম্পন্ন: ${n(x.dn)} (${p(x.pc)}) · বাকি: ${n(x.sh)}\nঅনুগ্রহ করে বাকি কাজ দ্রুত সম্পন্ন করুন। ধন্যবাদ।`}
@@ -304,6 +418,133 @@ function sD(){const a=g('da');if(!a)return alert('Allocate Reading লিখু�
 document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.value});
 ((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
+/* Owner & Project Manager: Consolidated Report (T=10) & Hierarchy Management (T=11) */
+let admTab='m', pmFilt='';
+function vAdminRep(){
+  if(!UP||(UP.role!=='owner'&&UP.role!=='pm'))return '<div class=card>Owner or Project Manager access only.</div>';
+  const pms=ALL_USR.filter(u=>u.role==='pm');
+  const pmSel=UP.role==='owner'&&pms.length?`<div class="card noprint"><label>Filter by Project Manager<select onchange="pmFilt=this.value;R()"><option value="">All Project Managers</option>${pms.map(u=>`<option value="${E(u.uid)}" ${pmFilt===u.uid?'selected':''}>${E(u.name||u.email)}</option>`).join('')}</select></label></div>`:'';
+  return `<h2>All CCC Report</h2>
+  <div class=tabs><button class="${admTab=='m'?'p':''}" onclick="admTab='m';R()">Monthly Report</button><button class="${admTab=='d'?'p':''}" onclick="admTab='d';R()">Daily Reading</button></div>`+
+  pmSel+pick()+
+  `<div class=noprint><button class=p onclick="window.print()">⬇️ Save PDF</button><button onclick="refreshHierarchyLists().then(R)">🔄 Refresh Data</button></div>`+
+  (admTab=='m'?admMonthly():admDaily());
+}
+function filteredOffices(){return pmFilt?ALL_OFF.filter(o=>o.pmUid===pmFilt):ALL_OFF}
+function admMonthly(){
+  const mk=Yr+'-'+(Mo+1), rowsA=[];
+  filteredOffices().forEach(off=>{
+    const en=(off.entries||{})[mk]||{};
+    const vals=Object.values(en);
+    if(!vals.length)return;
+    const sum=vals.reduce((q,w)=>({a:q.a+(+w.a||0),s:q.s+(+w.s||0),m:q.m+(+w.m||0)}),{a:0,s:0,m:0});
+    rowsA.push({name:off.officeName||off.id,cnt:vals.length,...c(sum)});
+  });
+  if(!rowsA.length)return '<div class=card>No Monthly Report entries across any CCC for '+M[Mo]+' '+Yr+'.</div>';
+  const gt=c(rowsA.reduce((q,w)=>({a:q.a+w.a,s:q.s+w.s,m:q.m+w.m}),{a:0,s:0,m:0}));
+  return `<div class=sum><div>CCCs Active<b>${rowsA.length}</b></div><div>Total Allocation<b>${n(gt.a)}</b></div><div>Spot %<b>${p(gt.sp)}</b></div><div>Manual %<b>${p(gt.mp)}</b></div></div>
+  <div class=tw><table><tr><th>#</th><th>CCC Name</th><th>Readers</th><th>Alloc</th><th>Spot</th><th>Man.</th><th>Unbill</th><th>Spot %</th><th>Man. %</th></tr>`+
+  rowsA.map((o,i)=>`<tr><td>${i+1}</td><td>${E(o.name)}</td><td>${o.cnt}</td><td>${n(o.a)}</td><td>${n(o.s)}</td><td>${n(o.m)}</td><td>${n(o.u)}</td><td>${p(o.sp)}</td><td>${p(o.mp)}</td></tr>`).join('')+
+  `<tr class=tot><td></td><td>ALL CCC TOTAL</td><td>${rowsA.reduce((s,o)=>s+o.cnt,0)}</td><td>${n(gt.a)}</td><td>${n(gt.s)}</td><td>${n(gt.m)}</td><td>${n(gt.u)}</td><td>${p(gt.sp)}</td><td>${p(gt.mp)}</td></tr></table></div>`;
+}
+function admDaily(){
+  const mk=Yr+'-'+(Mo+1), rowsA=[];
+  filteredOffices().forEach(off=>{
+    const cy=(off.cyc||{})[mk]||{};
+    const vals=Object.values(cy);
+    if(!vals.length)return;
+    let a=0,dn=0;
+    vals.forEach(v=>{a+=(+v.a||0);dn+=Object.values(v.d||{}).reduce((x,y)=>x+(+y||0),0)});
+    rowsA.push({name:off.officeName||off.id,cnt:vals.length,a,dn,u:Math.max(0,a-dn),pc:a?dn/a*100:0});
+  });
+  if(!rowsA.length)return '<div class=card>No Daily Reading entries across any CCC for '+M[Mo]+' '+Yr+'.</div>';
+  const ga=rowsA.reduce((s,o)=>s+o.a,0), gdn=rowsA.reduce((s,o)=>s+o.dn,0), gu=Math.max(0,ga-gdn), gpc=ga?gdn/ga*100:0;
+  return `<div class=sum><div>Total Allocation<b>${n(ga)}</b></div><div>Complete<b>${n(gdn)} (${p(gpc)})</b></div><div>Remaining<b>${n(gu)}</b></div><div>CCCs<b>${rowsA.length}</b></div></div>
+  <div class=tw><table><tr><th>#</th><th>CCC Name</th><th>Readers</th><th>Alloc</th><th>Complete</th><th>Remaining</th><th>Complete %</th></tr>`+
+  rowsA.map((o,i)=>`<tr><td>${i+1}</td><td>${E(o.name)}</td><td>${o.cnt}</td><td>${n(o.a)}</td><td>${n(o.dn)}</td><td>${n(o.u)}</td><td>${p(o.pc)}</td></tr>`).join('')+
+  `<tr class=tot><td></td><td>ALL CCC TOTAL</td><td>${rowsA.reduce((s,o)=>s+o.cnt,0)}</td><td>${n(ga)}</td><td>${n(gdn)}</td><td>${n(gu)}</td><td>${p(gpc)}</td></tr></table></div>`;
+}
+
+function vManage(){
+  if(!UP||(UP.role!=='owner'&&UP.role!=='pm'))return '<div class=card>Owner or Project Manager access only.</div>';
+  const isOwn=UP.role==='owner';
+  const pms=ALL_USR.filter(u=>u.role==='pm');
+  const pmDrop=isOwn?`<label>Assign Project Manager<select id=nopm><option value="${E(CU.uid)}">Owner (Self)</option>${pms.map(u=>`<option value="${E(u.uid)}">${E(u.name||u.email)}</option>`).join('')}</select></label>`:'';
+  return `<h2>${isOwn?'Manage PM &amp; CCCs':'Manage My CCCs'}</h2>
+  ${isOwn?`<div class=card><h3>1. Create Project Manager Login</h3>
+    <input id=pmnm placeholder="Project Manager Name">
+    <input id=pmem type=email placeholder="PM Email (e.g. pm1@ccc.in)">
+    <input id=pmpw type=password placeholder="Password (min 6 chars)">
+    <button class=p id=pmbtn onclick=createPM()>Create Project Manager</button>
+  </div>`:''}
+  <div class=card><h3>${isOwn?'2. Add New CCC (Supply Office)':'1. Add New CCC (Supply Office)'}</h3>
+    <input id=nof placeholder="CCC Name (e.g. (DEBRA CCC))">
+    ${pmDrop}
+    <button class=p onclick=addOffice()>Create CCC</button>
+  </div>
+  <div class=card><h3>${isOwn?'3. Create CCC Admin Login':'2. Create CCC Admin Login'}</h3>
+    <input id=cunm placeholder="CCC Admin Name">
+    <input id=nuem type=email placeholder="CCC Admin Email (e.g. debra@ccc.in)">
+    <input id=nupw type=password placeholder="Password (min 6 chars)">
+    <label>Assign CCC<select id=nuof>${ALL_OFF.length?ALL_OFF.map(o=>`<option value="${E(o.id)}">${E(o.officeName||o.id)}</option>`).join(''):'<option value="">Create a CCC first</option>'}</select></label>
+    <button class=p id=cubtn onclick=createCCCAdmin()>Create CCC Admin</button>
+  </div>
+  ${isOwn?`<div class=card><h3>Project Managers (${pms.length})</h3>
+    ${pms.length?pms.map(u=>`<div class=rl><div class=li><div><b>${E(u.name||u.email)}</b><br><small>${E(u.email)} · ${ALL_OFF.filter(o=>o.pmUid===u.uid).length} CCCs</small></div><button class=d onclick="delAppUser('${E(u.uid)}')">Remove</button></div></div>`).join(''):'<small>No Project Managers added yet.</small>'}
+  </div>`:''}
+  <div class=card><h3>CCCs (${ALL_OFF.length})</h3>
+    ${ALL_OFF.length?ALL_OFF.map(o=>{const pm=ALL_USR.find(u=>u.uid===o.pmUid);return `<div class=rl><div class=li><div><b>${E(o.officeName||o.id)}</b><br><small>${(o.readers||[]).length} Readers${isOwn&&pm?` · PM: ${E(pm.name||pm.email)}`:''}</small></div><button onclick="switchOffice('${E(o.id)}')">Open CCC</button></div></div>`}).join(''):'<small>No CCCs created yet.</small>'}
+  </div>
+  <div class=card><h3>CCC Admins (${ALL_USR.filter(u=>u.role==='ccc').length})</h3>
+    ${ALL_USR.filter(u=>u.role==='ccc').map(u=>`<div class=rl><div class=li><div><b>${E(u.name||u.email)}</b><br><small>${E(u.email)} · ${E(u.officeName||u.officeId)}</small></div><button class=d onclick="delAppUser('${E(u.uid)}')">Remove</button></div></div>`).join('')||'<small>No CCC Admins created yet.</small>'}
+  </div>`;
+}
+async function createPM(){
+  const nm=$('#pmnm').value.trim(), em=$('#pmem').value.trim(), pw=$('#pmpw').value;
+  if(!nm||!em||pw.length<6)return alert('Enter Name, Email, and Password (6+ chars)');
+  const btn=$('#pmbtn');btn.disabled=true;btn.textContent='Creating...';
+  try{
+    const sec=firebase.apps.find(a=>a.name==='Secondary')||firebase.initializeApp(firebaseConfig,'Secondary');
+    const cred=await sec.auth().createUserWithEmailAndPassword(em,pw);
+    await db.collection('users').doc(cred.user.uid).set({name:nm,email:em,role:'pm',officeId:'',officeName:''});
+    await sec.auth().signOut();
+    await refreshHierarchyLists();R();alert('Project Manager created: '+nm);
+  }catch(e){alert('Error: '+e.message);btn.disabled=false;btn.textContent='Create Project Manager'}
+}
+async function addOffice(){
+  const nm=$('#nof').value.trim();if(!nm)return alert('Enter CCC Name');
+  const pmUid=UP.role==='owner'&&$('#nopm')?$('#nopm').value:CU.uid;
+  const id=nm.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||('ccc_'+Date.now());
+  try{
+    await db.collection('offices').doc(id).set({officeName:nm,pmUid,readers:[],entries:{},cyc:{},nwm:{},wa:{},bk:0,cv:2,updatedAt:new Date().toISOString()},{merge:true});
+    await refreshHierarchyLists();
+    if(!OID)await loadOffice(id,nm,pmUid);
+    R();alert('CCC created: '+nm);
+  }catch(e){alert('Error: '+e.message)}
+}
+async function createCCCAdmin(){
+  const nm=$('#cunm').value.trim(), em=$('#nuem').value.trim(), pw=$('#nupw').value, oid=$('#nuof').value;
+  if(!nm||!em||pw.length<6||!oid)return alert('Enter Name, valid Email, Password (6+ chars), and select a CCC');
+  const off=ALL_OFF.find(o=>o.id===oid);
+  const btn=$('#cubtn');btn.disabled=true;btn.textContent='Creating...';
+  try{
+    const sec=firebase.apps.find(a=>a.name==='Secondary')||firebase.initializeApp(firebaseConfig,'Secondary');
+    const cred=await sec.auth().createUserWithEmailAndPassword(em,pw);
+    await db.collection('users').doc(cred.user.uid).set({name:nm,email:em,role:'ccc',officeId:oid,officeName:off?off.officeName:oid,pmUid:off?off.pmUid:CU.uid});
+    await sec.auth().signOut();
+    await refreshHierarchyLists();R();alert('CCC Admin created: '+nm);
+  }catch(e){alert('Error: '+e.message);btn.disabled=false;btn.textContent='Create CCC Admin'}
+}
+async function delAppUser(uid){
+  if(!confirm('Remove this user access from the app?'))return;
+  try{await db.collection('users').doc(uid).delete();await refreshHierarchyLists();R()}catch(e){alert('Error: '+e.message)}
+}
+async function switchOffice(id){
+  const off=ALL_OFF.find(o=>o.id===id);
+  await loadOffice(id,off?off.officeName:id,off?off.pmUid:'');
+  T=-1;R();scrollTo(0,0);
+}
+
 /* Home */
 function fmtDT(){const d=new Date();return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})}
 const TL=[['Reader Details',0,'#185fa5','<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a4 4 0 014-4h6a4 4 0 014 4v2M16 4a4 4 0 010 8M22 21v-2a4 4 0 00-3-4"/>'],
@@ -315,7 +556,21 @@ const TL=[['Reader Details',0,'#185fa5','<circle cx="9" cy="8" r="4"/><path d="M
 ['Note Wise Report',8,'#3b6d11','<path d="M9 4H5v17h14V4h-4M9 3h6v3H9zM9 11h6M9 16h6"/>'],
 ['Special Note Wise',9,'#3c3489','<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>'],
 ['Backup',4,'#444441','<path d="M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6"/>']];
-function vH(){return `<div class=home><div class=org>${ORG}</div><h2>Reader Bill Tracker</h2></div><div class=tiles>${TL.map(([l,i,c,s])=>`<button style="background:${c}" ${i==4&&bdue()?'class=due ':''}onclick="T=${i};showR=false;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<div class=hf><span>Version 20</span><span id=hdt>${fmtDT()}</span></div>`}
+function vH(){
+  const isSup=UP&&(UP.role==='owner'||UP.role==='pm');
+  const mgrTitle=UP&&UP.role==='owner'?'Manage PM &amp; CCCs':'Manage My CCCs';
+  const supTiles=[
+    ['All CCC Report',10,'#0b5394','<path d="M3 3h18v18H3zM8 17V9M12 17V6M16 17v-5"/>'],
+    [mgrTitle,11,'#5b2c6f','<path d="M12 2a5 5 0 015 5v2H7V7a5 5 0 015-5zM4 9h16v13H4z"/>']
+  ];
+  const tiles=isSup?(OID?TL.concat(supTiles):supTiles):TL;
+  const sw=isSup&&ALL_OFF.length?`<div class=card style="text-align:left;margin-top:8px"><label>Active CCC (Supply Office)<select onchange="switchOffice(this.value)">${ALL_OFF.map(o=>`<option value="${E(o.id)}" ${o.id===OID?'selected':''}>${E(o.officeName||o.id)}</option>`).join('')}</select></label></div>`:'';
+  return `<div class=ubadge><span>👤 ${E(UP.name||CU.email)} <span class="tg k">${roleLabel(UP.role)}</span></span><span><span id=syncst style="margin-right:6px">${SYNC_ST}</span><button onclick="doLogout()" style="padding:4px 8px;margin:0;font-size:12px">Logout</button></span></div>
+  <div class=home><div class=org>${E(ORG)}</div><h2>Reader Bill Tracker</h2></div>${sw}
+  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${i==4&&bdue()?'due':''}" style="background:${c}" onclick="T=${i};showR=false;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
+  ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
+  <div class=hf><span>Version 22 (3-Tier Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
+}
 setInterval(()=>{const el=$('#hdt');if(el)el.textContent=fmtDT()},1000);
 
 /* Search & Filter */
@@ -340,12 +595,10 @@ if(!x.length)return '<div class=card>No Daily Reading entries for this selection
 const t=x.reduce((q,o)=>({a:q.a+o.a,dn:q.dn+o.dn,u:q.u+o.u}),{a:0,dn:0,u:0}),row=(nm,o,cl)=>`<tr${cl}><td>${nm}</td><td>${n(o.a)}</td><td>${n(o.dn)}</td><td>${n(o.u)}</td></tr>`;
 return `<div class=sum><div>Total Allocation<b>${n(t.a)}</b></div><div>Remaining<b>${n(t.u)}</b></div></div><div class=tw><table class=dy><tr><th>Reader</th><th>Alloc</th><th>Complete</th><th>Remaining</th></tr>`+x.map(o=>row(E(o.r.name),o,'')).join('')+row('Total',t,' class=tot')+'</table></div>'}
 
-/* ব্যাকআপ রিমাইন্ডার */
-/* ক্যালেন্ডার তারিখ ধরে কত দিন পার হলো (সময় ধরা হয় না) */
+/* Backup reminder */
 function bage(){const day=t=>{const x=new Date(t);return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())};return Math.round((day(Date.now())-day(D.bk))/864e5)}
-/* ব্যাকআপের বাঁধা দিন: প্রতি মাসের ১, ৮, ১৫, ২২, ২৯ — শেষ যে দিনটা এসেছে তার রাত ১২টা */
 function bslot(){const x=new Date();return new Date(x.getFullYear(),x.getMonth(),x.getDate()-(x.getDate()-1)%7).getTime()}
-function bdue(){return !!(D.readers.length||Object.keys(D.entries).length||Object.keys(D.cyc||{}).length)&&(!D.bk||D.bk<bslot())}
+function bdue(){return AUTH_STATE==='ready'&&!!OID&&!!(D.readers.length||Object.keys(D.entries).length||Object.keys(D.cyc||{}).length)&&(!D.bk||D.bk<bslot())}
 function nx(go){try{sessionStorage.setItem('rbtN',new Date().toDateString())}catch{}$('#ov')?.remove();if(go){T=4;R();scrollTo(0,0)}}
 function nb(){try{if(sessionStorage.getItem('rbtN')==new Date().toDateString())return}catch{}if(!bdue()||$('#ov'))return;
 const d=bage(),o=document.createElement('div');o.id='ov';o.className='ov';
@@ -373,7 +626,6 @@ if(!total||ri<0||si<0||H2[ri]!='Id')throw Error('ডেটা পাওয়া
 const meta=l=>{const r=rows.slice(0,h).find(r=>cl(r[0])==l);return r?cl(r.slice(1).find(v=>cl(v))):''};
 return{ccc:meta('CCC:'),month:meta('Month:'),year:meta('Year:'),m,notes:[...notes].sort(),total,sm,snotes:[...snotes].sort(),st}}
 let busy=false;
-/* Excel-এর Device ID ↔ Reader Details-এর ডিভাইস নাম্বার */
 const dkey10=v=>String(v||'').replace(/[০-৯]/g,c=>c.charCodeAt(0)-2534).replace(/\D/g,'').slice(-10),
 devR=id=>rd().filter(r=>String(r.dev||'').split(/[,;\/]/).some(x=>dkey10(x)&&dkey10(x)==dkey10(id)));
 const nwMonthName=m=>{const idx=(+m)-1;return(idx>=0&&idx<12)?M[idx]:String(m||'')};
@@ -383,7 +635,6 @@ head=['Reader / Device ID',...w.notes,'Total'];
 const body=list.map((o,i)=>{const c=w.notes.map(n=>w.m[o.id][n]||0);return[`${i+1}. ${o.x.map(r=>r.name).join(' / ')||'[নাম মেলেনি]'}\n${o.id}`,...c,c.reduce((a,b)=>a+b,0)]});
 body.push(['Total',...w.notes.map((n,j)=>body.reduce((s,r)=>s+r[j+1],0)),w.total]);
 return{miss:list.filter(o=>!o.x.length).map(o=>o.id),dup:list.filter(o=>o.x.length>1).map(o=>o.id),head,body,title:sp?'Reader Report: Special Note Wise':'Reader Report: Note Wise',file:sp?'Reader-Special-Note-Wise':'Reader-Note-Wise',sub:`CCC: ${w.ccc}  |  Month: ${nwMonthName(w.month)} ${w.year}`}}
-/* Reader Report / Special Note ট্যাব: আপলোড → সাবমিট → রিপোর্ট, ব্যাক করলে আবার আপলোড */
 let nwOk=false,nwShow=false;
 async function upN(i){const f=i.files[0];if(!f||busy)return;busy=true;const at=T;nwOk=false;$('#ust').textContent='Uploading…';
 try{if(!window.DecompressionStream)throw Error('Please update Chrome');const rep=mkRep(await readX(await f.arrayBuffer()));D.nw={...rep,detMonth:rep.month,detYear:rep.year,file:f.name};save();busy=false;nwOk=true;if(T==at)R()}
@@ -394,8 +645,7 @@ if(!sm||!sy)return alert('Please select Month and Year');
 const k=`${sy}-${sm}`;D.nwm=D.nwm||{};
 const mLbl=`${nwMonthName(sm)} ${sy}`;
 if(D.nwm[k]&&!confirm(`${mLbl} is already saved. Overwrite existing report?`))return;
-const old=D.nwm[k];D.nw.month=String(sm);D.nw.year=String(sy);D.nwm[k]={...D.nw};
-try{localStorage.setItem('rbt',JSON.stringify(D))}catch{old?D.nwm[k]=old:delete D.nwm[k];return alert('Could not save: insufficient storage space')}
+D.nw.month=String(sm);D.nw.year=String(sy);D.nwm[k]={...D.nw};
 save();R();alert(`${mLbl} saved (both Note Wise and Special Note Wise)`)}
 function nwOpen(k){D.nw={...D.nwm[k]};if(!D.nw.detMonth)D.nw.detMonth=D.nw.month;if(!D.nw.detYear)D.nw.detYear=D.nw.year;save();nwOk=nwShow=true;R();scrollTo(0,0)}
 function nwDel(k){if(!confirm('Delete both saved reports for this month?'))return;delete D.nwm[k];save();R()}
@@ -413,9 +663,8 @@ function vN(){const title=T==9?'Reader Report: Special Note Wise':'Reader Report
 ok=nwOk&&D.nw,done=ok?`<div class=banner style="background:#e7f6ea;border-color:#2e7d32;color:#1b5e20">✅ Upload Successful<br><b>${E(D.nw.file)}</b> · ${D.nw.total} entries</div>`:'';
 if(!ok||!nwShow)return `<h2>${title}</h2><div class=card><label>Upload Excel File<input type=file accept=".xlsx" onchange=upN(this)></label><div id=ust></div>${done}${ok?'<button class=p onclick="nwSub(true)">Submit</button>':''}</div>${nwList()}`;
 const d=nwData();return `<div class=noprint><h2>${d.title}</h2><div class=card><button class=p onclick="nwSub(true)">Submit</button> <button onclick="nwSub(false)">⬅️ Back</button></div>${d.miss.length?`<div class=banner>⚠️ এই Device ID-গুলো Reader Details-এ মেলেনি: <b>${d.miss.map(E).join(', ')}</b><br>রিডারের "ডিভাইস নাম্বার" ঘরে নম্বরটা লিখুন।<br><button onclick="T=0;showR=true;R();scrollTo(0,0)">Reader Details খুলুন</button></div>`:''}${d.dup.length?`<div class=banner>⚠️ একই ডিভাইস নাম্বার একাধিক রিডারের: <b>${d.dup.map(E).join(', ')}</b></div>`:''}${nwSaveBox()}</div>
-<div class=nwp><div class=nwh><div class=org style="font-size:18px">${ORG}</div><b>${d.title}</b><br>${E(d.sub)}</div><div class=tw><table class=nw><tr>${d.head.map(h=>`<th>${E(h)}</th>`).join('')}</tr>${d.body.map(r=>`<tr>${r.map(v=>`<td>${E(String(v)).replace('\n','<br>')}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
+<div class=nwp><div class=nwh><div class=org style="font-size:18px">${E(ORG)}</div><b>${d.title}</b><br>${E(d.sub)}</div><div class=tw><table class=nw><tr>${d.head.map(h=>`<th>${E(h)}</th>`).join('')}</tr>${d.body.map(r=>`<tr>${r.map(v=>`<td>${E(String(v)).replace('\n','<br>')}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
 function pn(){const o=document.title;document.title=`${nwData().file}-${nwMonthName(D.nw.month)}-${D.nw.year}`;print();document.title=o}
-/* ছোট .xlsx লেখক (zip, কম্প্রেশন ছাড়া) */
 const crc=b=>{let c=~0;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(0xedb88320&-(c&1))}return ~c>>>0};
 function zip(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;const le=(n,s)=>Array.from({length:s},(_,i)=>n>>>8*i&255);
 for(const[name,text]of files){const n=te.encode(name),d=te.encode(text),m=[...le(20,2),...le(0x800,2),...le(0,2),...le(0,2),...le(33,2),...le(crc(d),4),...le(d.length,4),...le(d.length,4),...le(n.length,2),0,0];
@@ -427,7 +676,7 @@ col=i=>(i>25?String.fromCharCode(64+(i/26|0)):'')+String.fromCharCode(65+i%26),l
 all=[[ORG],[d.title],[d.sub],d.head,...d.body],
 rows=all.map((r,i)=>`<row r="${i+1}"${i>2?` ht="${i==3?62:32}" customHeight="1"`:''}>${r.map((v,j)=>{const s=i<3?3:i==3?2:1,a=`r="${col(j)}${i+1}" s="${s}"`;return typeof v=='number'?`<c ${a}><v>${v}</v></c>`:`<c ${a} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`}).join('')}</row>`).join(''),
 N='http://schemas.openxmlformats.org/',hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',al='<alignment horizontal="center" vertical="center" wrapText="1"/>';
-return zip([['[Content_Types].xml',`${hd}<Types xmlns="${N}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+return zip([['[Content_Types].xml',`${hd}<Types xmlns="${N}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
 ['_rels/.rels',`${hd}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${N}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
 ['xl/workbook.xml',`${hd}<workbook xmlns="${N}spreadsheetml/2006/main" xmlns:r="${N}officeDocument/2006/relationships"><sheets><sheet name="Report" sheetId="1" r:id="rId1"/></sheets></workbook>`],
 ['xl/_rels/workbook.xml.rels',`${hd}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${N}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${N}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
@@ -438,11 +687,36 @@ function xn(){const a=document.createElement('a');a.href=URL.createObjectURL(nwB
 let lastT=-1;
 function goH(){if(history.state&&history.state.p)history.back();else{T=-1;R();scrollTo(0,0)}}
 addEventListener('popstate',()=>{T=-1;R();scrollTo(0,0)});
-try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=9&&s!=7){T=s;lastT=s}else history.replaceState(null,'')}}catch{}
-function R(){if(T>=0&&lastT<0){try{history.pushState({p:1},'')}catch{}}lastT=T;try{sessionStorage.setItem('rbtT',T)}catch{}const old=bdue(),
-b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
-$('#v').innerHTML=(T>=0?'<div class="top noprint"><button class=hb onclick="goH()" aria-label="হোম" title="হোম"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button></div>':'')+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN][T])();
-if(T==1)pv(1);if(T==6&&$('#dcv'))dc()}
+try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=11&&s!=7){T=s;lastT=s}else history.replaceState(null,'')}}catch{}
+
+function vAuth(){
+  if(AUTH_STATE==='loading')return `<div class="card auth-box" style="text-align:center"><h3>Reader Bill Tracker</h3><p>Loading…</p></div>`;
+  if(AUTH_STATE==='login')return `<div class="card auth-box"><div class=org style="font-size:20px;color:var(--g)">Reader Bill Tracker</div><h3 style="text-align:center">Owner / PM / CCC Login</h3>
+    <label>User Email<input id=le type=email placeholder="Enter Email"></label>
+    <label>Password<input id=lp type=password placeholder="Enter Password" onkeydown="if(event.key==='Enter')doLogin()"></label>
+    <p id=lerr class=w style="font-size:13px">${E(AUTH_ERR)}</p>
+    <button class=p id=lbtn style="width:100%" onclick=doLogin()>Login</button></div>`;
+  if(AUTH_STATE==='setup_owner'){
+    let hasLoc=false;try{hasLoc=!!localStorage.getItem('rbt')}catch{}
+    return `<div class="card auth-box"><h3>First-Time Owner Setup</h3><small>Logged in as: <b>${E(CU.email)}</b></small>
+      <label style="display:block;margin-top:8px">Your Primary CCC Name<input id=son value="(CHANDKURI CCC)"></label>
+      ${hasLoc?'<label style="display:flex;align-items:center;gap:8px;margin:8px 0"><input id=sml type=checkbox checked style="width:auto">Import existing local data to this CCC</label>':''}
+      <button class=p style="width:100%" onclick=claimOwner()>Initialize as Owner</button>
+      <button style="width:100%" onclick=doLogout()>Logout</button></div>`;
+  }
+  if(AUTH_STATE==='unassigned')return `<div class="card auth-box"><h3>Account Not Assigned</h3><p>Your account (<b>${E(CU.email)}</b>) is not assigned yet. Please contact the Owner or Project Manager.</p><button class=p style="width:100%" onclick=doLogout()>Logout</button></div>`;
+  return `<div class="card auth-box"><h3>Connection Error</h3><p class=w>${E(AUTH_ERR)}</p><button class=p onclick="location.reload()">Retry</button> <button onclick=doLogout()>Logout</button></div>`;
+}
+
+function R(){
+  if(AUTH_STATE!=='ready'){$('#v').innerHTML=vAuth();return}
+  if(T>=0&&lastT<0){try{history.pushState({p:1},'')}catch{}}lastT=T;try{sessionStorage.setItem('rbtT',T)}catch{}
+  const old=bdue(),
+  b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
+  const top=T>=0?`<div class="top noprint"><button class=hb onclick="goH()" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><small id=syncst>${SYNC_ST}</small></div>`:'';
+  $('#v').innerHTML=top+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage][T])();
+  if(T==1)pv(1);if(T==6&&$('#dcv'))dc();
+}
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(T<0)R()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 R();nb();
