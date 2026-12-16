@@ -302,7 +302,7 @@ document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.v
 ((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
 /* হোম */
-function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6],['📤','Upload Excel',7],...(D.nw?[['📋','Reader Report (Note Wise)',8],['📝','Special Note Wise Report',9]]:[])].map(t=>`<button ${t[2]==4&&bdue()?'class=due ':''}onclick="T=${t[2]};eSet(false);R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 17 · 16 Dec 2026</small></p>`}
+function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6],['📤','Upload Excel',7],['📋','Reader Report (Note Wise)',8],['📝','Special Note Wise Report',9]].map(t=>`<button ${t[2]==4&&bdue()?'class=due ':''}onclick="T=${t[2]};nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 18 · 16 Dec 2026</small></p>`}
 
 /* সার্চ */
 let stab='m';try{if(sessionStorage.getItem('rbtS')=='d')stab='d'}catch{}
@@ -360,9 +360,9 @@ const meta=l=>{const r=rows.slice(0,h).find(r=>cl(r[0])==l);return r?cl(r.slice(
 return{ccc:meta('CCC:'),month:meta('Month:'),year:meta('Year:'),m,notes:[...notes].sort(),total,sm,snotes:[...snotes].sort(),st}}
 let busy=false;
 async function upX(i){const f=i.files[0];if(!f||busy)return;busy=true;$('#ust').textContent='পড়া হচ্ছে…';
-try{if(!window.DecompressionStream)throw Error('Chrome আপডেট করুন');D.nw={...mkRep(await readX(await f.arrayBuffer())),file:f.name};save();busy=false;T=8;R();scrollTo(0,0)}
+try{if(!window.DecompressionStream)throw Error('Chrome আপডেট করুন');D.nw={...mkRep(await readX(await f.arrayBuffer())),file:f.name};save();busy=false;T=8;nwOk=nwShow=true;R();scrollTo(0,0)}
 catch(e){busy=false;$('#ust').textContent='';alert('ফাইল পড়া যায়নি: '+e.message)}}
-function vU(){return `<h2>Upload Excel File</h2><div class=card><small>Image Verification Report (.xlsx) বেছে নিন</small><input type=file accept=".xlsx" onchange=upX(this)><div id=ust></div></div>${D.nw?`<div class=card>শেষ আপলোড: <b>${E(D.nw.file)}</b><br>${D.nw.total}টি এন্ট্রি<br><button class=p onclick="T=8;R()">Reader Report দেখুন</button></div>`:''}`}
+function vU(){return `<h2>Upload Excel File</h2><div class=card><small>Image Verification Report (.xlsx) বেছে নিন</small><input type=file accept=".xlsx" onchange=upX(this)><div id=ust></div></div>${D.nw?`<div class=card>শেষ আপলোড: <b>${E(D.nw.file)}</b><br>${D.nw.total}টি এন্ট্রি<br><button class=p onclick="T=8;nwOk=nwShow=true;R()">Reader Report দেখুন</button></div>`:''}`}
 /* Excel-এর Device ID ↔ Reader Details-এর ডিভাইস নাম্বার */
 const dkey10=v=>String(v||'').replace(/[০-৯]/g,c=>c.charCodeAt(0)-2534).replace(/\D/g,'').slice(-10),
 devR=id=>rd().filter(r=>String(r.dev||'').split(/[,;\/]/).some(x=>dkey10(x)&&dkey10(x)==dkey10(id)));
@@ -372,9 +372,16 @@ head=['Reader / Device ID',...w.notes,'Total'];
 const body=list.map((o,i)=>{const c=w.notes.map(n=>w.m[o.id][n]||0);return[`${i+1}. ${o.x.map(r=>r.name).join(' / ')||'[নাম মেলেনি]'}\n${o.id}`,...c,c.reduce((a,b)=>a+b,0)]});
 body.push(['Total',...w.notes.map((n,j)=>body.reduce((s,r)=>s+r[j+1],0)),w.total]);
 return{miss:list.filter(o=>!o.x.length).map(o=>o.id),dup:list.filter(o=>o.x.length>1).map(o=>o.id),head,body,title:sp?'Reader Report: Special Note Wise':'Reader Report: Note Wise',file:sp?'Reader-Special-Note-Wise':'Reader-Note-Wise',sub:`CCC: ${w.ccc}  |  Month: ${w.month}/${w.year}`}}
-function vN(){if(!D.nw)return '<div class=card>আগে Excel ফাইল আপলোড করুন।<br><button class=p onclick="T=7;R()">Upload Excel</button></div>';
-if(T==9&&!D.nw.sm)return '<div class=card>Special Note রিপোর্টের জন্য Excel ফাইলটা আবার আপলোড করুন।<br><button class=p onclick="T=7;R()">Upload Excel</button></div>';
-const d=nwData();return `<div class=noprint><h2>${d.title}</h2>${d.miss.length?`<div class=banner>⚠️ এই Device ID-গুলো Reader Details-এ মেলেনি: <b>${d.miss.map(E).join(', ')}</b><br>রিডারের "ডিভাইস নাম্বার" ঘরে নম্বরটা লিখুন।<br><button onclick="T=0;R();scrollTo(0,0)">Reader Details খুলুন</button></div>`:''}${d.dup.length?`<div class=banner>⚠️ একই ডিভাইস নাম্বার একাধিক রিডারের: <b>${d.dup.map(E).join(', ')}</b></div>`:''}
+/* Reader Report / Special Note ট্যাব: আপলোড → সাবমিট → রিপোর্ট, ব্যাক করলে আবার আপলোড */
+let nwOk=false,nwShow=false;
+async function upN(i){const f=i.files[0];if(!f||busy)return;busy=true;const at=T;nwOk=false;$('#ust').textContent='আপলোড হচ্ছে…';
+try{if(!window.DecompressionStream)throw Error('Chrome আপডেট করুন');D.nw={...mkRep(await readX(await f.arrayBuffer())),file:f.name};save();busy=false;nwOk=true;if(T==at)R()}
+catch(e){busy=false;if(T==at)R();alert('ফাইল পড়া যায়নি: '+e.message)}}
+function nwSub(v){nwShow=v;R();scrollTo(0,0)}
+function vN(){const title=T==9?'Reader Report: Special Note Wise':'Reader Report: Note Wise',
+ok=nwOk&&D.nw,done=ok?`<div class=banner style="background:#e7f6ea;border-color:#2e7d32;color:#1b5e20">✅ আপলোড সফল হয়েছে<br><b>${E(D.nw.file)}</b> · ${D.nw.total}টি এন্ট্রি</div>`:'';
+if(!ok||!nwShow)return `<h2>${title}</h2><div class=card><label>Upload Excel File<input type=file accept=".xlsx" onchange=upN(this)></label><div id=ust></div>${done}${ok?'<button class=p onclick="nwSub(true)">সাবমিট</button>':''}</div>`;
+const d=nwData();return `<div class=noprint><h2>${d.title}</h2><div class=card><button class=p onclick="nwSub(true)">সাবমিট</button> <button onclick="nwSub(false)">⬅️ ব্যাক</button></div>${d.miss.length?`<div class=banner>⚠️ এই Device ID-গুলো Reader Details-এ মেলেনি: <b>${d.miss.map(E).join(', ')}</b><br>রিডারের "ডিভাইস নাম্বার" ঘরে নম্বরটা লিখুন।<br><button onclick="T=0;R();scrollTo(0,0)">Reader Details খুলুন</button></div>`:''}${d.dup.length?`<div class=banner>⚠️ একই ডিভাইস নাম্বার একাধিক রিডারের: <b>${d.dup.map(E).join(', ')}</b></div>`:''}
 <button class=p onclick=pn()>⬇️ PDF সেভ</button><button onclick=xn()>📊 Excel সেভ</button></div>
 <div class=nwp><div class=nwh><b>${d.title}</b><br>${E(d.sub)}</div><div class=tw><table class=nw><tr>${d.head.map(h=>`<th>${E(h)}</th>`).join('')}</tr>${d.body.map(r=>`<tr>${r.map(v=>`<td>${E(String(v)).replace('\n','<br>')}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
 function pn(){const o=document.title;document.title=`${nwData().file}-${D.nw.month}-${D.nw.year}`;print();document.title=o}
