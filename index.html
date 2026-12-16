@@ -62,7 +62,8 @@ tr.tot td{font-weight:700}
 .tg{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--w);color:var(--wt);white-space:nowrap}.tg.k{background:var(--s);color:var(--g)}.tg.m{background:var(--bg);color:var(--m);border:1px solid var(--b)}
 .bub{background:var(--s);border-radius:12px 12px 2px 12px;padding:10px 12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
 .hf{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding:6px 2px;font-size:12px;color:var(--m)}
-.auth-box{max-width:400px;margin:36px auto}
+.auth-wrap{min-height:calc(100dvh - 96px);display:flex;align-items:center;justify-content:center}
+.auth-box{width:100%;max-width:400px;margin:0 auto}
 .ubadge{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--s);border:1px solid var(--b);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
 .pw-wrap{position:relative}.pw-wrap input{padding-right:42px}.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;padding:6px;margin:0;color:var(--m);display:inline-flex;align-items:center;justify-content:center;width:auto}
 .csave{display:inline-flex;align-items:center;justify-content:center;padding:5px 7px;margin:0 6px 0 0;background:var(--s);color:var(--g);border:1px solid var(--g);border-radius:8px;width:auto}
@@ -132,6 +133,12 @@ const save=()=>{
 };
 function updSync(){const el=$('#syncst');if(el)el.textContent=SYNC_ST}
 const CS_BTN='<button type=button class=csave onclick="cloudSave()" title="Save All Data to Cloud" aria-label="Save All Data to Cloud"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/></svg></button>';
+function appAlert(txt){
+  $('#apppop')?.remove();
+  const d=document.createElement('div');d.id='apppop';d.className='ov';
+  d.innerHTML=`<div class=card style="text-align:center"><p style="margin:6px 0 14px;white-space:pre-line">${E(txt)}</p><button class=p onclick="$('#apppop')?.remove()">OK</button></div>`;
+  document.body.appendChild(d);
+}
 async function cloudSave(){
   if(!CU||!UP)return;
   SYNC_ST='⏳ Saving...';updSync();
@@ -144,10 +151,10 @@ async function cloudSave(){
     }
     if(UP.role==='owner'||UP.role==='pm')await refreshHierarchyLists();
     SYNC_ST='☁️ Synced';updSync();
-    alert('All data saved to cloud successfully!');
+    appAlert('All data saved to cloud successfully!');
   }catch(e){
     SYNC_ST='⚠️ Sync error';updSync();
-    alert('Cloud save failed: '+e.message);
+    appAlert('Cloud save failed: '+e.message);
   }
 }
 
@@ -541,7 +548,7 @@ async function createPM(){
     const cred=await sec.auth().createUserWithEmailAndPassword(em,pw);
     await db.collection('users').doc(cred.user.uid).set({name:nm,email:em,phone:ph,password:pw,role:'pm',officeId:'',officeName:''});
     await sec.auth().signOut();
-    await refreshHierarchyLists();R();alert(`Project Manager Created!\n\nName: ${nm}\nUsername (Email ID): ${em}\nPassword (Phone Number): ${ph}`);
+    await refreshHierarchyLists();R();appAlert(`Project Manager Created!\n\nName: ${nm}\nUsername (Email ID): ${em}\nPassword (Phone Number): ${ph}`);
   }catch(e){alert('Error: '+e.message);btn.disabled=false;btn.textContent='Create Project Manager'}
 }
 async function createCCCAdmin(){
@@ -564,7 +571,7 @@ async function createCCCAdmin(){
     await sec.auth().signOut();
     await refreshHierarchyLists();
     if(!OID)await loadOffice(oid,cc,pmUid);
-    R();alert(`CCC Admin Created!\n\nName: ${nm}\nCCC: ${cc}\nUsername (Email ID): ${em}\nPassword (Phone Number): ${ph}`);
+    R();appAlert(`CCC Admin Created!\n\nName: ${nm}\nCCC: ${cc}\nUsername (Email ID): ${em}\nPassword (Phone Number): ${ph}`);
   }catch(e){alert('Error: '+e.message);btn.disabled=false;btn.textContent='Create CCC Admin'}
 }
 async function delAppUser(uid){
@@ -631,7 +638,7 @@ function vH(){
   <div class=home><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
   <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${i==4&&bdue()?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;pmNWSel=false;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
-  <div class=hf><span>Version 25 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
+  <div class=hf><span>Version 27 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
 }
 setInterval(()=>{const el=$('#hdt');if(el)el.textContent=fmtDT()},1000);
 
@@ -788,7 +795,7 @@ function vAuth(){
 }
 
 function R(){
-  if(AUTH_STATE!=='ready'){$('#v').innerHTML=vAuth();return}
+  if(AUTH_STATE!=='ready'){$('#v').innerHTML='<div class=auth-wrap>'+vAuth()+'</div>';return}
   if(T>=0&&lastT<0){try{history.pushState({p:1},'')}catch{}}lastT=T;try{sessionStorage.setItem('rbtT',T)}catch{}
   const old=bdue(),
   b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
