@@ -133,17 +133,50 @@ function tots(x){const o=x.reduce((q,w)=>({a:q.a+w.a,s:q.s+w.s,m:q.m+w.m,x:q.x+w
 function vRp(){const x=rows();if(!x.length)return `<h2>Report</h2>`+pick()+'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
 const t=tots(x),d=`${now.getDate()} ${M[now.getMonth()]} ${now.getFullYear()}`;
 return `<h2>Reader Bill Report — ${M[Mo]} ${Yr}</h2>`+pick()+
-`<div class=noprint><button class=p onclick=pr()>⬇️ PDF সেভ</button><button onclick=sh()>↗️ শেয়ার</button></div>
+`<div class=noprint><button class=p onclick=pr()>⬇️ PDF সেভ</button><button onclick=xr()>📊 Excel সেভ</button></div>
 <small>তৈরি: ${d}</small>
 <div class=sum><div>মোট বরাদ্দ<b>${n(t.a)}</b></div><div>Unbill<b>${n(t.u)}</b></div><div>Spot বিল %<b>${p(t.sp)}</b></div><div>Manual বিল %<b>${p(t.mp)}</b></div></div>
 <div class=tw><table><tr><th>EMP</th><th>Reader</th><th>Alloc</th><th>Spot</th><th>Man.</th><th>Extra</th><th>Spot %</th><th>Man. %</th></tr>`+
 x.map(o=>`<tr><td>${E(o.r.emp)}</td><td>${E(o.r.name)}</td><td>${n(o.a)}</td><td>${n(o.s)}</td><td>${n(o.m)}</td><td>${n(o.x)}</td><td>${p(o.sp)}</td><td>${p(o.mp)}</td></tr>`).join('')+
 `<tr class=tot><td></td><td>Total</td><td>${n(t.a)}</td><td>${n(t.s)}</td><td>${n(t.m)}</td><td>${n(t.x)}</td><td>${p(t.sp)}</td><td>${p(t.mp)}</td></tr></table></div>`}
 function pr(){const o=document.title;document.title=`Reader-Report-${M[Mo]}-${Yr}`;print();document.title=o}
-function sh(){const x=rows(),t=tots(x);
-const s=`Reader Bill Report — ${M[Mo]} ${Yr}\nমোট বরাদ্দ: ${n(t.a)} | Spot ${p(t.sp)} | Manual ${p(t.mp)}\n\n`+x.map(o=>`${o.r.emp} ${o.r.name}: Alloc ${o.a}, Spot ${o.s} (${p(o.sp)}), Manual ${o.m} (${p(o.mp)}), Extra ${o.x}`).join('\n');
-if(navigator.share)navigator.share({title:'Reader Report',text:s}).catch(()=>{});
-else navigator.clipboard.writeText(s).then(()=>alert('রিপোর্ট কপি হয়েছে'))}
+/* Excel (.xlsx) — ছোট নিজস্ব লেখক, কোনো বাইরের লাইব্রেরি লাগে না */
+const XC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=-1;for(const v of b)c=t[(c^v)&255]^(c>>>8);return(c^-1)>>>0}})();
+function xzip(fs){const te=new TextEncoder(),L=[],C=[];let o=0;
+const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>24&255];
+for(const f of fs){const nm=te.encode(f.n),d=te.encode(f.d),cr=XC(d);
+const h=[0x50,0x4b,3,4,20,0,0,8,0,0,0,0,0,0,...u32(cr),...u32(d.length),...u32(d.length),...u16(nm.length),0,0];
+L.push(new Uint8Array(h),nm,d);
+C.push(new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,8,0,0,0,0,0,0,...u32(cr),...u32(d.length),...u32(d.length),...u16(nm.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(o)]),nm);
+o+=h.length+nm.length+d.length}
+let cs=0;for(const c of C)cs+=c.length;
+const e=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(fs.length),...u16(fs.length),...u32(cs),...u32(o),0,0]);
+return new Blob([...L,...C,e],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function xml(v){return String(v).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'')}
+function xsheet(rows,w){const cl=i=>String.fromCharCode(65+i);
+const sd=rows.map((r,ri)=>`<row r="${ri+1}">`+r.map((c,ci)=>{const a=cl(ci)+(ri+1);
+return typeof c.v=='number'?`<c r="${a}" s="${c.s}"><v>${c.v}</v></c>`:`<c r="${a}" s="${c.s}" t="inlineStr"><is><t>${xml(c.v)}</t></is></c>`}).join('')+'</row>').join('');
+return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((x,i)=>`<col min="${i+1}" max="${i+1}" width="${x}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData></worksheet>`}
+function xbook(name,rows,w){const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+const bd='<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>';
+const xf=(nf,f,fl,al)=>`<xf numFmtId="${nf}" fontId="${f}" fillId="${fl}" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"${al?' applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>':'/>'}`;
+const st=X+`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F6B4F"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F1EC"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8">${xf(0,0,0)}${xf(0,2,2,1)}${xf(3,0,0)}${xf(164,0,0)}${xf(0,0,0)}${xf(0,1,3)}${xf(3,1,3)}${xf(164,1,3)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+const nm=name.replace(/[\\\/\?\*\[\]:]/g,'').slice(0,31)||'Report';
+return xzip([
+{n:'[Content_Types].xml',d:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+{n:'_rels/.rels',d:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+{n:'xl/workbook.xml',d:X+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xml(nm)}" sheetId="1" r:id="rId1"/></sheets></workbook>`},
+{n:'xl/_rels/workbook.xml.rels',d:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+{n:'xl/styles.xml',d:st},
+{n:'xl/worksheets/sheet1.xml',d:xsheet(rows,w)}])}
+function xr(){const x=rows();if(!x.length)return alert('এই মাসে কোনো এন্ট্রি নেই');
+try{const t=tots(x),H=['EMP No.','Reader Name','Allocated','Spot','Manual','Extra','Unbill','Total bill','Spot %','Manual %'];
+const rw=[H.map(v=>({v,s:1}))];
+x.forEach(o=>rw.push([{v:String(o.r.emp),s:4},{v:o.r.name,s:4},{v:o.a,s:2},{v:o.s,s:2},{v:o.m,s:2},{v:o.x,s:2},{v:o.u,s:2},{v:o.t,s:2},{v:o.sp/100,s:3},{v:o.mp/100,s:3}]));
+rw.push([{v:'',s:5},{v:'TOTAL',s:5},{v:t.a,s:6},{v:t.s,s:6},{v:t.m,s:6},{v:t.x,s:6},{v:t.u,s:6},{v:t.t,s:6},{v:t.sp/100,s:7},{v:t.mp/100,s:7}]);
+const f=xbook(`${M[Mo]} ${Yr}`,rw,[10,26,11,10,10,9,10,11,10,11]),nm=`Reader-Report-${M[Mo]}-${Yr}.xlsx`,a=document.createElement('a');
+a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);
+alert('Excel ফাইল ডাউনলোড হচ্ছে — Downloads ফোল্ডারে '+nm+' পাবেন')}catch(e){alert('Excel বানানো যায়নি: '+e.message)}}
 
 /* চার্ট */
 function vC(){const x=rows();if(!x.length)return '<h2>Chart</h2>'+pick()+'<div class=card>এই মাসে কোনো ডেটা নেই।</div>';
@@ -252,7 +285,7 @@ document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.v
 ((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
 /* হোম */
-function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button onclick="T=${t[2]};R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 8 · 16 Dec 2026</small></p>`}
+function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button onclick="T=${t[2]};R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 9 · 16 Dec 2026</small></p>`}
 
 /* সার্চ */
 function vS(){const f=k=>k.split('-').reduce((y,m)=>y*100+ +m),keys=Object.keys(D.entries).sort((a,b)=>f(b)-f(a)),ml=k=>{const q=k.split('-');return M[q[1]-1]+' '+q[0]};
