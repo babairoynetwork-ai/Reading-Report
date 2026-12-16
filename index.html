@@ -64,6 +64,7 @@ tr.tot td{font-weight:700}
 .hf{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding:6px 2px;font-size:12px;color:var(--m)}
 .auth-box{max-width:400px;margin:36px auto}
 .ubadge{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--s);border:1px solid var(--b);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
+.pw-wrap{position:relative}.pw-wrap input{padding-right:42px}.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;padding:6px;margin:0;color:var(--m);display:inline-flex;align-items:center;justify-content:center;width:auto}
 @page dr{size:A4 landscape;margin:8mm}
 @media print{
 .ov{display:none!important}
@@ -518,7 +519,7 @@ async function createPM(){
   try{
     const sec=firebase.apps.find(a=>a.name==='Secondary')||firebase.initializeApp(firebaseConfig,'Secondary');
     const cred=await sec.auth().createUserWithEmailAndPassword(em,pw);
-    await db.collection('users').doc(cred.user.uid).set({name:nm,email:em,phone:ph,role:'pm',officeId:'',officeName:''});
+    await db.collection('users').doc(cred.user.uid).set({name:nm,email:em,phone:ph,password:pw,role:'pm',officeId:'',officeName:''});
     await sec.auth().signOut();
     await refreshHierarchyLists();R();alert(`Project Manager Created!\n\nName: ${nm}\nUsername (Email ID): ${em}\nPassword (Phone Number): ${ph}`);
   }catch(e){alert('Error: '+e.message);btn.disabled=false;btn.textContent='Create Project Manager'}
@@ -539,7 +540,7 @@ async function createCCCAdmin(){
     }
     const sec=firebase.apps.find(a=>a.name==='Secondary')||firebase.initializeApp(firebaseConfig,'Secondary');
     const cred=await sec.auth().createUserWithEmailAndPassword(em,pw);
-    await db.collection('users').doc(cred.user.uid).set({name:nm,email:em,phone:ph,role:'ccc',officeId:oid,officeName:cc,pmUid});
+    await db.collection('users').doc(cred.user.uid).set({name:nm,email:em,phone:ph,password:pw,role:'ccc',officeId:oid,officeName:cc,pmUid});
     await sec.auth().signOut();
     await refreshHierarchyLists();
     if(!OID)await loadOffice(oid,cc,pmUid);
@@ -554,6 +555,21 @@ async function switchOffice(id){
   const off=ALL_OFF.find(o=>o.id===id);
   await loadOffice(id,off?off.officeName:id,off?off.pmUid:'');
   T=-1;R();scrollTo(0,0);
+}
+function vUserDetails(){
+  if(!UP||UP.role!=='owner')return '<div class=card>Admin access only.</div>';
+  const pms=ALL_USR.filter(u=>u.role==='pm');
+  const cccs=ALL_USR.filter(u=>u.role==='ccc');
+  const pmRows=pms.length?pms.map((u,i)=>`<tr><td>${i+1}</td><td>${E(u.name||'-')}</td><td>${E(u.email||'-')}</td><td><b>${E(u.password||u.phone||'N/A')}</b></td><td>${ALL_USR.filter(x=>x.role==='ccc'&&x.pmUid===u.uid).length}</td></tr>`).join(''):'<tr><td colspan=5 style="text-align:center">No Project Managers created yet.</td></tr>';
+  const cccRows=cccs.length?cccs.map((u,i)=>{const pm=u.pmUid===CU.uid?{name:'Admin (Self)'}:ALL_USR.find(x=>x.uid===u.pmUid);return `<tr><td>${i+1}</td><td>${E(u.name||'-')}</td><td>${E(u.officeName||u.officeId||'-')}</td><td>${E(pm?(pm.name||pm.email):'-')}</td><td>${E(u.email||'-')}</td><td><b>${E(u.password||u.phone||'N/A')}</b></td></tr>`}).join(''):'<tr><td colspan=6 style="text-align:center">No CCC Admins created yet.</td></tr>';
+  return `<div class=li><h2>User Details</h2><button onclick="refreshHierarchyLists().then(()=>R())">🔄 Refresh</button></div>
+  <div class=sum><div>Project Managers<b>${pms.length}</b></div><div>CCC Admins<b>${cccs.length}</b></div></div>
+  <div class=card><h3>Project Managers (${pms.length})</h3>
+    <div class=tw><table><tr><th>#</th><th>Name</th><th>Username (Email ID)</th><th>Password</th><th>CCCs</th></tr>${pmRows}</table></div>
+  </div>
+  <div class=card><h3>CCC Admins (${cccs.length})</h3>
+    <div class=tw><table><tr><th>#</th><th>Admin Name</th><th>CCC Name</th><th>Project Manager</th><th>Username (Email ID)</th><th>Password</th></tr>${cccRows}</table></div>
+  </div>`;
 }
 
 /* Home */
@@ -573,15 +589,17 @@ function vH(){
   if(isPM){
     const pmTiles=[
       ['Daily Reading Report',6,'#993c1d','<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M12 14v3"/>'],
+      ['Note Wise Report',8,'#3b6d11','<path d="M9 4H5v17h14V4h-4M9 3h6v3H9zM9 11h6M9 16h6"/>'],
       ['Special Note Wise',9,'#3c3489','<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>'],
       ['All CCC Daily Report',10,'#0b5394','<path d="M3 3h18v18H3zM8 17V9M12 17V6M16 17v-5"/>'],
       ['CCC Admin Creation',11,'#5b2c6f','<path d="M12 2a5 5 0 015 5v2H7V7a5 5 0 015-5zM4 9h16v13H4z"/>']
     ];
-    tiles=OID?pmTiles:[pmTiles[2],pmTiles[3]];
+    tiles=OID?pmTiles:[pmTiles[1],pmTiles[2],pmTiles[3],pmTiles[4]];
   }else if(isOwn){
     const admTiles=[
       ['All CCC Report',10,'#0b5394','<path d="M3 3h18v18H3zM8 17V9M12 17V6M16 17v-5"/>'],
-      ['PM &amp; CCC Creation',11,'#5b2c6f','<path d="M12 2a5 5 0 015 5v2H7V7a5 5 0 015-5zM4 9h16v13H4z"/>']
+      ['PM &amp; CCC Creation',11,'#5b2c6f','<path d="M12 2a5 5 0 015 5v2H7V7a5 5 0 015-5zM4 9h16v13H4z"/>'],
+      ['User Details',12,'#117a65','<path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/>']
     ];
     tiles=OID?TL.concat(admTiles):admTiles;
   }else{
@@ -591,9 +609,9 @@ function vH(){
   const hdrHtml=isOwn?'Admin':isPM?'PM<br><small style="font-size:14px;font-weight:400">(Project Manager)</small>':E(ORG);
   return `<div class=ubadge><span>👤 ${E(UP.name||CU.email)}</span><span><span id=syncst style="margin-right:6px">${SYNC_ST}</span><button onclick="doLogout()" style="padding:4px 8px;margin:0;font-size:12px">Logout</button></span></div>
   <div class=home><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
-  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${i==4&&bdue()?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
+  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${i==4&&bdue()?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;pmNWSel=false;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
-  <div class=hf><span>Version 23 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
+  <div class=hf><span>Version 24 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
 }
 setInterval(()=>{const el=$('#hdt');if(el)el.textContent=fmtDT()},1000);
 
@@ -683,9 +701,19 @@ const mOpts=M.map((m,i)=>`<option value="${i+1}" ${(i+1)==curM?'selected':''}>${
 return `<div class=card><div class=banner style="background:var(--s);color:var(--g);border:1px solid var(--g);margin:0 0 8px">📌 Detected Month: <b>${E(nwMonthName(dm))} ${E(dy)}</b></div>
 <div class=row><label style="flex:1">Month<select id=nwms>${mOpts}</select></label><label style="flex:1">Year<select id=nwys>${yOpts}</select></label></div>
 <button class=p onclick=nwSave()>💾 Save Report</button> <button class=p onclick=pn()>⬇️ Save PDF</button> <button onclick=xn()>📊 Save Excel</button></div>`}
+let pmNWSel=false;
+async function pickPMCCC(id){
+  if(!id){pmNWSel=false;nwOk=nwShow=false;R();return}
+  const off=ALL_OFF.find(o=>o.id===id);
+  await loadOffice(id,off?off.officeName:id,off?off.pmUid:'');
+  pmNWSel=true;nwOk=false;nwShow=false;R();
+}
 function vN(){const title=T==9?'Reader Report: Special Note Wise':'Reader Report: Note Wise',
+isPM=UP&&UP.role==='pm',
+pmBox=isPM?`<div class=card><label>Select CCC (Total CCC: ${ALL_OFF.length})<select onchange="pickPMCCC(this.value)"><option value="">-- Select CCC --</option>${ALL_OFF.map(o=>`<option value="${E(o.id)}" ${pmNWSel&&o.id===OID?'selected':''}>${E(o.officeName||o.id)}</option>`).join('')}</select></label></div>`:'';
+if(isPM&&!pmNWSel)return `<h2>${title}</h2>${pmBox}${!ALL_OFF.length?'<div class=card>No CCCs created under your account yet.</div>':''}`;
 ok=nwOk&&D.nw,done=ok?`<div class=banner style="background:#e7f6ea;border-color:#2e7d32;color:#1b5e20">✅ Upload Successful<br><b>${E(D.nw.file)}</b> · ${D.nw.total} entries</div>`:'';
-if(!ok||!nwShow)return `<h2>${title}</h2><div class=card><label>Upload Excel File<input type=file accept=".xlsx" onchange=upN(this)></label><div id=ust></div>${done}${ok?'<button class=p onclick="nwSub(true)">Submit</button>':''}</div>${nwList()}`;
+if(!ok||!nwShow)return `<h2>${title}</h2>${pmBox}<div class=card><label>Upload Excel File<input type=file accept=".xlsx" onchange=upN(this)></label><div id=ust></div>${done}${ok?'<button class=p onclick="nwSub(true)">Submit</button>':''}</div>${nwList()}`;
 const d=nwData();return `<div class=noprint><h2>${d.title}</h2><div class=card><button class=p onclick="nwSub(true)">Submit</button> <button onclick="nwSub(false)">⬅️ Back</button></div>${d.miss.length?`<div class=banner>⚠️ এই Device ID-গুলো Reader Details-এ মেলেনি: <b>${d.miss.map(E).join(', ')}</b><br>রিডারের "ডিভাইস নাম্বার" ঘরে নম্বরটা লিখুন।<br><button onclick="T=0;showR=true;R();scrollTo(0,0)">Reader Details খুলুন</button></div>`:''}${d.dup.length?`<div class=banner>⚠️ একই ডিভাইস নাম্বার একাধিক রিডারের: <b>${d.dup.map(E).join(', ')}</b></div>`:''}${nwSaveBox()}</div>
 <div class=nwp><div class=nwh><div class=org style="font-size:18px">${E(ORG)}</div><b>${d.title}</b><br>${E(d.sub)}</div><div class=tw><table class=nw><tr>${d.head.map(h=>`<th>${E(h)}</th>`).join('')}</tr>${d.body.map(r=>`<tr>${r.map(v=>`<td>${E(String(v)).replace('\n','<br>')}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
 function pn(){const o=document.title;document.title=`${nwData().file}-${nwMonthName(D.nw.month)}-${D.nw.year}`;print();document.title=o}
@@ -711,13 +739,20 @@ function xn(){const a=document.createElement('a');a.href=URL.createObjectURL(nwB
 let lastT=-1;
 function goH(){if(history.state&&history.state.p)history.back();else{T=-1;R();scrollTo(0,0)}}
 addEventListener('popstate',()=>{T=-1;R();scrollTo(0,0)});
-try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=11&&s!=7){T=s;lastT=s}else history.replaceState(null,'')}}catch{}
+try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=12&&s!=7){T=s;lastT=s}else history.replaceState(null,'')}}catch{}
 
+function togglePw(){
+  const i=$('#lp'),b=$('#lpeye');if(!i||!b)return;
+  const sh=i.type==='password';i.type=sh?'text':'password';
+  b.innerHTML=sh
+    ?'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+    :'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+}
 function vAuth(){
   if(AUTH_STATE==='loading')return `<div class="card auth-box" style="text-align:center"><h3>Reader Bill Tracker</h3><p>Loading…</p></div>`;
   if(AUTH_STATE==='login')return `<div class="card auth-box"><div class=org style="font-size:20px;color:var(--g)">Reader Bill Tracker</div><h3 style="text-align:center">Login</h3>
     <label>User Email<input id=le type=email placeholder="Enter Email"></label>
-    <label>Password<input id=lp type=password placeholder="Enter Password" onkeydown="if(event.key==='Enter')doLogin()"></label>
+    <label>Password<div class=pw-wrap><input id=lp type=password placeholder="Enter Password" onkeydown="if(event.key==='Enter')doLogin()"><button type=button id=lpeye class=pw-eye onclick=togglePw() aria-label="Show or hide password"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
     <p id=lerr class=w style="font-size:13px">${E(AUTH_ERR)}</p>
     <button class=p id=lbtn style="width:100%" onclick=doLogin()>Login</button></div>`;
   if(AUTH_STATE==='setup_owner'){
@@ -738,7 +773,7 @@ function R(){
   const old=bdue(),
   b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
   const top=T>=0?`<div class="top noprint"><button class=hb onclick="goH()" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><small id=syncst>${SYNC_ST}</small></div>`:'';
-  $('#v').innerHTML=top+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage][T])();
+  $('#v').innerHTML=top+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails][T])();
   if(T==1)pv(1);if(T==6&&$('#dcv'))dc();
 }
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(T<0)R()});
