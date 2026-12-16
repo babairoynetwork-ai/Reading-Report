@@ -83,6 +83,10 @@ body{padding:0}.nav,.top,.noprint,.banner{display:none!important}
 .nwh{text-align:center;margin:10px 0}.nw th,.nw td,.nw td:nth-child(2),.nw th:nth-child(2){text-align:center;vertical-align:middle}.nw th{white-space:normal;min-width:64px}
 @page nw{size:A4 landscape;margin:7mm}
 @media print{.nwp{page:nw}.nw{table-layout:fixed;font-size:9px}.nw th,.nw td{padding:4px 2px;min-width:0;overflow-wrap:break-word}.nw th{font-size:8px;background:#1f6b4f!important}.nw th:first-child{width:13%}.nw tr{break-inside:avoid}.nwp,.nwp table{color:#000}.nw th{color:#fff}}
+.org{text-align:center;font-weight:700}.home{text-align:center}.home .org{font-size:22px;margin:14px 0 0;color:var(--g)}
+.tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#fff;border:0;border-radius:14px;min-height:104px;line-height:1.35;padding:16px 8px}
+.tiles button:last-child{grid-column:span 2}.tiles svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tiles button.due{background:#c0392b!important}
 </style></head><body>
 <div id="v"></div>
 <script>
@@ -302,7 +306,16 @@ document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.v
 ((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
 /* হোম */
-function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6],['📤','Upload Excel',7],['📋','Reader Report (Note Wise)',8],['📝','Special Note Wise Report',9]].map(t=>`<button ${t[2]==4&&bdue()?'class=due ':''}onclick="T=${t[2]};nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 18 · 16 Dec 2026</small></p>`}
+const TL=[['Reader Details',0,'#185fa5','<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a4 4 0 014-4h6a4 4 0 014 4v2M16 4a4 4 0 010 8M22 21v-2a4 4 0 00-3-4"/>'],
+['Monthly Report',1,'#854f0b','<path d="M11 4H4v16h16v-7M18 3l3 3-9 9H9v-3z"/>'],
+['Report',2,'#534ab7','<path d="M14 3H5v18h14V8zM14 3v5h5M9 13h6M9 17h6"/>'],
+['Chart',3,'#993556','<path d="M4 20V11h5v9M9 20V4h6v16M15 20V9h5v11M3 20h18"/>'],
+['Search &amp; Filter',5,'#0f6e56','<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>'],
+['Daily Reading Report',6,'#993c1d','<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M12 14v3"/>'],
+['Note Wise Report',8,'#3b6d11','<path d="M9 4H5v17h14V4h-4M9 3h6v3H9zM9 11h6M9 16h6"/>'],
+['Special Note Wise',9,'#3c3489','<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>'],
+['Backup',4,'#444441','<path d="M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6"/>']];
+function vH(){return `<div class=home><div class=org>${ORG}</div><h2>Reader Bill Tracker</h2></div><div class=tiles>${TL.map(([l,i,c,s])=>`<button style="background:${c}" ${i==4&&bdue()?'class=due ':''}onclick="T=${i};nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p class=home><small>Version 19 · 16 Dec 2026</small></p>`}
 
 /* সার্চ */
 let stab='m';try{if(sessionStorage.getItem('rbtS')=='d')stab='d'}catch{}
@@ -359,10 +372,6 @@ if(!total||ri<0||si<0||H2[ri]!='Id')throw Error('ডেটা পাওয়া
 const meta=l=>{const r=rows.slice(0,h).find(r=>cl(r[0])==l);return r?cl(r.slice(1).find(v=>cl(v))):''};
 return{ccc:meta('CCC:'),month:meta('Month:'),year:meta('Year:'),m,notes:[...notes].sort(),total,sm,snotes:[...snotes].sort(),st}}
 let busy=false;
-async function upX(i){const f=i.files[0];if(!f||busy)return;busy=true;$('#ust').textContent='পড়া হচ্ছে…';
-try{if(!window.DecompressionStream)throw Error('Chrome আপডেট করুন');D.nw={...mkRep(await readX(await f.arrayBuffer())),file:f.name};save();busy=false;T=8;nwOk=nwShow=true;R();scrollTo(0,0)}
-catch(e){busy=false;$('#ust').textContent='';alert('ফাইল পড়া যায়নি: '+e.message)}}
-function vU(){return `<h2>Upload Excel File</h2><div class=card><small>Image Verification Report (.xlsx) বেছে নিন</small><input type=file accept=".xlsx" onchange=upX(this)><div id=ust></div></div>${D.nw?`<div class=card>শেষ আপলোড: <b>${E(D.nw.file)}</b><br>${D.nw.total}টি এন্ট্রি<br><button class=p onclick="T=8;nwOk=nwShow=true;R()">Reader Report দেখুন</button></div>`:''}`}
 /* Excel-এর Device ID ↔ Reader Details-এর ডিভাইস নাম্বার */
 const dkey10=v=>String(v||'').replace(/[০-৯]/g,c=>c.charCodeAt(0)-2534).replace(/\D/g,'').slice(-10),
 devR=id=>rd().filter(r=>String(r.dev||'').split(/[,;\/]/).some(x=>dkey10(x)&&dkey10(x)==dkey10(id)));
@@ -377,13 +386,20 @@ let nwOk=false,nwShow=false;
 async function upN(i){const f=i.files[0];if(!f||busy)return;busy=true;const at=T;nwOk=false;$('#ust').textContent='আপলোড হচ্ছে…';
 try{if(!window.DecompressionStream)throw Error('Chrome আপডেট করুন');D.nw={...mkRep(await readX(await f.arrayBuffer())),file:f.name};save();busy=false;nwOk=true;if(T==at)R()}
 catch(e){busy=false;if(T==at)R();alert('ফাইল পড়া যায়নি: '+e.message)}}
+const nk=u=>`${u.year}-${u.month}`;
+function nwSave(){const k=nk(D.nw);D.nwm=D.nwm||{};if(D.nwm[k]&&!confirm(`${D.nw.month}/${D.nw.year} আগেই সেভ করা আছে। পুরনোটা বদলাবেন?`))return;
+const old=D.nwm[k];D.nwm[k]=D.nw;try{localStorage.setItem('rbt',JSON.stringify(D))}catch{old?D.nwm[k]=old:delete D.nwm[k];return alert('সেভ করা যায়নি: ফোনের অ্যাপে জায়গা নেই')}save();R();alert(`${D.nw.month}/${D.nw.year} সেভ হয়েছে (Note Wise ও Special Note Wise দুটোই)`)}
+function nwOpen(k){D.nw=D.nwm[k];save();nwOk=nwShow=true;R();scrollTo(0,0)}
+function nwDel(k){if(!confirm('সেভ করা এই মাসের দুটো রিপোর্টই মুছবেন?'))return;delete D.nwm[k];save();R()}
+function nwList(){const v=u=>(+u.year||0)*100+(+u.month||0),a=Object.entries(D.nwm||{}).sort((a,b)=>v(b[1])-v(a[1]));
+return a.length?`<div class=card><b>সেভ করা মাস</b>${a.map(([k,u])=>`<div class=rl><b>${E(u.month)}/${E(u.year)}</b><br><button class=p onclick="nwOpen('${E(k)}')">দেখুন</button> <button onclick="nwDel('${E(k)}')">মুছুন</button></div>`).join('')}</div>`:''}
 function nwSub(v){nwShow=v;R();scrollTo(0,0)}
 function vN(){const title=T==9?'Reader Report: Special Note Wise':'Reader Report: Note Wise',
 ok=nwOk&&D.nw,done=ok?`<div class=banner style="background:#e7f6ea;border-color:#2e7d32;color:#1b5e20">✅ আপলোড সফল হয়েছে<br><b>${E(D.nw.file)}</b> · ${D.nw.total}টি এন্ট্রি</div>`:'';
-if(!ok||!nwShow)return `<h2>${title}</h2><div class=card><label>Upload Excel File<input type=file accept=".xlsx" onchange=upN(this)></label><div id=ust></div>${done}${ok?'<button class=p onclick="nwSub(true)">সাবমিট</button>':''}</div>`;
+if(!ok||!nwShow)return `<h2>${title}</h2><div class=card><label>Upload Excel File<input type=file accept=".xlsx" onchange=upN(this)></label><div id=ust></div>${done}${ok?'<button class=p onclick="nwSub(true)">সাবমিট</button>':''}</div>${nwList()}`;
 const d=nwData();return `<div class=noprint><h2>${d.title}</h2><div class=card><button class=p onclick="nwSub(true)">সাবমিট</button> <button onclick="nwSub(false)">⬅️ ব্যাক</button></div>${d.miss.length?`<div class=banner>⚠️ এই Device ID-গুলো Reader Details-এ মেলেনি: <b>${d.miss.map(E).join(', ')}</b><br>রিডারের "ডিভাইস নাম্বার" ঘরে নম্বরটা লিখুন।<br><button onclick="T=0;R();scrollTo(0,0)">Reader Details খুলুন</button></div>`:''}${d.dup.length?`<div class=banner>⚠️ একই ডিভাইস নাম্বার একাধিক রিডারের: <b>${d.dup.map(E).join(', ')}</b></div>`:''}
-<button class=p onclick=pn()>⬇️ PDF সেভ</button><button onclick=xn()>📊 Excel সেভ</button></div>
-<div class=nwp><div class=nwh><b>${d.title}</b><br>${E(d.sub)}</div><div class=tw><table class=nw><tr>${d.head.map(h=>`<th>${E(h)}</th>`).join('')}</tr>${d.body.map(r=>`<tr>${r.map(v=>`<td>${E(String(v)).replace('\n','<br>')}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
+<button class=p onclick=nwSave()>💾 এই মাস সেভ করুন</button> <button class=p onclick=pn()>⬇️ PDF সেভ</button><button onclick=xn()>📊 Excel সেভ</button></div>
+<div class=nwp><div class=nwh><div class=org style="font-size:18px">${ORG}</div><b>${d.title}</b><br>${E(d.sub)}</div><div class=tw><table class=nw><tr>${d.head.map(h=>`<th>${E(h)}</th>`).join('')}</tr>${d.body.map(r=>`<tr>${r.map(v=>`<td>${E(String(v)).replace('\n','<br>')}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
 function pn(){const o=document.title;document.title=`${nwData().file}-${D.nw.month}-${D.nw.year}`;print();document.title=o}
 /* ছোট .xlsx লেখক (zip, কম্প্রেশন ছাড়া) */
 const crc=b=>{let c=~0;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(0xedb88320&-(c&1))}return ~c>>>0};
@@ -394,24 +410,24 @@ const cs=cen.reduce((s,x)=>s+x.length,0),c=files.length;
 return new Blob([...parts,...cen,new Uint8Array([80,75,5,6,0,0,0,0,...le(c,2),...le(c,2),...le(cs,4),...le(off,4),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 function nwBook(){const d=nwData(),x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),
 col=i=>(i>25?String.fromCharCode(64+(i/26|0)):'')+String.fromCharCode(65+i%26),last=col(d.head.length-1),
-all=[[d.title],[d.sub],d.head,...d.body],
-rows=all.map((r,i)=>`<row r="${i+1}"${i>1?` ht="${i==2?62:32}" customHeight="1"`:''}>${r.map((v,j)=>{const s=i<2?3:i==2?2:1,a=`r="${col(j)}${i+1}" s="${s}"`;return typeof v=='number'?`<c ${a}><v>${v}</v></c>`:`<c ${a} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`}).join('')}</row>`).join(''),
+all=[[ORG],[d.title],[d.sub],d.head,...d.body],
+rows=all.map((r,i)=>`<row r="${i+1}"${i>2?` ht="${i==3?62:32}" customHeight="1"`:''}>${r.map((v,j)=>{const s=i<3?3:i==3?2:1,a=`r="${col(j)}${i+1}" s="${s}"`;return typeof v=='number'?`<c ${a}><v>${v}</v></c>`:`<c ${a} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`}).join('')}</row>`).join(''),
 N='http://schemas.openxmlformats.org/',hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',al='<alignment horizontal="center" vertical="center" wrapText="1"/>';
 return zip([['[Content_Types].xml',`${hd}<Types xmlns="${N}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
 ['_rels/.rels',`${hd}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${N}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
 ['xl/workbook.xml',`${hd}<workbook xmlns="${N}spreadsheetml/2006/main" xmlns:r="${N}officeDocument/2006/relationships"><sheets><sheet name="Report" sheetId="1" r:id="rId1"/></sheets></workbook>`],
 ['xl/_rels/workbook.xml.rels',`${hd}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${N}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${N}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
 ['xl/styles.xml',`${hd}<styleSheet xmlns="${N}spreadsheetml/2006/main"><fonts count="3"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="9"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="13"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F6B4F"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf borderId="1" applyAlignment="1">${al}</xf><xf fontId="1" fillId="2" borderId="1" applyAlignment="1">${al}</xf><xf fontId="2" applyAlignment="1">${al}</xf></cellXfs></styleSheet>`],
-['xl/worksheets/sheet1.xml',`${hd}<worksheet xmlns="${N}spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="${d.head.length}" width="11" customWidth="1"/></cols><sheetData>${rows}</sheetData><mergeCells count="2"><mergeCell ref="A1:${last}1"/><mergeCell ref="A2:${last}2"/></mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.3" right="0.3" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`]])}
+['xl/worksheets/sheet1.xml',`${hd}<worksheet xmlns="${N}spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="${d.head.length}" width="11" customWidth="1"/></cols><sheetData>${rows}</sheetData><mergeCells count="3"><mergeCell ref="A3:${last}3"/><mergeCell ref="A1:${last}1"/><mergeCell ref="A2:${last}2"/></mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.3" right="0.3" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`]])}
 function xn(){const a=document.createElement('a');a.href=URL.createObjectURL(nwBook());a.download=`${nwData().file}-${D.nw.month}-${D.nw.year}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
 
 let lastT=-1;
 function goH(){if(history.state&&history.state.p)history.back();else{T=-1;R();scrollTo(0,0)}}
 addEventListener('popstate',()=>{T=-1;R();scrollTo(0,0)});
-try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=9){T=s;lastT=s}else history.replaceState(null,'')}}catch{}
+try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=9&&s!=7){T=s;lastT=s}else history.replaceState(null,'')}}catch{}
 function R(){if(T>=0&&lastT<0){try{history.pushState({p:1},'')}catch{}}lastT=T;try{sessionStorage.setItem('rbtT',T)}catch{}const old=bdue(),
 b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
-$('#v').innerHTML=(T>=0?'<div class="top noprint"><button class=hb onclick="goH()" aria-label="হোম" title="হোম"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button></div>':'')+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vU,vN,vN][T])();
+$('#v').innerHTML=(T>=0?'<div class="top noprint"><button class=hb onclick="goH()" aria-label="হোম" title="হোম"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button></div>':'')+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN][T])();
 if(T==1)pv(1);if(T==6&&$('#dcv'))dc()}
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(T<0)R()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
