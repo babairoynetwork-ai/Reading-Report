@@ -139,6 +139,13 @@ function appAlert(txt){
   d.innerHTML=`<div class=card style="text-align:center"><p style="margin:6px 0 14px;white-space:pre-line">${E(txt)}</p><button class=p onclick="$('#apppop')?.remove()">OK</button></div>`;
   document.body.appendChild(d);
 }
+let _cCb=null;
+function appConfirm(txt,onOk){
+  $('#apppop')?.remove();_cCb=onOk;
+  const d=document.createElement('div');d.id='apppop';d.className='ov';
+  d.innerHTML=`<div class=card style="text-align:center"><p style="margin:6px 0 14px;white-space:pre-line">${E(txt)}</p><div class=row><button style="flex:1" onclick="$('#apppop')?.remove();_cCb=null">Cancel</button><button class=p style="flex:1" onclick="$('#apppop')?.remove();if(_cCb){const fn=_cCb;_cCb=null;fn()}">OK</button></div></div>`;
+  document.body.appendChild(d);
+}
 async function cloudSave(){
   if(!CU||!UP)return;
   SYNC_ST='⏳ Saving...';updSync();
@@ -194,6 +201,11 @@ auth.onAuthStateChanged(async user=>{
     AUTH_STATE='error';
   }
   R();
+  if(AUTH_STATE==='ready'&&justLoggedIn&&UP){
+    justLoggedIn=false;
+    const wMsg=UP.role==='owner'?'Welcome Admin':UP.role==='pm'?'Welcome PM':`Welcome CCC Admin\n${UP.officeName||ORG||''}`;
+    appAlert(wMsg.trim());
+  }
 });
 
 async function loadOffice(id,name,pmUid){
@@ -229,14 +241,15 @@ async function refreshHierarchyLists(){
   }catch(e){console.error(e)}
 }
 
+let justLoggedIn=false;
 async function doLogin(){
   const em=$('#le').value.trim(),pw=$('#lp').value;
-  if(!em||!pw)return alert('Please enter Email and Password');
-  AUTH_ERR='';$('#lbtn').disabled=true;$('#lbtn').textContent='Logging in...';
+  if(!em||!pw)return appAlert('Please enter Email and Password');
+  AUTH_ERR='';$('#lbtn').disabled=true;$('#lbtn').textContent='Logging in...';justLoggedIn=true;
   try{await auth.signInWithEmailAndPassword(em,pw)}
-  catch(e){AUTH_ERR=e.message;$('#lbtn').disabled=false;$('#lbtn').textContent='Login';$('#lerr').textContent=AUTH_ERR}
+  catch(e){justLoggedIn=false;AUTH_ERR=e.message;$('#lbtn').disabled=false;$('#lbtn').textContent='Login';$('#lerr').textContent=AUTH_ERR}
 }
-async function doLogout(){if(confirm('Logout from this account?')){T=-1;await auth.signOut()}}
+function doLogout(){appConfirm('Logout from this account?',async()=>{T=-1;await auth.signOut()})}
 
 async function claimOwner(){
   const oname=$('#son').value.trim()||'(CHANDKURI CCC)';
@@ -638,7 +651,7 @@ function vH(){
   <div class=home><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
   <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${i==4&&bdue()?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;pmNWSel=false;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
-  <div class=hf><span>Version 27 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
+  <div class=hf><span>Version 28 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
 }
 setInterval(()=>{const el=$('#hdt');if(el)el.textContent=fmtDT()},1000);
 
