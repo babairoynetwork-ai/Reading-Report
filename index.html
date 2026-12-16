@@ -44,6 +44,9 @@ tr.tot td{font-weight:700}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}.ov .card{width:100%;max-width:340px}.ov button{width:100%;margin:4px 0}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs button{width:100%;margin:0}
 .tiles button.due{background:#c0392b;border-color:#c0392b;color:#fff;font-weight:700}
+.mq{overflow:hidden;white-space:nowrap;background:#c0392b;color:#fff;border-radius:10px;padding:8px 0;margin:8px 0;font-weight:700;font-size:14px}
+.mq span{display:inline-block;padding-left:100%;animation:mqs 12s linear infinite}
+@keyframes mqs{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 .hb{display:inline-flex;padding:8px 10px;color:var(--g)}
 .dy td:first-child,.dy th:first-child{text-align:left}.dy td:nth-child(2),.dy th:nth-child(2){text-align:right}
 .ms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
@@ -268,8 +271,19 @@ async function claimOwner(){
   }catch(e){alert('Setup failed: '+e.message)}
 }
 
+/* Division & Cascading CCC Helpers */
+const offDiv=o=>(o&&o.division?String(o.division).trim().toUpperCase():'OTHER');
+const allDivs=(offs=ALL_OFF)=>[...new Set(offs.map(offDiv))].sort();
+function divCCCBox(selDiv,onDiv,selCCC,onCCC,offs=ALL_OFF){
+  const divs=allDivs(offs), fOffs=selDiv?offs.filter(o=>offDiv(o)===selDiv):[];
+  const dHtml=`<label>Division Name (Total: ${divs.length})<select onchange="${onDiv}(this.value)"><option value="">-- Select Division --</option>${divs.map(d=>`<option value="${E(d)}" ${selDiv===d?'selected':''}>${E(d)} (${offs.filter(o=>offDiv(o)===d).length} CCC)</option>`).join('')}</select></label>`;
+  const cHtml=selDiv?`<label style="display:block;margin-top:8px">CCC Name (Total CCC: ${fOffs.length})<select onchange="${onCCC}(this.value)"><option value="">-- Select CCC --</option>${fOffs.map(o=>`<option value="${E(o.id)}" ${selCCC&&o.id===OID?'selected':''}>${E(o.officeName||o.id)}</option>`).join('')}</select></label>`:'';
+  return dHtml+cHtml;
+}
+
 /* Reader Details */
-let admRSel=false;
+let admRDiv='', admRSel=false;
+function pickAdmRDiv(d){admRDiv=d;admRSel=false;R()}
 async function pickAdmCCC(id){
   if(!id){admRSel=false;R();return}
   const off=ALL_OFF.find(o=>o.id===id);
@@ -278,7 +292,7 @@ async function pickAdmCCC(id){
 }
 function vR(){
   const isOwn=UP&&UP.role==='owner';
-  const cccBox=isOwn?`<div class=card><label>CCC Name (Total CCC: ${ALL_OFF.length})<select onchange="pickAdmCCC(this.value)"><option value="">-- Select CCC --</option>${ALL_OFF.map(o=>`<option value="${E(o.id)}" ${admRSel&&o.id===OID?'selected':''}>${E(o.officeName||o.id)}</option>`).join('')}</select></label></div>`:'';
+  const cccBox=isOwn?`<div class=card>${divCCCBox(admRDiv,'pickAdmRDiv',admRSel,'pickAdmCCC')}</div>`:'';
   if(isOwn&&!admRSel)return `<h2>Reader Details</h2>${cccBox}`;
   const e=ed?D.readers.find(r=>r.emp==ed):{};
   return `<h2>Reader Details</h2>${cccBox}<div class=card><h3>${ed?'Edit Reader':'New Reader'}</h3>
@@ -471,20 +485,22 @@ document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.v
 ((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
 /* Admin / PM: Consolidated Report (T=10) & PM / CCC Admin Creation (T=11) */
-let admTab='m', pmFilt='';
+let admTab='m', pmFilt='', divFilt='';
 function vAdminRep(){
   if(!UP||(UP.role!=='owner'&&UP.role!=='pm'))return '<div class=card>Admin or Project Manager access only.</div>';
   const isOwn=UP.role==='owner';
   if(!isOwn)admTab='d';
-  const pms=ALL_USR.filter(u=>u.role==='pm');
-  const pmSel=isOwn&&pms.length?`<div class="card noprint"><label>Filter by Project Manager<select onchange="pmFilt=this.value;R()"><option value="">All Project Managers</option>${pms.map(u=>`<option value="${E(u.uid)}" ${pmFilt===u.uid?'selected':''}>${E(u.name||u.email)}</option>`).join('')}</select></label></div>`:'';
+  const pms=ALL_USR.filter(u=>u.role==='pm'), divs=allDivs();
+  const pmSel=isOwn&&pms.length?`<label>Filter by Project Manager<select onchange="pmFilt=this.value;R()"><option value="">All Project Managers</option>${pms.map(u=>`<option value="${E(u.uid)}" ${pmFilt===u.uid?'selected':''}>${E(u.name||u.email)}</option>`).join('')}</select></label>`:'';
+  const divSel=divs.length?`<label>Filter by Division<select onchange="divFilt=this.value;R()"><option value="">All Divisions</option>${divs.map(d=>`<option value="${E(d)}" ${divFilt===d?'selected':''}>${E(d)}</option>`).join('')}</select></label>`:'';
+  const filtCard=(pmSel||divSel)?`<div class="card noprint">${pmSel}${divSel}</div>`:'';
   const tabs=isOwn?`<div class=tabs><button class="${admTab=='m'?'p':''}" onclick="admTab='m';R()">Monthly Report</button><button class="${admTab=='d'?'p':''}" onclick="admTab='d';R()">Daily Reading</button></div>`:'';
   return `<h2>${isOwn?'All CCC Report':'All CCC Daily Reading Report'}</h2>`+
-  tabs+pmSel+pick()+
+  tabs+filtCard+pick()+
   `<div class=noprint><button class=p onclick="window.print()">⬇️ Save PDF</button><button onclick="refreshHierarchyLists().then(R)">🔄 Refresh Data</button></div>`+
   (admTab=='m'&&isOwn?admMonthly():admDaily());
 }
-function filteredOffices(){return pmFilt?ALL_OFF.filter(o=>o.pmUid===pmFilt):ALL_OFF}
+function filteredOffices(){return ALL_OFF.filter(o=>(!pmFilt||o.pmUid===pmFilt)&&(!divFilt||offDiv(o)===divFilt))}
 function admMonthly(){
   const mk=Yr+'-'+(Mo+1), rowsA=[];
   filteredOffices().forEach(off=>{
@@ -519,26 +535,32 @@ function admDaily(){
   `<tr class=tot><td></td><td>ALL CCC TOTAL</td><td>${rowsA.reduce((s,o)=>s+o.cnt,0)}</td><td>${n(ga)}</td><td>${n(gdn)}</td><td>${n(gu)}</td><td>${p(gpc)}</td></tr></table></div>`;
 }
 
+let editCccUid=null;
+function editCCCAdmin(uid){editCccUid=uid;R();scrollTo(0,0)}
+function cancelEditCCC(){editCccUid=null;R()}
 function vManage(){
   if(!UP||(UP.role!=='owner'&&UP.role!=='pm'))return '<div class=card>Admin or Project Manager access only.</div>';
   const isOwn=UP.role==='owner';
   const pms=ALL_USR.filter(u=>u.role==='pm');
   const cccs=ALL_USR.filter(u=>u.role==='ccc');
-  const pmDrop=isOwn?`<label>Assign Project Manager<select id=cupm><option value="${E(CU.uid)}">Admin (Self)</option>${pms.map(u=>`<option value="${E(u.uid)}">${E(u.name||u.email)} (${E(u.phone||'')})</option>`).join('')}</select></label>`:'';
+  const eu=editCccUid?cccs.find(u=>u.uid===editCccUid):null;
+  const eOff=eu?ALL_OFF.find(o=>o.id===eu.officeId):null;
+  const pmDrop=isOwn?`<label>Assign Project Manager<select id=cupm><option value="${E(CU.uid)}" ${eu&&eu.pmUid===CU.uid?'selected':''}>Admin (Self)</option>${pms.map(u=>`<option value="${E(u.uid)}" ${eu&&eu.pmUid===u.uid?'selected':''}>${E(u.name||u.email)} (${E(u.phone||'')})</option>`).join('')}</select></label>`:'';
   return `<h2>${isOwn?'Project Manager &amp; CCC Admin Creation':'CCC Admin Creation'}</h2>
-  ${isOwn?`<div class=card><h3>Project Manager Creation</h3>
+  ${isOwn&&!eu?`<div class=card><h3>Project Manager Creation</h3>
     <input id=pmnm placeholder="Project Manager Name">
     <input id=pmem type=email placeholder="Email ID">
     <input id=pmph type=tel inputmode=tel placeholder="Phone Number">
     <button class=p id=pmbtn onclick=createPM()>Create Project Manager</button>
   </div>`:''}
-  <div class=card><h3>CCC Admin Creation</h3>
-    <input id=cunm placeholder="Admin Name">
-    <input id=nuem type=email placeholder="Admin Email ID">
-    <input id=nuph type=tel inputmode=tel placeholder="Admin Phone Number">
-    <input id=nucc placeholder="CCC Name (e.g. (CHANDKURI CCC))">
+  <div class=card><h3>${eu?'Edit CCC Admin':'CCC Admin Creation'}</h3>
+    <input id=cunm placeholder="Name" value="${E(eu?eu.name||'':'')}">
+    <input id=nuem type=email placeholder="Email ID" value="${E(eu?eu.email||'':'')}" ${eu?'readonly':''}>
+    <input id=nuph type=tel inputmode=tel placeholder="Contact Number" value="${E(eu?eu.phone||'':'')}">
+    <input id=nudiv placeholder="Division Name (CAPS)" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()" value="${E(eu?(eu.division||(eOff&&eOff.division)||''):'')}">
+    <input id=nucc placeholder="CCC Name (CAPS)" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()" value="${E(eu?(eu.officeName||(eOff&&eOff.officeName)||''):'')}">
     ${pmDrop}
-    <button class=p id=cubtn onclick=createCCCAdmin()>Create CCC Admin</button>
+    ${eu?`<button class=p id=cubtn onclick=saveCCCAdmin()>Update CCC Admin</button> <button onclick=cancelEditCCC()>Cancel</button>`:`<button class=p id=cubtn onclick=createCCCAdmin()>Create CCC Admin</button>`}
   </div>
   <div class=sum>
     ${isOwn?`<div>Project Managers<b>${pms.length}</b></div>`:''}
@@ -549,7 +571,7 @@ function vManage(){
     ${pms.length?pms.map(u=>`<div class=rl><div class=li><div><b>${E(u.name||u.email)}</b><br><small>Email: ${E(u.email)} · Ph: ${E(u.phone||'N/A')} · ${ALL_USR.filter(x=>x.role==='ccc'&&x.pmUid===u.uid).length} CCC Admins</small></div><button class=d onclick="delAppUser('${E(u.uid)}')">Remove</button></div></div>`).join(''):'<small>No Project Managers added yet.</small>'}
   </div>`:''}
   <div class=card><h3>CCC Admins (${cccs.length})</h3>
-    ${cccs.length?cccs.map(u=>{const pm=ALL_USR.find(x=>x.uid===u.pmUid);return `<div class=rl><div class=li><div><b>${E(u.name||u.email)}</b> · <span class="tg k">${E(u.officeName||u.officeId)}</span><br><small>Email: ${E(u.email)} · Ph: ${E(u.phone||'N/A')}${isOwn&&pm?` · PM: ${E(pm.name||pm.email)}`:''}</small></div><div><button onclick="switchOffice('${E(u.officeId)}')">Open</button><button class=d onclick="delAppUser('${E(u.uid)}')">Remove</button></div></div></div>`}).join(''):'<small>No CCC Admins created yet.</small>'}
+    ${cccs.length?cccs.map(u=>{const pm=ALL_USR.find(x=>x.uid===u.pmUid);const off=ALL_OFF.find(o=>o.id===u.officeId);const dv=u.division||(off&&off.division)||'';return `<div class=rl><div class=li><div><b>${E(u.name||u.email)}</b> ${dv?`<span class="tg m">${E(dv)}</span>`:''} <span class="tg k">${E(u.officeName||u.officeId)}</span><br><small>Email: ${E(u.email)} · Contact: ${E(u.phone||'N/A')}${isOwn&&pm?` · PM: ${E(pm.name||pm.email)}`:''}</small></div><div><button onclick="switchOffice('${E(u.officeId)}')">Open</button><button onclick="editCCCAdmin('${E(u.uid)}')">Edit</button><button class=d onclick="delAppUser('${E(u.uid)}')">Remove</button></div></div></div>`}).join(''):'<small>No CCC Admins created yet.</small>'}
   </div>`;
 }
 async function createPM(){
@@ -565,8 +587,8 @@ async function createPM(){
   }catch(e){alert('Error: '+e.message);btn.disabled=false;btn.textContent='Create Project Manager'}
 }
 async function createCCCAdmin(){
-  const nm=$('#cunm').value.trim(), em=$('#nuem').value.trim(), ph=$('#nuph').value.trim(), cc=$('#nucc').value.trim(), pw=ph;
-  if(!nm||!em||ph.length<6||!cc)return alert('Enter Admin Name, Email ID, valid Phone Number (min 6 digits), and CCC Name');
+  const nm=$('#cunm').value.trim(), em=$('#nuem').value.trim(), ph=$('#nuph').value.trim(), div=$('#nudiv').value.trim().toUpperCase(), cc=$('#nucc').value.trim().toUpperCase(), pw=ph;
+  if(!nm||!em||ph.length<6||!div||!cc)return appAlert('Enter Name, Email ID, valid Contact Number (min 6 digits), Division Name, and CCC Name');
   const pmUid=UP.role==='owner'&&$('#cupm')?$('#cupm').value:CU.uid;
   const oid=cc.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||('ccc_'+Date.now());
   const btn=$('#cubtn');btn.disabled=true;btn.textContent='Creating...';
@@ -574,18 +596,33 @@ async function createCCCAdmin(){
     const offRef=db.collection('offices').doc(oid);
     const offSnap=await offRef.get();
     if(!offSnap.exists){
-      await offRef.set({officeName:cc,pmUid,readers:[],entries:{},cyc:{},nwm:{},wa:{},bk:0,cv:2,updatedAt:new Date().toISOString()});
+      await offRef.set({officeName:cc,division:div,pmUid,readers:[],entries:{},cyc:{},nwm:{},wa:{},bk:0,cv:2,updatedAt:new Date().toISOString()});
     }else{
-      await offRef.set({officeName:cc,pmUid},{merge:true});
+      await offRef.set({officeName:cc,division:div,pmUid},{merge:true});
     }
     const sec=firebase.apps.find(a=>a.name==='Secondary')||firebase.initializeApp(firebaseConfig,'Secondary');
     const cred=await sec.auth().createUserWithEmailAndPassword(em,pw);
-    await db.collection('users').doc(cred.user.uid).set({name:nm,email:em,phone:ph,password:pw,role:'ccc',officeId:oid,officeName:cc,pmUid});
+    await db.collection('users').doc(cred.user.uid).set({name:nm,email:em,phone:ph,password:pw,role:'ccc',officeId:oid,officeName:cc,division:div,pmUid});
     await sec.auth().signOut();
     await refreshHierarchyLists();
     if(!OID)await loadOffice(oid,cc,pmUid);
-    R();appAlert(`CCC Admin Created!\n\nName: ${nm}\nCCC: ${cc}\nUsername (Email ID): ${em}\nPassword (Phone Number): ${ph}`);
-  }catch(e){alert('Error: '+e.message);btn.disabled=false;btn.textContent='Create CCC Admin'}
+    R();appAlert(`CCC Admin Created!\n\nName: ${nm}\nDivision: ${div}\nCCC: ${cc}\nUsername (Email ID): ${em}\nPassword (Contact Number): ${ph}`);
+  }catch(e){appAlert('Error: '+e.message);btn.disabled=false;btn.textContent='Create CCC Admin'}
+}
+async function saveCCCAdmin(){
+  const u=ALL_USR.find(x=>x.uid===editCccUid);if(!u)return;
+  const nm=$('#cunm').value.trim(), ph=$('#nuph').value.trim(), div=$('#nudiv').value.trim().toUpperCase(), cc=$('#nucc').value.trim().toUpperCase();
+  if(!nm||ph.length<6||!div||!cc)return appAlert('Enter Name, valid Contact Number (min 6 digits), Division Name, and CCC Name');
+  const pmUid=UP.role==='owner'&&$('#cupm')?$('#cupm').value:(u.pmUid||CU.uid);
+  const btn=$('#cubtn');btn.disabled=true;btn.textContent='Updating...';
+  try{
+    await db.collection('users').doc(u.uid).set({name:nm,phone:ph,division:div,officeName:cc,pmUid},{merge:true});
+    if(u.officeId)await db.collection('offices').doc(u.officeId).set({officeName:cc,division:div,pmUid,updatedAt:new Date().toISOString()},{merge:true});
+    if(OID===u.officeId)ORG=cc;
+    editCccUid=null;
+    await refreshHierarchyLists();
+    R();appAlert('CCC Admin Updated!');
+  }catch(e){appAlert('Error: '+e.message);btn.disabled=false;btn.textContent='Update CCC Admin'}
 }
 async function delAppUser(uid){
   if(!confirm('Remove this user access from the app?'))return;
@@ -601,14 +638,14 @@ function vUserDetails(){
   const pms=ALL_USR.filter(u=>u.role==='pm');
   const cccs=ALL_USR.filter(u=>u.role==='ccc');
   const pmRows=pms.length?pms.map((u,i)=>`<tr><td>${i+1}</td><td>${E(u.name||'-')}</td><td>${E(u.email||'-')}</td><td><b>${E(u.password||u.phone||'N/A')}</b></td><td>${ALL_USR.filter(x=>x.role==='ccc'&&x.pmUid===u.uid).length}</td></tr>`).join(''):'<tr><td colspan=5 style="text-align:center">No Project Managers created yet.</td></tr>';
-  const cccRows=cccs.length?cccs.map((u,i)=>{const pm=u.pmUid===CU.uid?{name:'Admin (Self)'}:ALL_USR.find(x=>x.uid===u.pmUid);return `<tr><td>${i+1}</td><td>${E(u.name||'-')}</td><td>${E(u.officeName||u.officeId||'-')}</td><td>${E(pm?(pm.name||pm.email):'-')}</td><td>${E(u.email||'-')}</td><td><b>${E(u.password||u.phone||'N/A')}</b></td></tr>`}).join(''):'<tr><td colspan=6 style="text-align:center">No CCC Admins created yet.</td></tr>';
+  const cccRows=cccs.length?cccs.map((u,i)=>{const pm=u.pmUid===CU.uid?{name:'Admin (Self)'}:ALL_USR.find(x=>x.uid===u.pmUid);const off=ALL_OFF.find(o=>o.id===u.officeId);const dv=u.division||(off&&off.division)||'-';return `<tr><td>${i+1}</td><td>${E(u.name||'-')}</td><td>${E(dv)}</td><td>${E(u.officeName||u.officeId||'-')}</td><td>${E(pm?(pm.name||pm.email):'-')}</td><td>${E(u.email||'-')}</td><td><b>${E(u.password||u.phone||'N/A')}</b></td></tr>`}).join(''):'<tr><td colspan=7 style="text-align:center">No CCC Admins created yet.</td></tr>';
   return `<div class=li><h2>User Details</h2><button onclick="refreshHierarchyLists().then(()=>R())">🔄 Refresh</button></div>
   <div class=sum><div>Project Managers<b>${pms.length}</b></div><div>CCC Admins<b>${cccs.length}</b></div></div>
   <div class=card><h3>Project Managers (${pms.length})</h3>
     <div class=tw><table><tr><th>#</th><th>Name</th><th>Username (Email ID)</th><th>Password</th><th>CCCs</th></tr>${pmRows}</table></div>
   </div>
   <div class=card><h3>CCC Admins (${cccs.length})</h3>
-    <div class=tw><table><tr><th>#</th><th>Admin Name</th><th>CCC Name</th><th>Project Manager</th><th>Username (Email ID)</th><th>Password</th></tr>${cccRows}</table></div>
+    <div class=tw><table><tr><th>#</th><th>Admin Name</th><th>Division</th><th>CCC Name</th><th>Project Manager</th><th>Username (Email ID)</th><th>Password</th></tr>${cccRows}</table></div>
   </div>`;
 }
 
@@ -623,6 +660,8 @@ const TL=[['Reader Details',0,'#185fa5','<circle cx="9" cy="8" r="4"/><path d="M
 ['Note Wise Report',8,'#3b6d11','<path d="M9 4H5v17h14V4h-4M9 3h6v3H9zM9 11h6M9 16h6"/>'],
 ['Special Note Wise',9,'#3c3489','<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>'],
 ['Backup',4,'#444441','<path d="M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6"/>']];
+let homeDiv='';
+function pickHomeDiv(d){homeDiv=d;R()}
 function vH(){
   const isOwn=UP&&UP.role==='owner', isPM=UP&&UP.role==='pm', isSup=isOwn||isPM;
   let tiles=[];
@@ -645,13 +684,15 @@ function vH(){
   }else{
     tiles=TL;
   }
-  const sw=isSup&&ALL_OFF.length?`<div class=card style="text-align:left;margin-top:8px"><label>Active CCC (Supply Office)<select onchange="switchOffice(this.value)">${ALL_OFF.map(o=>`<option value="${E(o.id)}" ${o.id===OID?'selected':''}>${E(o.officeName||o.id)}</option>`).join('')}</select></label>${isPM?`<small>CCC Admins Created: <b>${ALL_USR.filter(u=>u.role==='ccc').length}</b></small>`:''}</div>`:'';
+  const curOff=ALL_OFF.find(o=>o.id===OID);if(isSup&&!homeDiv&&curOff)homeDiv=offDiv(curOff);
+  const sw=isSup&&ALL_OFF.length?`<div class=card style="text-align:left;margin-top:8px">${divCCCBox(homeDiv,'pickHomeDiv',true,'switchOffice')}${isPM?`<div style="margin-top:6px"><small>CCC Admins Created: <b>${ALL_USR.filter(u=>u.role==='ccc').length}</b></small></div>`:''}</div>`:'';
   const hdrHtml=isOwn?'Admin':isPM?'PM<br><small style="font-size:14px;font-weight:400">(Project Manager)</small>':E(ORG);
-  return `<div class=ubadge><span>👤 ${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center">${CS_BTN}<span id=syncst style="margin-right:6px">${SYNC_ST}</span><button onclick="doLogout()" style="padding:4px 8px;margin:0;font-size:12px">Logout</button></span></div>
+  const nwWarn=nwDue()?`<div class=mq><span>⚠️ Please Upload Image Verification Pending File</span></div>`:'';
+  return `<div class=ubadge><span>👤 ${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center">${CS_BTN}<span id=syncst style="margin-right:6px">${SYNC_ST}</span><button onclick="doLogout()" style="padding:4px 8px;margin:0;font-size:12px">Logout</button></span></div>${nwWarn}
   <div class=home><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
-  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${i==4&&bdue()?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;pmNWSel=false;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
+  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';pmNWSel=false;pmNWDiv='';editCccUid=null;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
-  <div class=hf><span>Version 28 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
+  <div class=hf><span>Version 30 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
 }
 setInterval(()=>{const el=$('#hdt');if(el)el.textContent=fmtDT()},1000);
 
@@ -681,6 +722,7 @@ return `<div class=sum><div>Total Allocation<b>${n(t.a)}</b></div><div>Remaining
 function bage(){const day=t=>{const x=new Date(t);return Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())};return Math.round((day(Date.now())-day(D.bk))/864e5)}
 function bslot(){const x=new Date();return new Date(x.getFullYear(),x.getMonth(),x.getDate()-(x.getDate()-1)%7).getTime()}
 function bdue(){return AUTH_STATE==='ready'&&UP&&UP.role!=='pm'&&!!OID&&!!(D.readers.length||Object.keys(D.entries).length||Object.keys(D.cyc||{}).length)&&(!D.bk||D.bk<bslot())}
+function nwDue(){if(AUTH_STATE!=='ready'||!OID)return false;const d=now.getDate();if(d<17||d>20)return false;const k=now.getFullYear()+'-'+(now.getMonth()+1);return !(D.nwm&&D.nwm[k])}
 function nx(go){try{sessionStorage.setItem('rbtN',new Date().toDateString())}catch{}$('#ov')?.remove();if(go){T=4;R();scrollTo(0,0)}}
 function nb(){try{if(sessionStorage.getItem('rbtN')==new Date().toDateString())return}catch{}if(!bdue()||$('#ov'))return;
 const d=bage(),o=document.createElement('div');o.id='ov';o.className='ov';
@@ -741,7 +783,8 @@ const mOpts=M.map((m,i)=>`<option value="${i+1}" ${(i+1)==curM?'selected':''}>${
 return `<div class=card><div class=banner style="background:var(--s);color:var(--g);border:1px solid var(--g);margin:0 0 8px">📌 Detected Month: <b>${E(nwMonthName(dm))} ${E(dy)}</b></div>
 <div class=row><label style="flex:1">Month<select id=nwms>${mOpts}</select></label><label style="flex:1">Year<select id=nwys>${yOpts}</select></label></div>
 <button class=p onclick=nwSave()>💾 Save Report</button> <button class=p onclick=pn()>⬇️ Save PDF</button> <button onclick=xn()>📊 Save Excel</button></div>`}
-let pmNWSel=false;
+let pmNWDiv='', pmNWSel=false;
+function pickPMDiv(d){pmNWDiv=d;pmNWSel=false;nwOk=nwShow=false;R()}
 async function pickPMCCC(id){
   if(!id){pmNWSel=false;nwOk=nwShow=false;R();return}
   const off=ALL_OFF.find(o=>o.id===id);
@@ -750,7 +793,7 @@ async function pickPMCCC(id){
 }
 function vN(){const title=T==9?'Reader Report: Special Note Wise':'Reader Report: Note Wise',
 isPM=UP&&UP.role==='pm',
-pmBox=isPM?`<div class=card><label>Select CCC (Total CCC: ${ALL_OFF.length})<select onchange="pickPMCCC(this.value)"><option value="">-- Select CCC --</option>${ALL_OFF.map(o=>`<option value="${E(o.id)}" ${pmNWSel&&o.id===OID?'selected':''}>${E(o.officeName||o.id)}</option>`).join('')}</select></label></div>`:'';
+pmBox=isPM?`<div class=card>${divCCCBox(pmNWDiv,'pickPMDiv',pmNWSel,'pickPMCCC')}</div>`:'';
 if(isPM&&!pmNWSel)return `<h2>${title}</h2>${pmBox}${!ALL_OFF.length?'<div class=card>No CCCs created under your account yet.</div>':''}`;
 ok=nwOk&&D.nw,done=ok?`<div class=banner style="background:#e7f6ea;border-color:#2e7d32;color:#1b5e20">✅ Upload Successful<br><b>${E(D.nw.file)}</b> · ${D.nw.total} entries</div>`:'';
 if(!ok||!nwShow)return `<h2>${title}</h2>${pmBox}<div class=card><label>Upload Excel File<input type=file accept=".xlsx" onchange=upN(this)></label><div id=ust></div>${done}${ok?'<button class=p onclick="nwSub(true)">Submit</button>':''}</div>${nwList()}`;
