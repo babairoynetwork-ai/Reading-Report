@@ -38,6 +38,7 @@ tr.tot td{font-weight:700}
 .dt .sc{position:sticky;left:0;z-index:2}.dt td.sc{background:var(--c);font-weight:700}
 .dt tr.sm td{background:var(--s);font-weight:700}
 .pt{display:none}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}.ov .card{width:100%;max-width:340px}.ov button{width:100%;margin:4px 0}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs button{width:100%;margin:0}
 .hb{display:inline-flex;padding:8px 10px;color:var(--g)}
 .dy td:first-child,.dy th:first-child{text-align:left}.dy td:nth-child(2),.dy th:nth-child(2){text-align:right}
@@ -58,6 +59,7 @@ tr.tot td{font-weight:700}
 .bub{background:var(--s);border-radius:12px 12px 2px 12px;padding:10px 12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
 @page dr{size:A4 landscape;margin:8mm}
 @media print{
+.ov{display:none!important}
 .pt.org{text-align:center;font-size:20px;margin-bottom:4px}.dprint>.pt,.rp h2{text-align:center}
 .dprint{page:dr}.pt{display:block!important;font:700 18px system-ui,sans-serif;color:var(--g);margin:0}
 .tw{overflow:visible!important}.rlist{display:none}.ms>div,.pb,.pb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -117,9 +119,15 @@ function dR(emp){if(!confirm('এই রিডার আর তার সব ম
 D.readers=D.readers.filter(r=>r.emp!=emp);for(const k in D.entries)delete D.entries[k][emp];save();R()}
 
 /* এন্ট্রি */
+let eok=false;try{const q=(sessionStorage.getItem('rbtE')||'').split('-').map(Number);if(q.length==2){Yr=q[0];Mo=q[1]-1;eok=true}}catch{}
+function eSet(v){eok=v;try{v?sessionStorage.setItem('rbtE',key()):sessionStorage.removeItem('rbtE')}catch{}}
+function eGo(){const m=$('#mm').value,y=$('#my').value;if(m===''||!y)return alert('মাস আর সাল দুটোই বাছুন');Mo=+m;Yr=+y;eSet(true);R()}
+function ePick(){let y='';for(let i=2024;i<=now.getFullYear()+1;i++)y+=`<option>${i}</option>`;
+return `<h2>Monthly Report</h2><div class=card><label>মাস<select id=mm><option value="">মাস বাছুন</option>${M.map((m,i)=>`<option value=${i}>${m}</option>`).join('')}</select></label><label>সাল<select id=my><option value="">সাল বাছুন</option>${y}</select></label><button class=p style="width:100%" onclick=eGo()>সাবমিট</button></div>`}
 function vE(){const rs=rd(),en=ents();if(!rs.length)return '<div class=card>আগে "Reader Details" ট্যাবে রিডার যোগ করুন।</div>';
+if(!eok)return ePick();
 if(!rs.find(r=>r.emp==sel))sel=rs[0].emp;
-return `<h2>Monthly Report</h2>`+pick()+`<div class=card><select id=er onchange=pv(1)>${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==sel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
+return `<h2>Monthly Report</h2><div class="card li"><b>${M[Mo]} ${Yr}</b><button onclick="eSet(false);R()">মাস বদলান</button></div><div class=card><select id=er onchange=pv(1)>${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==sel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
 <div class=g2><label>মোট বরাদ্দ<input id=ea type=number inputmode=numeric min=0 oninput=pv()></label><label>Spot বিল<input id=es type=number inputmode=numeric min=0 oninput=pv()></label>
 <label>Manual বিল<input id=em type=number inputmode=numeric min=0 oninput=pv()></label></div>
 <div id=pvw class=pv></div><button class=p onclick=sE()>সেভ করুন</button></div>`+
@@ -194,7 +202,7 @@ return `<h2>Chart — ${M[Mo]} ${Yr}</h2>`+pick()+
 x.map((o,i)=>`<div><span style="color:${COL[i%11]}">●</span> ${E(o.r.name)} — ${p(o.t/T0*100)}</div>`).join('')+`</div>`}
 
 /* ব্যাকআপ */
-function vB(){return `<h2>Backup &amp; Restore</h2><div class=card>শেষ ব্যাকআপ: <b>${D.bk?new Date(D.bk).toLocaleDateString('en-GB'):'এখনও নেওয়া হয়নি'}</b><br><small>প্রতি ১৫ দিনে একবার নিন। যেকোনো একটা উপায়ে নিন, তারপর ফাইল/লেখা ড্রাইভ বা নিজের চ্যাটে রেখে দিন।</small><br>
+function vB(){return `<h2>Backup &amp; Restore</h2><div class=card>শেষ ব্যাকআপ: <b>${D.bk?new Date(D.bk).toLocaleDateString('en-GB'):'এখনও নেওয়া হয়নি'}</b><br><small>প্রতি ৭ দিনে একবার নিন। যেকোনো একটা উপায়ে নিন, তারপর ফাইল/লেখা ড্রাইভ বা নিজের চ্যাটে রেখে দিন।</small><br>
 <button class=p onclick=ex()>ব্যাকআপ নিন (Share / Drive)</button><button onclick=dl()>ফাইল ডাউনলোড</button><button onclick=cp()>ব্যাকআপ কপি করুন</button></div>
 <div class=card><h3>রিস্টোর</h3><small>ফাইল বেছে নিন, অথবা কপি করা ব্যাকআপ লেখা পেস্ট করুন। বর্তমান ডেটা বদলে যাবে।</small><input type=file onchange=rs(this)>
 <textarea id=pt rows=3 placeholder="ব্যাকআপ লেখা এখানে পেস্ট করুন" style="width:100%;margin:4px 0;padding:9px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t)"></textarea><button onclick="ld($('#pt').value)">পেস্ট করা লেখা থেকে রিস্টোর</button></div>`}
@@ -290,7 +298,7 @@ document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.v
 ((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
 /* হোম */
-function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button onclick="T=${t[2]};R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 11 · 16 Dec 2026</small></p>`}
+function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button onclick="T=${t[2]};eSet(false);R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 12 · 16 Dec 2026</small></p>`}
 
 /* সার্চ */
 let stab='m';try{if(sessionStorage.getItem('rbtS')=='d')stab='d'}catch{}
@@ -314,15 +322,24 @@ if(!x.length)return '<div class=card>এই বাছাইয়ে কোন�
 const t=x.reduce((q,o)=>({a:q.a+o.a,dn:q.dn+o.dn,u:q.u+o.u}),{a:0,dn:0,u:0}),row=(nm,o,cl)=>`<tr${cl}><td>${nm}</td><td>${n(o.a)}</td><td>${n(o.dn)}</td><td>${n(o.u)}</td></tr>`;
 return `<div class=sum><div>মোট বরাদ্দ<b>${n(t.a)}</b></div><div>বাকি<b>${n(t.u)}</b></div></div><div class=tw><table class=dy><tr><th>Reader</th><th>Alloc</th><th>Complete</th><th>বাকি</th></tr>`+x.map(o=>row(E(o.r.name),o,'')).join('')+row('Total',t,' class=tot')+'</table></div>'}
 
+/* ব্যাকআপ রিমাইন্ডার */
+function bdue(){return !!(D.readers.length||Object.keys(D.entries).length||Object.keys(D.cyc||{}).length)&&(!D.bk||Date.now()-D.bk>=7*864e5)}
+function nx(go){try{sessionStorage.setItem('rbtN',new Date().toDateString())}catch{}$('#ov')?.remove();if(go){T=4;R();scrollTo(0,0)}}
+function nb(){try{if(sessionStorage.getItem('rbtN')==new Date().toDateString())return}catch{}if(!bdue()||$('#ov'))return;
+const d=Math.floor((Date.now()-D.bk)/864e5),o=document.createElement('div');o.id='ov';o.className='ov';
+o.innerHTML=`<div class=card role=alertdialog><b>🔔 ব্যাকআপ নেওয়ার সময় হয়েছে</b><p>${D.bk?`শেষ ব্যাকআপ ${d} দিন আগে নেওয়া হয়েছিল।`:'এখনও কোনো ব্যাকআপ নেওয়া হয়নি।'}</p><button class=p onclick=nx(1)>ব্যাকআপ নিন</button><button onclick=nx()>পরে</button></div>`;
+document.body.appendChild(o)}
+addEventListener('visibilitychange',()=>{if(!document.hidden)nb()});
+
 let lastT=-1;
 function goH(){if(history.state&&history.state.p)history.back();else{T=-1;R();scrollTo(0,0)}}
 addEventListener('popstate',()=>{T=-1;R();scrollTo(0,0)});
 try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=6){T=s;lastT=s}else history.replaceState(null,'')}}catch{}
-function R(){if(T>=0&&lastT<0){try{history.pushState({p:1},'')}catch{}}lastT=T;try{sessionStorage.setItem('rbtT',T)}catch{}const old=!D.bk||Date.now()-D.bk>15*864e5,
-b=old&&(D.readers.length||Object.keys(D.entries).length)?`<div class="banner noprint">⚠️ ${D.bk?'১৫ দিনের বেশি হয়ে গেছে,':'এখনও'} ব্যাকআপ নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
+function R(){if(T>=0&&lastT<0){try{history.pushState({p:1},'')}catch{}}lastT=T;try{sessionStorage.setItem('rbtT',T)}catch{}const old=bdue(),
+b=old?`<div class="banner noprint">⚠️ ${D.bk?'৭ দিন হয়ে গেছে,':'এখনও'} ব্যাকআপ নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
 $('#v').innerHTML=(T>=0?'<div class="top noprint"><button class=hb onclick="goH()" aria-label="হোম" title="হোম"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button></div>':'')+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD][T])();
 if(T==1)pv(1);if(T==6&&$('#dcv'))dc()}
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(T<0)R()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-R();
+R();nb();
 </script></body></html>
