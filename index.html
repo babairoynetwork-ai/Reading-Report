@@ -80,6 +80,9 @@ tr.tot td{font-weight:700}
 :root{--bg:#fff;--c:#fff;--t:#000;--b:#000;--g:#1f6b4f;--s:#e8f1ec;--w:#fff3cd;--wt:#5c4400}
 body{padding:0}.nav,.top,.noprint,.banner{display:none!important}
 .card{border:0;padding:0}th,td{border:1px solid #000!important}th{color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.nwh{text-align:center;margin:10px 0}.nw th,.nw td,.nw td:nth-child(2),.nw th:nth-child(2){text-align:center;vertical-align:middle}.nw th{white-space:normal;min-width:64px}
+@page nw{size:A4 landscape;margin:7mm}
+@media print{.nwp{page:nw}.nw{table-layout:fixed;font-size:9px}.nw th,.nw td{padding:4px 2px;min-width:0;overflow-wrap:break-word}.nw th{font-size:8px;background:#1f6b4f!important}.nw th:first-child{width:13%}.nw tr{break-inside:avoid}.nwp,.nwp table{color:#000}.nw th{color:#fff}}
 </style></head><body>
 <div id="v"></div>
 <script>
@@ -299,7 +302,7 @@ document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.v
 ((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
 /* হোম */
-function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button ${t[2]==4&&bdue()?'class=due ':''}onclick="T=${t[2]};eSet(false);R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 14 · 16 Dec 2026</small></p>`}
+function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6],['📤','Upload Excel',7],...(D.nw?[['📋','Reader Report (Note Wise)',8]]:[])].map(t=>`<button ${t[2]==4&&bdue()?'class=due ':''}onclick="T=${t[2]};eSet(false);R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 15 · 16 Dec 2026</small></p>`}
 
 /* সার্চ */
 let stab='m';try{if(sessionStorage.getItem('rbtS')=='d')stab='d'}catch{}
@@ -336,13 +339,67 @@ o.innerHTML=`<div class=card role=alertdialog><b>🔔 ব্যাকআপ ন�
 document.body.appendChild(o)}
 addEventListener('visibilitychange',()=>{if(!document.hidden){if(T<0)R();nb()}});
 
+/* ===== Upload Excel ও Reader Report (Note Wise) ===== */
+const u16=(b,p)=>b[p]|b[p+1]<<8,u32=(b,p)=>(u16(b,p)|u16(b,p+2)<<16)>>>0;
+async function unz(buf){const b=new Uint8Array(buf),td=new TextDecoder(),out={};let e=b.length-22;while(e>=0&&u32(b,e)!=0x06054b50)e--;if(e<0)throw Error('এটা .xlsx ফাইল নয়');
+let p=u32(b,e+16);for(let i=0;i<u16(b,e+10);i++){const m=u16(b,p+10),cs=u32(b,p+20),nl=u16(b,p+28),lo=u32(b,p+42),name=td.decode(b.subarray(p+46,p+46+nl));
+if(/sharedStrings\.xml$|worksheets\/sheet1\.xml$/.test(name)){const s=lo+30+u16(b,lo+26)+u16(b,lo+28),raw=b.subarray(s,s+cs);
+out[name.split('/').pop()]=m?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():td.decode(raw)}
+p+=46+nl+u16(b,p+30)+u16(b,p+32)}return out}
+async function readX(buf){const f=await unz(buf),X=s=>new DOMParser().parseFromString(s,'application/xml'),all=(n,t)=>[...n.getElementsByTagName(t)];
+const ss=f['sharedStrings.xml']?all(X(f['sharedStrings.xml']),'si').map(x=>all(x,'t').map(t=>t.textContent).join('')):[];
+if(!f['sheet1.xml'])throw Error('শিট পাওয়া যায়নি');
+return all(X(f['sheet1.xml']),'row').map(r=>{const a=[];all(r,'c').forEach(c=>{let col=0;for(const ch of (c.getAttribute('r')||'').replace(/\d/g,''))col=col*26+ch.charCodeAt(0)-64;
+const t=c.getAttribute('t'),v=all(c,t=='inlineStr'?'t':'v')[0];a[col?col-1:a.length]=!v?'':t=='s'?ss[+v.textContent]:v.textContent});return a})}
+function mkRep(rows){const cl=v=>String(v??'').replace(/\s+/g,' ').trim(),h=rows.findIndex(r=>cl(r[0])=='MRU'&&r.some(v=>cl(v)=='Selected Reading'));
+if(h<0)throw Error('এই Excel-এর ফরম্যাট মিলছে না');
+const H=rows[h].map(cl),H2=(rows[h+1]||[]).map(cl),ni=H.indexOf('Selected Reading'),ri=H.indexOf('Reader'),m={},notes=new Set();let total=0;
+rows.slice(h+2).forEach(r=>{const id=cl(r[ri]),cid=cl(r[1]);if(!cid)return;const k=id||'ID নেই',nt=cl(r[ni])||'(Note নেই)';notes.add(nt);(m[k]??={})[nt]=(m[k][nt]||0)+1;total++});
+if(!total||ri<0||H2[ri]!='Id')throw Error('ডেটা পাওয়া যায়নি বা কলাম মিলছে না');
+const meta=l=>{const r=rows.slice(0,h).find(r=>cl(r[0])==l);return r?cl(r.slice(1).find(v=>cl(v))):''};
+return{ccc:meta('CCC:'),month:meta('Month:'),year:meta('Year:'),m,notes:[...notes].sort(),total}}
+let busy=false;
+async function upX(i){const f=i.files[0];if(!f||busy)return;busy=true;$('#ust').textContent='পড়া হচ্ছে…';
+try{if(!window.DecompressionStream)throw Error('Chrome আপডেট করুন');D.nw={...mkRep(await readX(await f.arrayBuffer())),file:f.name};save();busy=false;T=8;R();scrollTo(0,0)}
+catch(e){busy=false;$('#ust').textContent='';alert('ফাইল পড়া যায়নি: '+e.message)}}
+function vU(){return `<h2>Upload Excel File</h2><div class=card><small>Image Verification Report (.xlsx) বেছে নিন</small><input type=file accept=".xlsx" onchange=upX(this)><div id=ust></div></div>${D.nw?`<div class=card>শেষ আপলোড: <b>${E(D.nw.file)}</b><br>${D.nw.total}টি এন্ট্রি<br><button class=p onclick="T=8;R()">Reader Report দেখুন</button></div>`:''}`}
+function setDev(id,v){(D.dev??={})[id]=v.trim();save();R()}
+function nwData(){const w=D.nw,ids=Object.keys(w.m).sort(),head=['Reader / Device ID',...w.notes,'Total'];
+const body=ids.map((id,i)=>{const c=w.notes.map(n=>w.m[id][n]||0);return[`${i+1}. ${(D.dev||{})[id]||'[নাম]'}\n${id}`,...c,c.reduce((a,b)=>a+b,0)]});
+body.push(['Total',...w.notes.map((n,j)=>body.reduce((s,r)=>s+r[j+1],0)),w.total]);
+return{ids,head,body,title:'Reader Report: Note Wise',sub:`CCC: ${w.ccc}  |  Month: ${w.month}/${w.year}`}}
+function vN(){if(!D.nw)return '<div class=card>আগে Excel ফাইল আপলোড করুন।<br><button class=p onclick="T=7;R()">Upload Excel</button></div>';
+const d=nwData();return `<div class=noprint><h2>Reader Report: Note Wise</h2><div class=card><b>রিডারের নাম ও Device ID</b>${d.ids.map(id=>`<label>${E(id)}<input value="${E((D.dev||{})[id]||'')}" placeholder="রিডারের নাম" data-id="${E(id)}" onchange="setDev(this.dataset.id,this.value)"></label>`).join('')}</div>
+<button class=p onclick=pn()>⬇️ PDF সেভ</button><button onclick=xn()>📊 Excel সেভ</button></div>
+<div class=nwp><div class=nwh><b>${d.title}</b><br>${E(d.sub)}</div><div class=tw><table class=nw><tr>${d.head.map(h=>`<th>${E(h)}</th>`).join('')}</tr>${d.body.map(r=>`<tr>${r.map(v=>`<td>${E(String(v)).replace('\n','<br>')}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
+function pn(){const o=document.title;document.title=`Reader-Note-Wise-${D.nw.month}-${D.nw.year}`;print();document.title=o}
+/* ছোট .xlsx লেখক (zip, কম্প্রেশন ছাড়া) */
+const crc=b=>{let c=~0;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(0xedb88320&-(c&1))}return ~c>>>0};
+function zip(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;const le=(n,s)=>Array.from({length:s},(_,i)=>n>>>8*i&255);
+for(const[name,text]of files){const n=te.encode(name),d=te.encode(text),m=[...le(20,2),...le(0x800,2),...le(0,2),...le(0,2),...le(33,2),...le(crc(d),4),...le(d.length,4),...le(d.length,4),...le(n.length,2),0,0];
+parts.push(new Uint8Array([80,75,3,4,...m]),n,d);cen.push(new Uint8Array([80,75,1,2,20,0,...m,0,0,0,0,0,0,0,0,0,0,...le(off,4)]),n);off+=30+n.length+d.length}
+const cs=cen.reduce((s,x)=>s+x.length,0),c=files.length;
+return new Blob([...parts,...cen,new Uint8Array([80,75,5,6,0,0,0,0,...le(c,2),...le(c,2),...le(cs,4),...le(off,4),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function nwBook(){const d=nwData(),x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),
+col=i=>(i>25?String.fromCharCode(64+(i/26|0)):'')+String.fromCharCode(65+i%26),last=col(d.head.length-1),
+all=[[d.title],[d.sub],d.head,...d.body],
+rows=all.map((r,i)=>`<row r="${i+1}"${i>1?` ht="${i==2?62:32}" customHeight="1"`:''}>${r.map((v,j)=>{const s=i<2?3:i==2?2:1,a=`r="${col(j)}${i+1}" s="${s}"`;return typeof v=='number'?`<c ${a}><v>${v}</v></c>`:`<c ${a} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`}).join('')}</row>`).join(''),
+N='http://schemas.openxmlformats.org/',hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',al='<alignment horizontal="center" vertical="center" wrapText="1"/>';
+return zip([['[Content_Types].xml',`${hd}<Types xmlns="${N}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+['_rels/.rels',`${hd}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${N}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+['xl/workbook.xml',`${hd}<workbook xmlns="${N}spreadsheetml/2006/main" xmlns:r="${N}officeDocument/2006/relationships"><sheets><sheet name="Report" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+['xl/_rels/workbook.xml.rels',`${hd}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${N}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${N}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+['xl/styles.xml',`${hd}<styleSheet xmlns="${N}spreadsheetml/2006/main"><fonts count="3"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="9"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="13"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F6B4F"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf borderId="1" applyAlignment="1">${al}</xf><xf fontId="1" fillId="2" borderId="1" applyAlignment="1">${al}</xf><xf fontId="2" applyAlignment="1">${al}</xf></cellXfs></styleSheet>`],
+['xl/worksheets/sheet1.xml',`${hd}<worksheet xmlns="${N}spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="${d.head.length}" width="11" customWidth="1"/></cols><sheetData>${rows}</sheetData><mergeCells count="2"><mergeCell ref="A1:${last}1"/><mergeCell ref="A2:${last}2"/></mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.3" right="0.3" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`]])}
+function xn(){const a=document.createElement('a');a.href=URL.createObjectURL(nwBook());a.download=`Reader-Note-Wise-${D.nw.month}-${D.nw.year}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+
 let lastT=-1;
 function goH(){if(history.state&&history.state.p)history.back();else{T=-1;R();scrollTo(0,0)}}
 addEventListener('popstate',()=>{T=-1;R();scrollTo(0,0)});
-try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=6){T=s;lastT=s}else history.replaceState(null,'')}}catch{}
+try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=8){T=s;lastT=s}else history.replaceState(null,'')}}catch{}
 function R(){if(T>=0&&lastT<0){try{history.pushState({p:1},'')}catch{}}lastT=T;try{sessionStorage.setItem('rbtT',T)}catch{}const old=bdue(),
 b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
-$('#v').innerHTML=(T>=0?'<div class="top noprint"><button class=hb onclick="goH()" aria-label="হোম" title="হোম"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button></div>':'')+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD][T])();
+$('#v').innerHTML=(T>=0?'<div class="top noprint"><button class=hb onclick="goH()" aria-label="হোম" title="হোম"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button></div>':'')+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vU,vN][T])();
 if(T==1)pv(1);if(T==6&&$('#dcv'))dc()}
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(T<0)R()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
