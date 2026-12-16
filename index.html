@@ -46,6 +46,13 @@ tr.tot td{font-weight:700}
 .pb.s{height:8px;margin:4px 0}
 .rl{border-top:1px solid var(--b);padding:7px 0}.cg{color:var(--g)}.uw{color:var(--wt)}
 .dt th.nm{white-space:normal;min-width:96px}
+.dt tr.sh th{background:var(--s);color:var(--t);font-size:11px}
+.dt tr.sl td{background:var(--bg)}.dt tr.sl td.sc{background:var(--c)}
+.okc{color:var(--g);font-weight:700}.shc{color:var(--r);font-weight:700}.ip{color:var(--wt)}
+.lg{font-size:12px;font-weight:600;margin:8px 0 4px}
+.wr{border:1px solid var(--b);border-radius:10px;padding:8px 10px;margin:6px 0;cursor:pointer}.wr.on{border:2px solid var(--g);padding:7px 9px}
+.tg{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--w);color:var(--wt);white-space:nowrap}.tg.k{background:var(--s);color:var(--g)}.tg.m{background:var(--bg);color:var(--m);border:1px solid var(--b)}
+.bub{background:var(--s);border-radius:12px 12px 2px 12px;padding:10px 12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
 @page dr{size:A4 landscape;margin:8mm}
 @media print{
 .dprint{page:dr}.pt{display:block!important;font:700 18px system-ui,sans-serif;color:var(--g);margin:0}
@@ -55,6 +62,14 @@ tr.tot td{font-weight:700}
 .dt th.dc{width:5.5%}.dt .sc{position:static}.dt td.sc{background:#fff}
 .dt tr.sm td{background:#e8f1ec!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .dt tr{page-break-inside:avoid}
+.dt tr.sh th{background:var(--s)!important;color:var(--t)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dt tr.sl td{background:#f6faf7!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.dt tr.sl td.sc{background:#f6faf7!important}
+.lg{font-size:9px;margin:4px 0}
+.dprint .ms{margin:4px 0}.dprint .ms>div{padding:5px 8px}.dprint .ms b{font-size:15px}.dprint .ms .t b{font-size:16px}.dprint .pb{margin-bottom:4px}
+.dt th,.dt td,.dt td:nth-child(2),.dt th:nth-child(2){padding:0 2px}
+.dt tr.sh th{font-size:var(--pfs,7px)!important;padding:0 2px!important;white-space:nowrap}
+.dt tr.sl td{font-size:5.8px!important;white-space:nowrap;word-break:normal;letter-spacing:-.2px}.dt tr.sh th{font-size:5.8px!important}
+.dprint .ms{grid-template-columns:repeat(3,1fr)}.dprint .ms .t{grid-column:auto}.dprint .ms>div{padding:3px 8px}.dprint .ms b{font-size:13px;line-height:1.2}.dprint .ms .t b{font-size:14px}
 :root{--bg:#fff;--c:#fff;--t:#000;--b:#000;--g:#1f6b4f;--s:#e8f1ec;--w:#fff3cd;--wt:#5c4400}
 body{padding:0}.nav,.top,.noprint,.banner{display:none!important}
 .card{border:0;padding:0}th,td{border:1px solid #000!important}th{color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -154,18 +169,18 @@ if(!confirm('বর্তমান সব ডেটা মুছে ব্যা
 function rs(f){if(!f.files[0])return;const fr=new FileReader();fr.onload=()=>ld(fr.result);fr.readAsText(f.files[0])}
 
 /* Daily Reading Report */
-let dsel='';
+let dsel='',wsl=-1,wcur='',wls=[],wnow=null;
 const dd0=new Date();let DYr=dd0.getFullYear(),DMo=dd0.getMonth()+(dd0.getDate()>=18?1:0);if(DMo>11){DMo=0;DYr++}
 const dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),lab=d=>d.getDate()+' '+M[d.getMonth()].slice(0,3),
 dlb=d=>String(d.getDate()).padStart(2,'0')+' '+M[d.getMonth()].slice(0,3),fd=d=>lab(d)+' '+d.getFullYear(),dkey=()=>DYr+'-'+(DMo+1);
 function pickD(){let y='';for(let i=2024;i<=now.getFullYear()+1;i++)y+=`<option ${i==DYr?'selected':''}>${i}</option>`;
-return `<div class="row noprint"><select onchange="DMo=+this.value;R()">${M.map((m,i)=>`<option value=${i} ${i==DMo?'selected':''}>${m}</option>`).join('')}</select><select onchange="DYr=+this.value;R()">${y}</select></div>`}
+return `<div class="row noprint"><select onchange="DMo=+this.value;wsl=-1;wcur='';R()">${M.map((m,i)=>`<option value=${i} ${i==DMo?'selected':''}>${m}</option>`).join('')}</select><select onchange="DYr=+this.value;wsl=-1;wcur='';R()">${y}</select></div>`}
 let dtxt='';
 function vD(){const rs=rd(),H='<h2 class=noprint>Daily Reading Report</h2>';if(!rs.length)return H+'<div class=card>আগে "Reader Details" ট্যাবে রিডার যোগ করুন।</div>';
 if(!rs.find(r=>r.emp==dsel))dsel=rs[0].emp;
 const cy=(D.cyc||{})[dkey()]||{},ds=[];for(let d=new Date(DYr,DMo-1,18);d<=new Date(DYr,DMo,17);d.setDate(d.getDate()+1))ds.push(new Date(d));
 const td=new Date(),si=Math.max(ds.findIndex(d=>dk(d)==dk(td)),0),e=cy[dsel]||{},end=ds[ds.length-1],rg=fd(ds[0])+' – '+fd(end),gen=td.getDate()+' '+M[td.getMonth()]+' '+td.getFullYear();
-const B=rs.filter(r=>cy[r.emp]).map(r=>{const o=cy[r.emp],dd=o.d||{};return{nm:r.name,a:o.a,d:dd,dn:Object.values(dd).reduce((x,y)=>x+y,0)}});
+const B=rs.filter(r=>cy[r.emp]).map(r=>{const o=cy[r.emp],dd=o.d||{};return{nm:r.name,emp:r.emp,ph:r.ph||'',a:o.a,d:dd,dn:Object.values(dd).reduce((x,y)=>x+y,0)}});
 const T0={nm:'Total',a:0,dn:0,d:{}};B.forEach(g=>{T0.a+=g.a;T0.dn+=g.dn;for(const k in g.d)T0.d[k]=(T0.d[k]||0)+g.d[k]});
 const G=B.length>1?B.concat([T0]):B,pc=g=>g.a?g.dn/g.a*100:0,up=g=>g.a?Math.max(0,100-pc(g)):0,ub=g=>Math.max(0,g.a-g.dn);
 dtxt=`Daily Reading Report — ${rg}\nTotal: ${n(T0.a)} | Complete ${n(T0.dn)} (${p(pc(T0))}) | Unbill ${n(ub(T0))} (${p(up(T0))})\n\n`+B.map(g=>`${g.nm}: ${n(g.a)}, Complete ${n(g.dn)} (${p(pc(g))}), Unbill ${n(ub(g))} (${p(up(g))})`).join('\n');
@@ -174,26 +189,57 @@ const sc=B.length?`<div class=card><div class=li><b style="color:var(--g);font-s
 <div class=pb><i style="width:${Math.min(100,pc(T0))}%"></i></div>
 <div class=rlist><b>রিডার ধরে</b>${B.map(g=>`<div class=rl><div class=li><b>${E(g.nm)}</b><small>${n(g.a)}</small></div><div class="pb s"><i style="width:${Math.min(100,pc(g))}%"></i></div><div class=li><small class=cg>Complete ${n(g.dn)} (${p(pc(g))})</small><small class=uw>Unbill ${n(ub(g))} (${p(up(g))})</small></div></div>`).join('')}</div>
 <div class=noprint style="margin-top:8px"><button class=p onclick=pd()>⬇️ PDF সেভ</button><button onclick=sd()>↗️ শেয়ার</button></div></div>`:'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
+const t0=new Date(td.getFullYear(),td.getMonth(),td.getDate()),
+SLB=[[new Date(DYr,DMo-1,20),new Date(DYr,DMo-1,26),25],[new Date(DYr,DMo-1,27),new Date(DYr,DMo,3),50],[new Date(DYr,DMo,4),new Date(DYr,DMo,10),75],[new Date(DYr,DMo,11),new Date(DYr,DMo,17),100]],
+cm=(g,e)=>ds.reduce((s,d)=>d<=e?s+(g.d[dk(d)]||0):s,0),
+SR=SLB.map(([a,e,q])=>({a,e,q,op:e>=t0,x:G.map(g=>{const tg=Math.ceil(g.a*q/100),dn=cm(g,e);return{tg,dn,pc:g.a?dn/g.a*100:0,sh:Math.max(0,tg-dn)}})})),
+sch=G.length?`<tr class=sh><th class=sc>Schedule</th>${G.map(()=>'<th>Target</th><th>Achieved</th><th>Status</th>').join('')}</tr>`+SR.map(s=>`<tr class=sl><td class=sc>${lab(s.e)}<br>${s.q}%</td>${s.x.map(x=>`<td>${n(x.tg)}</td><td>${n(x.dn)}<br>${p(x.pc)}</td><td>${s.op?'<span class=ip>In progress</span>':x.sh?`<span class=shc>Short ${n(x.sh)}</span>`:'<span class=okc>✓ Met</span>'}</td>`).join('')}</tr>`).join(''):'',
+lg=SLB.map(([a,e,q])=>lab(a)+' – '+lab(e)+' → '+q+'%').join('  ·  '),
+wi=wsl>=0?wsl:Math.max(0,SR.map(s=>s.op).lastIndexOf(false)),ws=SR[wi],
+wl=B.map((g,i)=>({g,x:ws.x[i]})).filter(o=>!ws.op&&o.x.sh>0),
+wk=emp=>dkey()+'|'+wi+'|'+emp,
+wn=wl.filter(o=>(D.wa||{})[wk(o.g.emp)]).length;
+if(!wl.find(o=>o.g.emp==wcur))wcur=wl.length?wl[0].g.emp:'';
+wls=wl.map(o=>o.g.emp);
+const wo=wl.find(o=>o.g.emp==wcur);wnow=wo?{g:wo.g,x:wo.x,s:ws,key:wk(wo.g.emp)}:null;
+const wp=B.length?`<div class="card noprint"><h3 style="margin:0 0 6px">লক্ষ্যের পেছনে থাকা রিডার</h3>
+<label>কোন স্ল্যাবের হিসাবে<select onchange="wsl=+this.value;wcur='';R()">${SR.map((s,i)=>`<option value=${i} ${i==wi?'selected':''}>${lab(s.e)} পর্যন্ত ${s.q}%${s.op?' (চলছে)':''}</option>`).join('')}</select></label>
+<div class=sum><div>লক্ষ্যের পেছনে<b>${wl.length} জন</b></div><div>বার্তা পাঠানো হয়েছে<b>${wn} জন</b></div></div>
+${ws.op?'<small>এই স্ল্যাবের তারিখ এখনও শেষ হয়নি, তাই কাউকে পেছনে ধরা হচ্ছে না।</small>':wl.length?'':'<small>এই স্ল্যাবে সবাই লক্ষ্য পূরণ করেছে।</small>'}
+${wl.map((o,i)=>{const sd=(D.wa||{})[wk(o.g.emp)];return `<div class="wr${o.g.emp==wcur?' on':''}" onclick="wpk(${i})"><div class=li><b>${E(o.g.nm)}</b>${sd?'<span class="tg k">পাঠানো হয়েছে</span>':o.g.ph?`<span class=tg>বাকি ${n(o.x.sh)}</span>`:'<span class="tg m">নাম্বার নেই</span>'}</div><small>EMP ${E(o.g.emp)} · লক্ষ্য ${n(o.x.tg)} · সম্পন্ন ${n(o.x.dn)} (${p(o.x.pc)})</small></div>`}).join('')}
+${wnow?`<div style="margin-top:10px"><b>বার্তার প্রিভিউ</b><br><small>${E(wnow.g.nm)} · ${E(wnow.g.ph||'পার্সোনাল কন্ট্যাক্ট দেওয়া নেই')}</small><div class=bub id=wb>${E(wmsg(wnow.g,wnow.x,wnow.s))}</div>
+<details style="margin-top:8px"><summary>বার্তা বদলাতে চান?</summary><textarea id=wta rows=6 oninput="$('#wb').textContent=this.value" style="width:100%;margin:4px 0;padding:9px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t)">${E(wmsg(wnow.g,wnow.x,wnow.s))}</textarea><small>নাম, সংখ্যা আর তারিখ নিজে বসে যায়। শুধু ভাষা বদলাতে পারবেন।</small></details>
+<button class=p style="margin-top:10px" onclick=wsend()>WhatsApp-এ খুলুন</button>${(D.wa||{})[wnow.key]?'<button onclick=wun()>পাঠানো চিহ্ন মুছুন</button>':''}<p id=wst class=pv></p></div>`:''}</div>`:'';
 const fs=Math.max(4,Math.min(8,(1050/(3*G.length+2)-3)/3.2)).toFixed(1),
 gc=g=>`<td>${n(g.a)}</td><td>${n(g.dn)}<br>${p(pc(g))}</td><td>${n(ub(g))}<br>${p(up(g))}</td>`,
 tb=G.length?`<table class=dt style="--pfs:${fs}px"><tr><th class="sc dc" rowspan=2>Date</th>${G.map(g=>`<th class=nm colspan=3>${E(g.nm).toUpperCase()}</th>`).join('')}</tr>
 <tr>${G.map(()=>'<th>Total<br>Allocation</th><th>Complete</th><th>Unbill</th>').join('')}</tr>
-<tr class=sm><th class=sc>Summary</th>${G.map(gc).join('')}</tr>`+
+<tr class=sm><th class=sc>Summary</th>${G.map(gc).join('')}</tr>`+sch+
 ds.map(d=>{const k=dk(d);return `<tr><td class=sc>${dlb(d)}</td>${G.map(g=>`<td colspan=3>${g.d[k]!=null?n(g.d[k]):''}</td>`).join('')}</tr>`}).join('')+`</table>`:'';
-return H+pickD()+`<div class=dprint><div class=pt>Daily Reading Report</div>${sc}
+return H+pickD()+`<div class=dprint><div class=pt>Daily Reading Report</div>${sc}${wp}
 <div class="card noprint"><h3 style="margin:0 0 6px">রোজকার রিডিং এন্ট্রি</h3><select id=dr onchange="dsel=this.value;R()">${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==dsel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
 <label>Allocate Reading<input id=da type=number inputmode=numeric min=0 value="${e.a??''}" oninput=dc()></label>
 <label>Date<select id=dsd onchange=ds1()>${ds.map((d,i)=>`<option value=${i} ${i==si?'selected':''}>${lab(d)}${(e.d||{})[dk(d)]!=null?' ✓':''}</option>`).join('')}</select></label>
 ${ds.map((d,i)=>`<label class=dl style="display:${i==si?'block':'none'}">Reading — ${lab(d)}<input class=dn data-d="${dk(d)}" type=number inputmode=numeric min=0 value="${(e.d||{})[dk(d)]??''}" oninput=dc()></label>`).join('')}
 <button onclick=dpv()>◀ Previous date</button><button onclick=dnx()>Next date ▶</button>
 <div id=dcv class=pv></div><button class=p onclick=sD()>Save</button></div>
-${B.length?`<div class=tw style="margin-top:10px">${tb}</div>`:''}
+${B.length?`<div class=lg>Completion Schedule (cumulative % of total allocation): ${lg}</div><div class=tw style="margin-top:10px">${tb}</div>`:''}
 <div class="card noprint" style="margin-top:12px">
 <h3 style="margin:0 0 8px">Saved Report History</h3>
 <small>আগে Save করা রিপোর্ট খুলে তথ্য Edit করে আবার Save করতে পারবে।</small>
 ${Object.keys(D.cyc||{}).length?Object.keys(D.cyc||{}).sort((a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return by-ay||bm-am}).map(k=>{const [y,m]=k.split('-').map(Number),items=Object.entries(D.cyc[k]||{}),count=items.length;return `<div class=rl><div class=li><b>${M[m-1]} ${y}</b><small>${count} Reader</small></div><button onclick="loadDailyCycle('${k}')">Open / Edit</button></div>`}).join(''):'<small>এখনও কোনো Saved Report নেই।'}
 </div></div>`}
-function loadDailyCycle(k){const q=k.split('-').map(Number);DYr=q[0];DMo=q[1]-1;const entries=Object.keys((D.cyc||{})[k]||{});if(entries.length)dsel=entries[0];R();scrollTo(0,0)}
+function loadDailyCycle(k){const q=k.split('-').map(Number);DYr=q[0];DMo=q[1]-1;wsl=-1;wcur='';const entries=Object.keys((D.cyc||{})[k]||{});if(entries.length)dsel=entries[0];R();scrollTo(0,0)}
+function wmsg(g,x,s){return `নমস্কার ${g.nm},\nDaily Reading Report অনুযায়ী ${lab(s.e)} পর্যন্ত ${s.q}% কাজ সম্পন্ন করার লক্ষ্য ছিল।\nলক্ষ্য: ${n(x.tg)} · আপনার সম্পন্ন: ${n(x.dn)} (${p(x.pc)}) · বাকি: ${n(x.sh)}\nঅনুগ্রহ করে বাকি কাজ দ্রুত সম্পন্ন করুন। ধন্যবাদ।`}
+function wph(v){let x=String(v||'').replace(/\D/g,'');if(x.length==11&&x[0]=='0')x=x.slice(1);if(x.length==10)x='91'+x;return x}
+function wpk(i){wcur=wls[i]??'';R()}
+function wsend(){if(!wnow)return;const m=$('#wst'),ph=wph(wnow.g.ph);
+if(!wnow.g.ph){m.innerHTML='<span class=w>এই রিডারের পার্সোনাল কন্ট্যাক্ট নেই। Reader Details-এ নাম্বার যোগ করুন।</span>';return}
+if(ph.length<11||ph.length>15){m.innerHTML='<span class=w>নাম্বারটা সঠিক মনে হচ্ছে না। Reader Details-এ ঠিক করুন।</span>';return}
+const t=$('#wta').value,u='https://wa.me/'+ph+'?text='+encodeURIComponent(t);
+(D.wa??={})[wnow.key]=Date.now();save();
+if(!window.open(u,'_blank'))location.href=u;R()}
+function wun(){if(wnow&&D.wa){delete D.wa[wnow.key];save();R()}}
 function sd(){if(navigator.share)navigator.share({title:'Daily Reading Report',text:dtxt}).catch(()=>{});else navigator.clipboard.writeText(dtxt).then(()=>alert('রিপোর্ট কপি হয়েছে'))}
 function pd(){const o=document.title;document.title='Daily-Reading-Report-'+M[DMo]+'-'+DYr;print();document.title=o}
 function ds1(){const i=+$('#dsd').value;document.querySelectorAll('.dl').forEach((l,j)=>l.style.display=j==i?'block':'none');document.querySelectorAll('.dn')[i].focus()}
@@ -206,7 +252,7 @@ document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.v
 ((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
 /* হোম */
-function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button onclick="T=${t[2]};R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 7 · 16 Dec 2026</small></p>`}
+function vH(){return `<h2>Reader Bill Tracker</h2><div class=tiles>${[['👥','Reader Details',0],['✏️','Monthly Report',1],['📄','Report',2],['📊','Chart',3],['🔍','Search &amp; Filter',5],['💾','Backup',4],['🗓️','Daily Reading Report',6]].map(t=>`<button onclick="T=${t[2]};R();scrollTo(0,0)">${t[0]}<br>${t[1]}</button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p><small>Version 8 · 16 Dec 2026</small></p>`}
 
 /* সার্চ */
 function vS(){const f=k=>k.split('-').reduce((y,m)=>y*100+ +m),keys=Object.keys(D.entries).sort((a,b)=>f(b)-f(a)),ml=k=>{const q=k.split('-');return M[q[1]-1]+' '+q[0]};
