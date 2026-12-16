@@ -58,6 +58,7 @@ tr.tot td{font-weight:700}
 .wr{border:1px solid var(--b);border-radius:10px;padding:8px 10px;margin:6px 0;cursor:pointer}.wr.on{border:2px solid var(--g);padding:7px 9px}
 .tg{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--w);color:var(--wt);white-space:nowrap}.tg.k{background:var(--s);color:var(--g)}.tg.m{background:var(--bg);color:var(--m);border:1px solid var(--b)}
 .bub{background:var(--s);border-radius:12px 12px 2px 12px;padding:10px 12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
+.hf{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding:6px 2px;font-size:12px;color:var(--m)}
 @page dr{size:A4 landscape;margin:8mm}
 @media print{
 .ov{display:none!important}
@@ -102,8 +103,8 @@ D=D||{readers:[],entries:{},bk:0};
 /* ডেলি রিপোর্টের মাস এখন সাইকেল শেষ হওয়া মাস (যেমন জানুয়ারি = ১৮ ডিসেম্বর → ১৭ জানুয়ারি) — পুরনো ডেটা নতুন নিয়মে সরানো */
 function mig(){if(D.cv>=2)return;const o=D.cyc||{},nc={};for(const k in o){let[y,m]=k.split('-').map(Number);m++;if(m>12){m=1;y++}nc[y+'-'+m]=o[k]}D.cyc=nc;D.cv=2}
 mig();
-const save=()=>{try{localStorage.setItem('rbt',JSON.stringify(D))}catch{alert('ডেটা সেভ করা যায়নি')}};
-const now=new Date();let T=-1,fr='',fm='',Yr=now.getFullYear(),Mo=now.getMonth(),ed=null,sel='';
+const save=()=>{try{localStorage.setItem('rbt',JSON.stringify(D))}catch{alert('Could not save data')}};
+const now=new Date();let T=-1,fr='',fm='',Yr=now.getFullYear(),Mo=now.getMonth(),ed=null,sel='',showR=false;
 const key=()=>Yr+'-'+(Mo+1),ents=()=>D.entries[key()]||{},
 rd=()=>[...D.readers].sort((a,b)=>String(a.emp).localeCompare(String(b.emp),'en',{numeric:true}));
 function c(e){const t=e.s+e.m;return{...e,t,u:e.a-t,sp:t?e.s/t*100:0,mp:t?e.m/t*100:0}}
@@ -111,12 +112,13 @@ function rows(){const en=ents();return rd().filter(r=>en[r.emp]).map(r=>({r,...c
 function pick(){let y='';for(let i=2024;i<=now.getFullYear()+1;i++)y+=`<option ${i==Yr?'selected':''}>${i}</option>`;
 return `<div class="row noprint"><select onchange="Mo=+this.value;R()">${M.map((m,i)=>`<option value=${i} ${i==Mo?'selected':''}>${m}</option>`).join('')}</select><select onchange="Yr=+this.value;R()">${y}</select></div>`}
 
-/* পাঠক */
+/* Reader Details */
 function vR(){const e=ed?D.readers.find(r=>r.emp==ed):{};
 return `<h2>Reader Details</h2><div class=card><h3>${ed?'রিডার এডিট':'নতুন রিডার'}</h3>
 <input id=re placeholder="EMP ID" value="${E(e.emp||'')}" ${ed?'readonly':''}><input id=rn placeholder="নাম" value="${E(e.name||'')}"><input id=ra placeholder="ঠিকানা" value="${E(e.addr||'')}"><input id=rc type=tel inputmode=tel placeholder="পার্সোনাল কন্ট্যাক্ট" value="${E(e.ph||'')}"><input id=rv placeholder="ডিভাইস নাম্বার" value="${E(e.dev||'')}">
-<button class=p onclick=sR()>সেভ করুন</button>${ed?'<button onclick="ed=null;R()">বাতিল</button>':''}</div>`+
-rd().map(r=>`<div class="card li"><div><b>${E(r.emp)}</b> · ${E(r.name)}<br><details><summary>বিস্তারিত</summary><small>ঠিকানা: ${E(r.addr||'নেই')}<br>পার্সোনাল কন্ট্যাক্ট: ${r.ph?`<a style="color:var(--g)" href="tel:${E(r.ph.replace(/[^\d+]/g,''))}">${E(r.ph)}</a>`:'নেই'}<br>ডিভাইস নাম্বার: ${E(r.dev||'নেই')}</small></details></div><div><button onclick="eR(${D.readers.indexOf(r)})">এডিট</button><button class=d onclick="dRi(${D.readers.indexOf(r)})">ডিলিট</button></div></div>`).join('')}
+<button class=p onclick=sR()>সেভ করুন</button>${ed?'<button onclick="ed=null;R()">বাতিল</button>':''}</div>
+<div class=card><button class=p onclick="showR=!showR;R()">${showR?'Hide Reader Details':'Show Reader Details'}</button></div>`+
+(showR?rd().map(r=>`<div class="card li"><div><b>${E(r.emp)}</b> · ${E(r.name)}<br><details><summary>বিস্তারিত</summary><small>ঠিকানা: ${E(r.addr||'নেই')}<br>পার্সোনাল কন্ট্যাক্ট: ${r.ph?`<a style="color:var(--g)" href="tel:${E(r.ph.replace(/[^\d+]/g,''))}">${E(r.ph)}</a>`:'নেই'}<br>ডিভাইস নাম্বার: ${E(r.dev||'নেই')}</small></details></div><div><button onclick="eR(${D.readers.indexOf(r)})">এডিট</button><button class=d onclick="dRi(${D.readers.indexOf(r)})">ডিলিট</button></div></div>`).join(''):'')}
 function sR(){const emp=ed!=null?ed:$('#re').value.trim().replace(/[^\w-]/g,''),name=$('#rn').value.trim(),addr=$('#ra').value.trim(),ph=$('#rc').value.trim(),dev=$('#rv').value.trim();
 if(!emp||!name)return alert('EMP ID আর নাম লিখুন');
 const i=D.readers.findIndex(r=>r.emp==emp);if(i>=0&&!ed)return alert('এই EMP ID আগে থেকেই আছে');
@@ -126,37 +128,37 @@ function dRi(i){const r=D.readers[i];if(r)dR(r.emp)}
 function dR(emp){if(!confirm('এই রিডার আর তার সব মাসের এন্ট্রি মুছে যাবে। ঠিক আছে?'))return;
 D.readers=D.readers.filter(r=>r.emp!=emp);for(const k in D.entries)delete D.entries[k][emp];save();R()}
 
-/* এন্ট্রি */
+/* Monthly Report Entry */
 let eok=false;try{const q=(sessionStorage.getItem('rbtE')||'').split('-').map(Number);if(q.length==2){Yr=q[0];Mo=q[1]-1;eok=true}}catch{}
 function eSet(v){eok=v;try{v?sessionStorage.setItem('rbtE',key()):sessionStorage.removeItem('rbtE')}catch{}}
-function eGo(){const m=$('#mm').value,y=$('#my').value;if(m===''||!y)return alert('মাস আর সাল দুটোই বাছুন');Mo=+m;Yr=+y;eSet(true);R()}
+function eGo(){const m=$('#mm').value,y=$('#my').value;if(m===''||!y)return alert('Please select both Month and Year');Mo=+m;Yr=+y;eSet(true);R()}
 function ePick(){let y='';for(let i=2024;i<=now.getFullYear()+1;i++)y+=`<option>${i}</option>`;
-return `<h2>Monthly Report</h2><div class=card><label>মাস<select id=mm><option value="">মাস বাছুন</option>${M.map((m,i)=>`<option value=${i}>${m}</option>`).join('')}</select></label><label>সাল<select id=my><option value="">সাল বাছুন</option>${y}</select></label><button class=p style="width:100%" onclick=eGo()>সাবমিট</button></div>`}
-function vE(){const rs=rd(),en=ents();if(!rs.length)return '<div class=card>আগে "Reader Details" ট্যাবে রিডার যোগ করুন।</div>';
+return `<h2>Monthly Report</h2><div class=card><label>Month<select id=mm><option value="">Select Month</option>${M.map((m,i)=>`<option value=${i}>${m}</option>`).join('')}</select></label><label>Year<select id=my><option value="">Select Year</option>${y}</select></label><button class=p style="width:100%" onclick=eGo()>Submit</button></div>`}
+function vE(){const rs=rd(),en=ents();if(!rs.length)return '<div class=card>Please add readers in the "Reader Details" tab first.</div>';
 if(!eok)return ePick();
 if(!rs.find(r=>r.emp==sel))sel=rs[0].emp;
-return `<h2>Monthly Report</h2><div class="card li"><b>${M[Mo]} ${Yr}</b><button onclick="eSet(false);R()">মাস বদলান</button></div><div class=card><select id=er onchange=pv(1)>${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==sel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
-<div class=g2><label>মোট বরাদ্দ<input id=ea type=number inputmode=numeric min=0 oninput=pv()></label><label>Spot বিল<input id=es type=number inputmode=numeric min=0 oninput=pv()></label>
-<label>Manual বিল<input id=em type=number inputmode=numeric min=0 oninput=pv()></label></div>
-<div id=pvw class=pv></div><button class=p onclick=sE()>সেভ করুন</button></div>`+
-rs.filter(r=>en[r.emp]).map(r=>{const o=en[r.emp];return `<div class="card li" onclick="sel='${E(r.emp)}';R();scrollTo(0,0)"><div><b>${E(r.emp)}</b> ${E(r.name)}<br><small>বরাদ্দ ${n(o.a)} · Spot ${n(o.s)} · Manual ${n(o.m)}</small></div><button class=d onclick="event.stopPropagation();dE('${E(r.emp)}')">✕</button></div>`}).join('')}
+return `<h2>Monthly Report</h2><div class="card li"><b>${M[Mo]} ${Yr}</b><button onclick="eSet(false);R()">Change Month</button></div><div class=card><select id=er onchange=pv(1)>${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==sel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
+<div class=g2><label>Total Allocation<input id=ea type=number inputmode=numeric min=0 oninput=pv()></label><label>Spot Bill<input id=es type=number inputmode=numeric min=0 oninput=pv()></label>
+<label>Manual Bill<input id=em type=number inputmode=numeric min=0 oninput=pv()></label></div>
+<div id=pvw class=pv></div><button class=p onclick=sE()>Save</button></div>`+
+rs.filter(r=>en[r.emp]).map(r=>{const o=en[r.emp];return `<div class="card li" onclick="sel='${E(r.emp)}';R();scrollTo(0,0)"><div><b>${E(r.emp)}</b> ${E(r.name)}<br><small>Alloc ${n(o.a)} · Spot ${n(o.s)} · Manual ${n(o.m)}</small></div><button class=d onclick="event.stopPropagation();dE('${E(r.emp)}')">✕</button></div>`}).join('')}
 function pv(f){const r=$('#er');if(!r)return;sel=r.value;
 if(f){const e=ents()[sel]||{};['a','s','m'].forEach(k=>$('#e'+k).value=e[k]??'')}
 const a=g('ea'),s=g('es'),m=g('em'),o=c({a,s,m});
-$('#pvw').innerHTML=o.t>a?'<span class=w>⚠️ Spot + Manual বরাদ্দের চেয়ে বেশি</span>':`মোট বিল <b>${n(o.t)}</b> · Unbill <b>${n(o.u)}</b> · Spot <b>${p(o.sp)}</b> · Manual <b>${p(o.mp)}</b>`}
+$('#pvw').innerHTML=o.t>a?'<span class=w>⚠️ Spot + Manual exceeds Total Allocation</span>':`Total Bill <b>${n(o.t)}</b> · Unbill <b>${n(o.u)}</b> · Spot <b>${p(o.sp)}</b> · Manual <b>${p(o.mp)}</b>`}
 function sE(){const r=$('#er').value,a=g('ea'),s=g('es'),m=g('em');
-if(s+m>a)return alert('Spot + Manual বরাদ্দের বেশি হতে পারে না');
+if(s+m>a)return alert('Spot + Manual cannot exceed Total Allocation');
 (D.entries[key()]??={})[r]={a,s,m};save();const l=rd(),i=l.findIndex(q=>q.emp==r);sel=(l[i+1]||l[i]).emp;R()}
-function dE(emp){if(!confirm('এই এন্ট্রি মুছবেন?'))return;delete D.entries[key()][emp];save();R()}
+function dE(emp){if(!confirm('Delete this entry?'))return;delete D.entries[key()][emp];save();R()}
 
-/* রিপোর্ট */
+/* Report */
 function tots(x){const o=x.reduce((q,w)=>({a:q.a+w.a,s:q.s+w.s,m:q.m+w.m}),{a:0,s:0,m:0});return c(o)}
-function vRp(){const x=rows();if(!x.length)return `<h2>Report</h2>`+pick()+'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
+function vRp(){const x=rows();if(!x.length)return `<h2>Report</h2>`+pick()+'<div class=card>No entries for this month.</div>';
 const t=tots(x),d=`${now.getDate()} ${M[now.getMonth()]} ${now.getFullYear()}`;
 return `<div class="pt org">${ORG}</div><div class=rp><h2>Reader Bill Report — ${M[Mo]} ${Yr}</h2></div>`+pick()+
-`<div class=noprint><button class=p onclick=pr()>⬇️ PDF সেভ</button><button onclick=xr()>📊 Excel সেভ</button></div>
-<small>তৈরি: ${d}</small>
-<div class=sum><div>মোট বরাদ্দ<b>${n(t.a)}</b></div><div>Unbill<b>${n(t.u)}</b></div><div>Spot বিল %<b>${p(t.sp)}</b></div><div>Manual বিল %<b>${p(t.mp)}</b></div></div>
+`<div class=noprint><button class=p onclick=pr()>⬇️ Save PDF</button><button onclick=xr()>📊 Save Excel</button></div>
+<small>Generated: ${d}</small>
+<div class=sum><div>Total Allocation<b>${n(t.a)}</b></div><div>Unbill<b>${n(t.u)}</b></div><div>Spot Bill %<b>${p(t.sp)}</b></div><div>Manual Bill %<b>${p(t.mp)}</b></div></div>
 <div class=tw><table><tr><th>EMP</th><th>Reader</th><th>Alloc</th><th>Spot</th><th>Man.</th><th>Spot %</th><th>Man. %</th></tr>`+
 x.map(o=>`<tr><td>${E(o.r.emp)}</td><td>${E(o.r.name)}</td><td>${n(o.a)}</td><td>${n(o.s)}</td><td>${n(o.m)}</td><td>${p(o.sp)}</td><td>${p(o.mp)}</td></tr>`).join('')+
 `<tr class=tot><td></td><td>Total</td><td>${n(t.a)}</td><td>${n(t.s)}</td><td>${n(t.m)}</td><td>${p(t.sp)}</td><td>${p(t.mp)}</td></tr></table></div>`}
@@ -190,23 +192,23 @@ return xzip([
 {n:'xl/_rels/workbook.xml.rels',d:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
 {n:'xl/styles.xml',d:st},
 {n:'xl/worksheets/sheet1.xml',d:xsheet(rows,w,hr)}])}
-function xr(){const x=rows();if(!x.length)return alert('এই মাসে কোনো এন্ট্রি নেই');
+function xr(){const x=rows();if(!x.length)return alert('No entries for this month');
 try{const t=tots(x),H=['EMP No.','Reader Name','Allocated','Spot','Manual','Unbill','Total bill','Spot %','Manual %'];
 const rw=[ORG,`Reader Bill Report — ${M[Mo]} ${Yr}`].map(t=>H.map((_,i)=>({v:i?'':t,s:8})));rw.push(H.map(v=>({v,s:1})));
 x.forEach(o=>rw.push([{v:String(o.r.emp),s:4},{v:o.r.name,s:4},{v:o.a,s:2},{v:o.s,s:2},{v:o.m,s:2},{v:o.u,s:2},{v:o.t,s:2},{v:o.sp/100,s:3},{v:o.mp/100,s:3}]));
 rw.push([{v:'',s:5},{v:'TOTAL',s:5},{v:t.a,s:6},{v:t.s,s:6},{v:t.m,s:6},{v:t.u,s:6},{v:t.t,s:6},{v:t.sp/100,s:7},{v:t.mp/100,s:7}]);
 const f=xbook(`${M[Mo]} ${Yr}`,rw,[10,26,11,10,10,10,11,10,11],3),nm=`Reader-Report-${M[Mo]}-${Yr}.xlsx`,a=document.createElement('a');
 a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);
-alert('Excel ফাইল ডাউনলোড হচ্ছে — Downloads ফোল্ডারে '+nm+' পাবেন')}catch(e){alert('Excel বানানো যায়নি: '+e.message)}}
+alert('Downloading Excel file — '+nm+' will be in your Downloads folder')}catch(e){alert('Failed to create Excel: '+e.message)}}
 
-/* চার্ট */
-function vC(){const x=rows();if(!x.length)return '<h2>Chart</h2>'+pick()+'<div class=card>এই মাসে কোনো ডেটা নেই।</div>';
+/* Chart */
+function vC(){const x=rows();if(!x.length)return '<h2>Chart</h2>'+pick()+'<div class=card>No data for this month.</div>';
 const mx=Math.max(...x.map(o=>Math.max(o.s,o.m)))||1,T0=x.reduce((q,o)=>q+o.t,0)||1;let off=25;
 const arcs=x.map((o,i)=>{const v=o.t/T0*100,s=`<circle r="15.9155" cx="21" cy="21" fill="none" stroke="${COL[i%11]}" stroke-width="7" stroke-dasharray="${v} ${100-v}" stroke-dashoffset="${off}"/>`;off-=v;return s}).join('');
 return `<h2>Chart — ${M[Mo]} ${Yr}</h2>`+pick()+
-`<div class=card><h3>Spot ও Manual (রিডার ধরে)</h3>`+x.map(o=>`<div><b>${E(o.r.name)}</b><div class=bar style="width:${o.s/mx*100}%;background:#1f6b4f"></div><div class=bar style="width:${o.m/mx*100}%;background:#e08e0b"></div><small>Spot ${n(o.s)} · Manual ${n(o.m)}</small></div>`).join('')+
+`<div class=card><h3>Spot &amp; Manual (By Reader)</h3>`+x.map(o=>`<div><b>${E(o.r.name)}</b><div class=bar style="width:${o.s/mx*100}%;background:#1f6b4f"></div><div class=bar style="width:${o.m/mx*100}%;background:#e08e0b"></div><small>Spot ${n(o.s)} · Manual ${n(o.m)}</small></div>`).join('')+
 `<small>🟩 Spot &nbsp; 🟧 Manual</small></div>
-<div class=card><h3>কার কত অংশ</h3><svg viewBox="0 0 42 42" width="200" style="display:block;margin:auto">${arcs}</svg>`+
+<div class=card><h3>Share by Reader</h3><svg viewBox="0 0 42 42" width="200" style="display:block;margin:auto">${arcs}</svg>`+
 x.map((o,i)=>`<div><span style="color:${COL[i%11]}">●</span> ${E(o.r.name)} — ${p(o.t/T0*100)}</div>`).join('')+`</div>`}
 
 /* ব্যাকআপ */
@@ -260,10 +262,10 @@ const wp=B.length?`<div class="card noprint"><h3 style="margin:0 0 6px">লক�
 <label>কোন স্ল্যাবের হিসাবে<select onchange="wsl=+this.value;wcur='';R()">${SR.map((s,i)=>`<option value=${i} ${i==wi?'selected':''}>${lab(s.e)} পর্যন্ত ${s.q}%${s.op?' (চলছে)':''}</option>`).join('')}</select></label>
 <div class=sum><div>লক্ষ্যের পেছনে<b>${wl.length} জন</b></div><div>বার্তা পাঠানো হয়েছে<b>${wn} জন</b></div></div>
 ${ws.op?'<small>এই স্ল্যাবের তারিখ এখনও শেষ হয়নি, তাই কাউকে পেছনে ধরা হচ্ছে না।</small>':wl.length?'':'<small>এই স্ল্যাবে সবাই লক্ষ্য পূরণ করেছে।</small>'}
-${wl.map((o,i)=>{const sd=(D.wa||{})[wk(o.g.emp)];return `<div class="wr${o.g.emp==wcur?' on':''}" onclick="wpk(${i})"><div class=li><b>${E(o.g.nm)}</b>${sd?'<span class="tg k">পাঠানো হয়েছে</span>':o.g.ph?`<span class=tg>বাকি ${n(o.x.sh)}</span>`:'<span class="tg m">নাম্বার নেই</span>'}</div><small>EMP ${E(o.g.emp)} · লক্ষ্য ${n(o.x.tg)} · সম্পন্ন ${n(o.x.dn)} (${p(o.x.pc)})</small></div>`}).join('')}
-${wnow?`<div style="margin-top:10px"><b>বার্তার প্রিভিউ</b><br><small>${E(wnow.g.nm)} · ${E(wnow.g.ph||'পার্সোনাল কন্ট্যাক্ট দেওয়া নেই')}</small><div class=bub id=wb>${E(wmsg(wnow.g,wnow.x,wnow.s))}</div>
+${wl.map((o,i)=>{const sd=(D.wa||{})[wk(o.g.emp)];return `<div class="wr${o.g.emp==wcur?' on':''}" onclick="wpk(${i})"><div class=li><b>${E(o.g.nm)}</b>${sd?'<span class="tg k">পাঠানো হয়েছে</span>':`<span class=tg>বাকি ${n(o.x.sh)}</span>`}</div><small>EMP ${E(o.g.emp)} · লক্ষ্য ${n(o.x.tg)} · সম্পন্ন ${n(o.x.dn)} (${p(o.x.pc)})</small></div>`}).join('')}
+${wnow?`<div style="margin-top:10px"><b>বার্তার প্রিভিউ</b><br><small>রিডার: ${E(wnow.g.nm)} · WhatsApp-এ গিয়ে নিজের মতন রিডার বা গ্রুপ সিলেক্ট করে পাঠাতে পারবেন</small><div class=bub id=wb>${E(wmsg(wnow.g,wnow.x,wnow.s))}</div>
 <details style="margin-top:8px"><summary>বার্তা বদলাতে চান?</summary><textarea id=wta rows=6 oninput="$('#wb').textContent=this.value" style="width:100%;margin:4px 0;padding:9px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t)">${E(wmsg(wnow.g,wnow.x,wnow.s))}</textarea><small>নাম, সংখ্যা আর তারিখ নিজে বসে যায়। শুধু ভাষা বদলাতে পারবেন।</small></details>
-<button class=p style="margin-top:10px" onclick=wsend()>WhatsApp-এ খুলুন</button>${(D.wa||{})[wnow.key]?'<button onclick=wun()>পাঠানো চিহ্ন মুছুন</button>':''}<p id=wst class=pv></p></div>`:''}</div>`:'';
+<button class=p style="margin-top:10px" onclick=wsend()>WhatsApp-এ পাঠান</button>${(D.wa||{})[wnow.key]?'<button onclick=wun()>পাঠানো চিহ্ন মুছুন</button>':''}<p id=wst class=pv></p></div>`:''}</div>`:'';
 const fs=Math.max(4,Math.min(8,(1050/(3*G.length+2)-3)/3.2)).toFixed(1),
 gc=g=>`<td>${n(g.a)}</td><td>${n(g.dn)}<br>${p(pc(g))}</td><td>${n(ub(g))}<br>${p(up(g))}</td>`,
 tb=G.length?`<table class=dt style="--pfs:${fs}px"><tr><th class="sc dc" rowspan=2>Date</th>${G.map(g=>`<th class=nm colspan=3>${E(g.nm).toUpperCase()}</th>`).join('')}</tr>
@@ -285,12 +287,9 @@ ${Object.keys(D.cyc||{}).length?Object.keys(D.cyc||{}).sort((a,b)=>{const [ay,am
 </div></div>`}
 function loadDailyCycle(k){const q=k.split('-').map(Number);DYr=q[0];DMo=q[1]-1;wsl=-1;wcur='';const entries=Object.keys((D.cyc||{})[k]||{});if(entries.length)dsel=entries[0];R();scrollTo(0,0)}
 function wmsg(g,x,s){return `নমস্কার ${g.nm},\nDaily Reading Report অনুযায়ী ${lab(s.e)} পর্যন্ত ${s.q}% কাজ সম্পন্ন করার লক্ষ্য ছিল।\nলক্ষ্য: ${n(x.tg)} · আপনার সম্পন্ন: ${n(x.dn)} (${p(x.pc)}) · বাকি: ${n(x.sh)}\nঅনুগ্রহ করে বাকি কাজ দ্রুত সম্পন্ন করুন। ধন্যবাদ।`}
-function wph(v){let x=String(v||'').replace(/\D/g,'');if(x.length==11&&x[0]=='0')x=x.slice(1);if(x.length==10)x='91'+x;return x}
 function wpk(i){wcur=wls[i]??'';R()}
-function wsend(){if(!wnow)return;const m=$('#wst'),ph=wph(wnow.g.ph);
-if(!wnow.g.ph){m.innerHTML='<span class=w>এই রিডারের পার্সোনাল কন্ট্যাক্ট নেই। Reader Details-এ নাম্বার যোগ করুন।</span>';return}
-if(ph.length<11||ph.length>15){m.innerHTML='<span class=w>নাম্বারটা সঠিক মনে হচ্ছে না। Reader Details-এ ঠিক করুন।</span>';return}
-const t=$('#wta').value,u='https://wa.me/'+ph+'?text='+encodeURIComponent(t);
+function wsend(){if(!wnow)return;
+const t=$('#wta').value,u='https://wa.me/?text='+encodeURIComponent(t);
 (D.wa??={})[wnow.key]=Date.now();save();
 if(!window.open(u,'_blank'))location.href=u;R()}
 function wun(){if(wnow&&D.wa){delete D.wa[wnow.key];save();R()}}
@@ -305,7 +304,8 @@ function sD(){const a=g('da');if(!a)return alert('Allocate Reading লিখু�
 document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.value});
 ((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
-/* হোম */
+/* Home */
+function fmtDT(){const d=new Date();return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})}
 const TL=[['Reader Details',0,'#185fa5','<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a4 4 0 014-4h6a4 4 0 014 4v2M16 4a4 4 0 010 8M22 21v-2a4 4 0 00-3-4"/>'],
 ['Monthly Report',1,'#854f0b','<path d="M11 4H4v16h16v-7M18 3l3 3-9 9H9v-3z"/>'],
 ['Report',2,'#534ab7','<path d="M14 3H5v18h14V8zM14 3v5h5M9 13h6M9 17h6"/>'],
@@ -315,9 +315,10 @@ const TL=[['Reader Details',0,'#185fa5','<circle cx="9" cy="8" r="4"/><path d="M
 ['Note Wise Report',8,'#3b6d11','<path d="M9 4H5v17h14V4h-4M9 3h6v3H9zM9 11h6M9 16h6"/>'],
 ['Special Note Wise',9,'#3c3489','<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>'],
 ['Backup',4,'#444441','<path d="M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6"/>']];
-function vH(){return `<div class=home><div class=org>${ORG}</div><h2>Reader Bill Tracker</h2></div><div class=tiles>${TL.map(([l,i,c,s])=>`<button style="background:${c}" ${i==4&&bdue()?'class=due ':''}onclick="T=${i};nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<p class=home><small>Version 19 · 16 Dec 2026</small></p>`}
+function vH(){return `<div class=home><div class=org>${ORG}</div><h2>Reader Bill Tracker</h2></div><div class=tiles>${TL.map(([l,i,c,s])=>`<button style="background:${c}" ${i==4&&bdue()?'class=due ':''}onclick="T=${i};showR=false;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}<div class=hf><span>Version 20</span><span id=hdt>${fmtDT()}</span></div>`}
+setInterval(()=>{const el=$('#hdt');if(el)el.textContent=fmtDT()},1000);
 
-/* সার্চ */
+/* Search & Filter */
 let stab='m';try{if(sessionStorage.getItem('rbtS')=='d')stab='d'}catch{}
 function stb(t){stab=t;try{sessionStorage.setItem('rbtS',t)}catch{}R()}
 const kv=k=>k.split('-').reduce((y,m)=>y*100+ +m),ml=k=>{const q=k.split('-');return M[q[1]-1]+' '+q[0]},
@@ -325,19 +326,19 @@ skeys=o=>Object.keys(o||{}).filter(k=>Object.keys(o[k]).length);
 function vS(){const keys=[...new Set([...skeys(D.entries),...skeys(D.cyc)])].sort((a,b)=>kv(b)-kv(a)),
 dm=fm||skeys(D.cyc).sort((a,b)=>kv(b)-kv(a))[0]||keys[0]||'',cur=stab=='d'?dm:fm;
 return `<h2>Search &amp; Filter</h2><div class=tabs><button class="${stab=='m'?'p':''}" onclick="stb('m')">Monthly Report</button><button class="${stab=='d'?'p':''}" onclick="stb('d')">Daily Reading Report</button></div>
-<div class=card><label>মাস দিয়ে<select onchange="fm=this.value;R()">${stab=='m'?'<option value="">সব মাস</option>':keys.length?'':'<option value="">কোনো মাস নেই</option>'}${keys.map(k=>`<option value="${k}" ${k==cur?'selected':''}>${ml(k)}</option>`).join('')}</select></label>
-<label>রিডার দিয়ে<select onchange="fr=this.value;R()"><option value="">সব রিডার (All Reader)</option>${rd().map(r=>`<option value="${E(r.emp)}" ${r.emp==fr?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select></label>
-<button onclick="fr='';fm='';R()">ফিল্টার মুছুন</button></div>`+(stab=='m'?sM(keys):sDy(dm))}
+<div class=card><label>By Month<select onchange="fm=this.value;R()">${stab=='m'?'<option value="">All Months</option>':keys.length?'':'<option value="">No Months</option>'}${keys.map(k=>`<option value="${k}" ${k==cur?'selected':''}>${ml(k)}</option>`).join('')}</select></label>
+<label>By Reader<select onchange="fr=this.value;R()"><option value="">All Readers</option>${rd().map(r=>`<option value="${E(r.emp)}" ${r.emp==fr?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select></label>
+<button onclick="fr='';fm='';R()">Clear Filters</button></div>`+(stab=='m'?sM(keys):sDy(dm))}
 function sM(keys){const x=[];keys.forEach(k=>{if(fm&&k!=fm)return;for(const emp in D.entries[k]){if(fr&&emp!=fr)continue;const r=D.readers.find(q=>q.emp==emp);if(r)x.push({k,r,...c(D.entries[k][emp])})}});
 const t=tots(x);
-return `<div class=sum><div>এন্ট্রি<b>${x.length}</b></div><div>মোট বরাদ্দ<b>${n(t.a)}</b></div><div>Spot %<b>${p(t.sp)}</b></div><div>Manual %<b>${p(t.mp)}</b></div></div>
-<div class=tw><table><tr><th>মাস</th><th>Reader</th><th>Alloc</th><th>Spot</th><th>Man.</th><th>Spot %</th><th>Man. %</th></tr>`+
+return `<div class=sum><div>Entries<b>${x.length}</b></div><div>Total Allocation<b>${n(t.a)}</b></div><div>Spot %<b>${p(t.sp)}</b></div><div>Manual %<b>${p(t.mp)}</b></div></div>
+<div class=tw><table><tr><th>Month</th><th>Reader</th><th>Alloc</th><th>Spot</th><th>Man.</th><th>Spot %</th><th>Man. %</th></tr>`+
 x.map(o=>`<tr><td>${ml(o.k)}</td><td>${E(o.r.name)}</td><td>${n(o.a)}</td><td>${n(o.s)}</td><td>${n(o.m)}</td><td>${p(o.sp)}</td><td>${p(o.mp)}</td></tr>`).join('')+
 `<tr class=tot><td></td><td>Total</td><td>${n(t.a)}</td><td>${n(t.s)}</td><td>${n(t.m)}</td><td>${p(t.sp)}</td><td>${p(t.mp)}</td></tr></table></div>`}
 function sDy(k){const cy=(D.cyc||{})[k]||{},x=rd().filter(r=>cy[r.emp]&&(!fr||r.emp==fr)).map(r=>{const o=cy[r.emp],dn=Object.values(o.d||{}).reduce((a,b)=>a+b,0);return{r,a:o.a,dn,u:Math.max(0,o.a-dn)}});
-if(!x.length)return '<div class=card>এই বাছাইয়ে কোনো Daily Reading এন্ট্রি নেই।</div>';
+if(!x.length)return '<div class=card>No Daily Reading entries for this selection.</div>';
 const t=x.reduce((q,o)=>({a:q.a+o.a,dn:q.dn+o.dn,u:q.u+o.u}),{a:0,dn:0,u:0}),row=(nm,o,cl)=>`<tr${cl}><td>${nm}</td><td>${n(o.a)}</td><td>${n(o.dn)}</td><td>${n(o.u)}</td></tr>`;
-return `<div class=sum><div>মোট বরাদ্দ<b>${n(t.a)}</b></div><div>বাকি<b>${n(t.u)}</b></div></div><div class=tw><table class=dy><tr><th>Reader</th><th>Alloc</th><th>Complete</th><th>বাকি</th></tr>`+x.map(o=>row(E(o.r.name),o,'')).join('')+row('Total',t,' class=tot')+'</table></div>'}
+return `<div class=sum><div>Total Allocation<b>${n(t.a)}</b></div><div>Remaining<b>${n(t.u)}</b></div></div><div class=tw><table class=dy><tr><th>Reader</th><th>Alloc</th><th>Complete</th><th>Remaining</th></tr>`+x.map(o=>row(E(o.r.name),o,'')).join('')+row('Total',t,' class=tot')+'</table></div>'}
 
 /* ব্যাকআপ রিমাইন্ডার */
 /* ক্যালেন্ডার তারিখ ধরে কত দিন পার হলো (সময় ধরা হয় না) */
@@ -352,7 +353,7 @@ o.innerHTML=`<div class=card role=alertdialog><b>🔔 ব্যাকআপ ন�
 document.body.appendChild(o)}
 addEventListener('visibilitychange',()=>{if(!document.hidden){if(T<0)R();nb()}});
 
-/* ===== Upload Excel ও Reader Report (Note Wise) ===== */
+/* ===== Upload Excel ও Reader Report (Note Wise & Special Note Wise) ===== */
 const u16=(b,p)=>b[p]|b[p+1]<<8,u32=(b,p)=>(u16(b,p)|u16(b,p+2)<<16)>>>0;
 async function unz(buf){const b=new Uint8Array(buf),td=new TextDecoder(),out={};let e=b.length-22;while(e>=0&&u32(b,e)!=0x06054b50)e--;if(e<0)throw Error('এটা .xlsx ফাইল নয়');
 let p=u32(b,e+16);for(let i=0;i<u16(b,e+10);i++){const m=u16(b,p+10),cs=u32(b,p+20),nl=u16(b,p+28),lo=u32(b,p+42),name=td.decode(b.subarray(p+46,p+46+nl));
@@ -375,32 +376,45 @@ let busy=false;
 /* Excel-এর Device ID ↔ Reader Details-এর ডিভাইস নাম্বার */
 const dkey10=v=>String(v||'').replace(/[০-৯]/g,c=>c.charCodeAt(0)-2534).replace(/\D/g,'').slice(-10),
 devR=id=>rd().filter(r=>String(r.dev||'').split(/[,;\/]/).some(x=>dkey10(x)&&dkey10(x)==dkey10(id)));
+const nwMonthName=m=>{const idx=(+m)-1;return(idx>=0&&idx<12)?M[idx]:String(m||'')};
 function nwData(){const u=D.nw,sp=T==9,w=sp?{...u,m:Object.fromEntries(Object.keys(u.m).map(id=>[id,u.sm[id]||{}])),notes:u.snotes,total:u.st}:u,order=rd().map(r=>r.emp),
 list=Object.keys(w.m).map(id=>{const x=devR(id);return{id,x,pos:x.length?order.indexOf(x[0].emp):1e9}}).sort((a,b)=>a.pos-b.pos||a.id.localeCompare(b.id)),
 head=['Reader / Device ID',...w.notes,'Total'];
 const body=list.map((o,i)=>{const c=w.notes.map(n=>w.m[o.id][n]||0);return[`${i+1}. ${o.x.map(r=>r.name).join(' / ')||'[নাম মেলেনি]'}\n${o.id}`,...c,c.reduce((a,b)=>a+b,0)]});
 body.push(['Total',...w.notes.map((n,j)=>body.reduce((s,r)=>s+r[j+1],0)),w.total]);
-return{miss:list.filter(o=>!o.x.length).map(o=>o.id),dup:list.filter(o=>o.x.length>1).map(o=>o.id),head,body,title:sp?'Reader Report: Special Note Wise':'Reader Report: Note Wise',file:sp?'Reader-Special-Note-Wise':'Reader-Note-Wise',sub:`CCC: ${w.ccc}  |  Month: ${w.month}/${w.year}`}}
+return{miss:list.filter(o=>!o.x.length).map(o=>o.id),dup:list.filter(o=>o.x.length>1).map(o=>o.id),head,body,title:sp?'Reader Report: Special Note Wise':'Reader Report: Note Wise',file:sp?'Reader-Special-Note-Wise':'Reader-Note-Wise',sub:`CCC: ${w.ccc}  |  Month: ${nwMonthName(w.month)} ${w.year}`}}
 /* Reader Report / Special Note ট্যাব: আপলোড → সাবমিট → রিপোর্ট, ব্যাক করলে আবার আপলোড */
 let nwOk=false,nwShow=false;
-async function upN(i){const f=i.files[0];if(!f||busy)return;busy=true;const at=T;nwOk=false;$('#ust').textContent='আপলোড হচ্ছে…';
-try{if(!window.DecompressionStream)throw Error('Chrome আপডেট করুন');D.nw={...mkRep(await readX(await f.arrayBuffer())),file:f.name};save();busy=false;nwOk=true;if(T==at)R()}
-catch(e){busy=false;if(T==at)R();alert('ফাইল পড়া যায়নি: '+e.message)}}
+async function upN(i){const f=i.files[0];if(!f||busy)return;busy=true;const at=T;nwOk=false;$('#ust').textContent='Uploading…';
+try{if(!window.DecompressionStream)throw Error('Please update Chrome');const rep=mkRep(await readX(await f.arrayBuffer()));D.nw={...rep,detMonth:rep.month,detYear:rep.year,file:f.name};save();busy=false;nwOk=true;if(T==at)R()}
+catch(e){busy=false;if(T==at)R();alert('Could not read file: '+e.message)}}
 const nk=u=>`${u.year}-${u.month}`;
-function nwSave(){const k=nk(D.nw);D.nwm=D.nwm||{};if(D.nwm[k]&&!confirm(`${D.nw.month}/${D.nw.year} আগেই সেভ করা আছে। পুরনোটা বদলাবেন?`))return;
-const old=D.nwm[k];D.nwm[k]=D.nw;try{localStorage.setItem('rbt',JSON.stringify(D))}catch{old?D.nwm[k]=old:delete D.nwm[k];return alert('সেভ করা যায়নি: ফোনের অ্যাপে জায়গা নেই')}save();R();alert(`${D.nw.month}/${D.nw.year} সেভ হয়েছে (Note Wise ও Special Note Wise দুটোই)`)}
-function nwOpen(k){D.nw=D.nwm[k];save();nwOk=nwShow=true;R();scrollTo(0,0)}
-function nwDel(k){if(!confirm('সেভ করা এই মাসের দুটো রিপোর্টই মুছবেন?'))return;delete D.nwm[k];save();R()}
+function nwSave(){const sm=$('#nwms')?$('#nwms').value:D.nw.month,sy=$('#nwys')?$('#nwys').value:D.nw.year;
+if(!sm||!sy)return alert('Please select Month and Year');
+const k=`${sy}-${sm}`;D.nwm=D.nwm||{};
+const mLbl=`${nwMonthName(sm)} ${sy}`;
+if(D.nwm[k]&&!confirm(`${mLbl} is already saved. Overwrite existing report?`))return;
+const old=D.nwm[k];D.nw.month=String(sm);D.nw.year=String(sy);D.nwm[k]={...D.nw};
+try{localStorage.setItem('rbt',JSON.stringify(D))}catch{old?D.nwm[k]=old:delete D.nwm[k];return alert('Could not save: insufficient storage space')}
+save();R();alert(`${mLbl} saved (both Note Wise and Special Note Wise)`)}
+function nwOpen(k){D.nw={...D.nwm[k]};if(!D.nw.detMonth)D.nw.detMonth=D.nw.month;if(!D.nw.detYear)D.nw.detYear=D.nw.year;save();nwOk=nwShow=true;R();scrollTo(0,0)}
+function nwDel(k){if(!confirm('Delete both saved reports for this month?'))return;delete D.nwm[k];save();R()}
 function nwList(){const v=u=>(+u.year||0)*100+(+u.month||0),a=Object.entries(D.nwm||{}).sort((a,b)=>v(b[1])-v(a[1]));
-return a.length?`<div class=card><b>সেভ করা মাস</b>${a.map(([k,u])=>`<div class=rl><b>${E(u.month)}/${E(u.year)}</b><br><button class=p onclick="nwOpen('${E(k)}')">দেখুন</button> <button onclick="nwDel('${E(k)}')">মুছুন</button></div>`).join('')}</div>`:''}
+return a.length?`<div class=card><b>Saved Reports</b>${a.map(([k,u])=>`<div class=rl><b>${E(nwMonthName(u.month))} ${E(u.year)}</b><br><button class=p onclick="nwOpen('${E(k)}')">Open</button> <button onclick="nwDel('${E(k)}')">Delete</button></div>`).join('')}</div>`:''}
 function nwSub(v){nwShow=v;R();scrollTo(0,0)}
+function nwSaveBox(){const dm=D.nw.detMonth||D.nw.month,dy=D.nw.detYear||D.nw.year,curM=+(D.nw.month)||now.getMonth()+1,curY=+(D.nw.year)||now.getFullYear();
+const yrs=new Set();for(let i=2024;i<=now.getFullYear()+2;i++)yrs.add(i);if(curY)yrs.add(curY);if(+dy)yrs.add(+dy);
+const yOpts=[...yrs].sort((a,b)=>a-b).map(y=>`<option value="${y}" ${y==curY?'selected':''}>${y}</option>`).join('');
+const mOpts=M.map((m,i)=>`<option value="${i+1}" ${(i+1)==curM?'selected':''}>${m}</option>`).join('');
+return `<div class=card><div class=banner style="background:var(--s);color:var(--g);border:1px solid var(--g);margin:0 0 8px">📌 Detected Month: <b>${E(nwMonthName(dm))} ${E(dy)}</b></div>
+<div class=row><label style="flex:1">Month<select id=nwms>${mOpts}</select></label><label style="flex:1">Year<select id=nwys>${yOpts}</select></label></div>
+<button class=p onclick=nwSave()>💾 Save Report</button> <button class=p onclick=pn()>⬇️ Save PDF</button> <button onclick=xn()>📊 Save Excel</button></div>`}
 function vN(){const title=T==9?'Reader Report: Special Note Wise':'Reader Report: Note Wise',
-ok=nwOk&&D.nw,done=ok?`<div class=banner style="background:#e7f6ea;border-color:#2e7d32;color:#1b5e20">✅ আপলোড সফল হয়েছে<br><b>${E(D.nw.file)}</b> · ${D.nw.total}টি এন্ট্রি</div>`:'';
-if(!ok||!nwShow)return `<h2>${title}</h2><div class=card><label>Upload Excel File<input type=file accept=".xlsx" onchange=upN(this)></label><div id=ust></div>${done}${ok?'<button class=p onclick="nwSub(true)">সাবমিট</button>':''}</div>${nwList()}`;
-const d=nwData();return `<div class=noprint><h2>${d.title}</h2><div class=card><button class=p onclick="nwSub(true)">সাবমিট</button> <button onclick="nwSub(false)">⬅️ ব্যাক</button></div>${d.miss.length?`<div class=banner>⚠️ এই Device ID-গুলো Reader Details-এ মেলেনি: <b>${d.miss.map(E).join(', ')}</b><br>রিডারের "ডিভাইস নাম্বার" ঘরে নম্বরটা লিখুন।<br><button onclick="T=0;R();scrollTo(0,0)">Reader Details খুলুন</button></div>`:''}${d.dup.length?`<div class=banner>⚠️ একই ডিভাইস নাম্বার একাধিক রিডারের: <b>${d.dup.map(E).join(', ')}</b></div>`:''}
-<button class=p onclick=nwSave()>💾 এই মাস সেভ করুন</button> <button class=p onclick=pn()>⬇️ PDF সেভ</button><button onclick=xn()>📊 Excel সেভ</button></div>
+ok=nwOk&&D.nw,done=ok?`<div class=banner style="background:#e7f6ea;border-color:#2e7d32;color:#1b5e20">✅ Upload Successful<br><b>${E(D.nw.file)}</b> · ${D.nw.total} entries</div>`:'';
+if(!ok||!nwShow)return `<h2>${title}</h2><div class=card><label>Upload Excel File<input type=file accept=".xlsx" onchange=upN(this)></label><div id=ust></div>${done}${ok?'<button class=p onclick="nwSub(true)">Submit</button>':''}</div>${nwList()}`;
+const d=nwData();return `<div class=noprint><h2>${d.title}</h2><div class=card><button class=p onclick="nwSub(true)">Submit</button> <button onclick="nwSub(false)">⬅️ Back</button></div>${d.miss.length?`<div class=banner>⚠️ এই Device ID-গুলো Reader Details-এ মেলেনি: <b>${d.miss.map(E).join(', ')}</b><br>রিডারের "ডিভাইস নাম্বার" ঘরে নম্বরটা লিখুন।<br><button onclick="T=0;showR=true;R();scrollTo(0,0)">Reader Details খুলুন</button></div>`:''}${d.dup.length?`<div class=banner>⚠️ একই ডিভাইস নাম্বার একাধিক রিডারের: <b>${d.dup.map(E).join(', ')}</b></div>`:''}${nwSaveBox()}</div>
 <div class=nwp><div class=nwh><div class=org style="font-size:18px">${ORG}</div><b>${d.title}</b><br>${E(d.sub)}</div><div class=tw><table class=nw><tr>${d.head.map(h=>`<th>${E(h)}</th>`).join('')}</tr>${d.body.map(r=>`<tr>${r.map(v=>`<td>${E(String(v)).replace('\n','<br>')}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
-function pn(){const o=document.title;document.title=`${nwData().file}-${D.nw.month}-${D.nw.year}`;print();document.title=o}
+function pn(){const o=document.title;document.title=`${nwData().file}-${nwMonthName(D.nw.month)}-${D.nw.year}`;print();document.title=o}
 /* ছোট .xlsx লেখক (zip, কম্প্রেশন ছাড়া) */
 const crc=b=>{let c=~0;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(0xedb88320&-(c&1))}return ~c>>>0};
 function zip(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;const le=(n,s)=>Array.from({length:s},(_,i)=>n>>>8*i&255);
@@ -419,7 +433,7 @@ return zip([['[Content_Types].xml',`${hd}<Types xmlns="${N}package/2006/content-
 ['xl/_rels/workbook.xml.rels',`${hd}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${N}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${N}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
 ['xl/styles.xml',`${hd}<styleSheet xmlns="${N}spreadsheetml/2006/main"><fonts count="3"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="9"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="13"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F6B4F"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf borderId="1" applyAlignment="1">${al}</xf><xf fontId="1" fillId="2" borderId="1" applyAlignment="1">${al}</xf><xf fontId="2" applyAlignment="1">${al}</xf></cellXfs></styleSheet>`],
 ['xl/worksheets/sheet1.xml',`${hd}<worksheet xmlns="${N}spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="${d.head.length}" width="11" customWidth="1"/></cols><sheetData>${rows}</sheetData><mergeCells count="3"><mergeCell ref="A3:${last}3"/><mergeCell ref="A1:${last}1"/><mergeCell ref="A2:${last}2"/></mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.3" right="0.3" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`]])}
-function xn(){const a=document.createElement('a');a.href=URL.createObjectURL(nwBook());a.download=`${nwData().file}-${D.nw.month}-${D.nw.year}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+function xn(){const a=document.createElement('a');a.href=URL.createObjectURL(nwBook());a.download=`${nwData().file}-${nwMonthName(D.nw.month)}-${D.nw.year}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
 
 let lastT=-1;
 function goH(){if(history.state&&history.state.p)history.back();else{T=-1;R();scrollTo(0,0)}}
