@@ -1176,12 +1176,15 @@ function mrwGetActive(){
 function mrwBuildTable(rep){
   const rCols=rep.remarkCols||[];
   const rows=(rep.rows||[]).filter(r=>(!mrwFiltDt||r.date===mrwFiltDt)&&(!mrwFiltMr||r.mrId===mrwFiltMr));
-  const head=['Date','Reader / MR ID','Start Time','End Time','Duration','Total Bills','Total Units',...rCols];
+  const head=['Date','Reader / MR ID','Start Time','End Time','Duration','Total Bills','AVG Reading/Hrs','Total Units',...rCols];
   const miss=new Set(), dup=new Set();
   const body=rows.map(r=>{
     const m=mrwMatchReader(r.mrId);
     if(!m.matched)miss.add(r.mrId);
     if(m.dup)dup.add(r.mrId);
+    const durMin=Math.max(0,(r.endMin??0)-(r.startMin??0));
+    const bills=r.totalBills||0;
+    const avgHr=durMin>0?Number((bills/(durMin/60)).toFixed(1)):null;
     return{
       date:r.date,
       mrId:r.mrId,
@@ -1189,16 +1192,21 @@ function mrwBuildTable(rep){
       matched:m.matched,
       start:mrwFmtMin(r.startMin),
       end:mrwFmtMin(r.endMin),
-      dur:mrwFmtDur(r.endMin-r.startMin),
-      bills:r.totalBills||0,
+      dur:mrwFmtDur(durMin),
+      durMin,
+      bills,
+      avgHr:avgHr!=null?avgHr.toFixed(1):'-',
+      avgHrNum:avgHr,
       units:r.totalUnits||0,
       remVals:rCols.map(c=>(r.remarks&&r.remarks[c])||0)
     };
   });
   const totBills=body.reduce((s,r)=>s+r.bills,0);
+  const totDurMin=body.reduce((s,r)=>s+r.durMin,0);
+  const totAvgHr=totDurMin>0?(totBills/(totDurMin/60)).toFixed(1):'-';
   const totUnits=body.reduce((s,r)=>s+r.units,0);
   const totRem=rCols.map((_,j)=>body.reduce((s,r)=>s+r.remVals[j],0));
-  return{head,body,rCols,totBills,totUnits,totRem,miss:[...miss],dup:[...dup],
+  return{head,body,rCols,totBills,totAvgHr,totUnits,totRem,miss:[...miss],dup:[...dup],
     title:'MR Wise Daily Report',
     sub:`CCC: ${rep.ccc||ORG}${rep.billMonth?`  |  Billing Month: ${rep.billMonth}`:''}${rep.dateRange?`  |  Dates: ${rep.dateRange}`:''}`};
 }
@@ -1285,8 +1293,8 @@ function mrwBuildXlsx(rep){
   const x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const col=i=>(i>25?String.fromCharCode(64+(i/26|0)):'')+String.fromCharCode(65+i%26);
   const last=col(t.head.length-1);
-  const dataRows=t.body.map(r=>[r.date,`${r.readerName}\n${r.mrId}`,r.start,r.end,r.dur,r.bills,r.units,...r.remVals]);
-  const totRow=['TOTAL',`${t.body.length} Rows`,'','','',t.totBills,t.totUnits,...t.totRem];
+  const dataRows=t.body.map(r=>[r.date,`${r.readerName}\n${r.mrId}`,r.start,r.end,r.dur,r.bills,r.avgHrNum!=null?r.avgHrNum:'-',r.units,...r.remVals]);
+  const totRow=['TOTAL',`${t.body.length} Rows`,'','','',t.totBills,t.totAvgHr!=='-'?Number(t.totAvgHr):'-',t.totUnits,...t.totRem];
   const all=[[ORG],[t.title],[t.sub],t.head,...dataRows,totRow];
   const rowsXml=all.map((r,i)=>{
     const ht=i===3?40:(i>3&&i<all.length-1?30:(i===all.length-1?24:22));
@@ -1328,9 +1336,9 @@ function mrwBuildPdfBlob(rep){
   const rows=t.body.map(r=>[
     r.date,
     `${r.matched?r.readerName:'[Unmatched]'}\n${r.mrId}`,
-    r.start,r.end,r.dur,r.bills,r.units,...r.remVals
+    r.start,r.end,r.dur,r.bills,r.avgHr,r.units,...r.remVals
   ]);
-  rows.push(['TOTAL',`${t.body.length} Rows`,'','','',t.totBills,t.totUnits,...t.totRem]);
+  rows.push(['TOTAL',`${t.body.length} Rows`,'','','',t.totBills,t.totAvgHr,t.totUnits,...t.totRem]);
 
   doc.autoTable({
     startY:24,
@@ -1467,6 +1475,7 @@ function vMR(){
             <td>${E(r.end)}</td>
             <td>${E(r.dur)}</td>
             <td>${n(r.bills)}</td>
+            <td>${E(r.avgHr)}</td>
             <td>${n(r.units)}</td>
             ${r.remVals.map(v=>`<td>${v?n(v):''}</td>`).join('')}
           </tr>`).join('')}
@@ -1475,6 +1484,7 @@ function vMR(){
             <td class=mrw-id>${t.body.length} Rows</td>
             <td></td><td></td><td></td>
             <td>${n(t.totBills)}</td>
+            <td>${E(t.totAvgHr)}</td>
             <td>${n(t.totUnits)}</td>
             ${t.totRem.map(v=>`<td>${n(v)}</td>`).join('')}
           </tr>
