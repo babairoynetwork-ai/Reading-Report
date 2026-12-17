@@ -528,10 +528,92 @@ document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.v
 
 /* Admin / PM: Consolidated Report (T=10) & PM / CCC Admin Creation (T=11) */
 let admTab='m', pmFilt='', divFilt='';
+let pmRDiv='', pmRCcc='', pmRStep=0, pmRMo=now.getMonth(), pmRYr=now.getFullYear();
+function pmPickDiv(d){pmRDiv=d;pmRCcc='';pmRStep=0;R()}
+function pmPickCcc(id){pmRCcc=id;pmRStep=0;R()}
+function pmStep1Sub(){if(!pmRDiv)return appAlert('Please select a Division first.');if(!pmRCcc)return appAlert('Please select a CCC first.');pmRStep=1;R()}
+function pmStep2Sub(){pmRMo=+$('#pmrmo').value;pmRYr=+$('#pmryr').value;pmRStep=2;R()}
+function sendPmWa(ph){
+  const txt=($('#pmwta')?$('#pmwta').value:'').trim();
+  const dig=String(ph||'').replace(/\D/g,'');
+  const num=dig.length===10?'91'+dig:dig;
+  const url=num?`https://wa.me/${num}?text=${encodeURIComponent(txt)}`:`https://wa.me/?text=${encodeURIComponent(txt)}`;
+  window.open(url,'_blank');
+}
+function vPmDailyRep(){
+  const divs=allDivs(), fOffs=pmRDiv?ALL_OFF.filter(o=>offDiv(o)===pmRDiv):[];
+  const dDrop=`<label>Division Name<select onchange="pmPickDiv(this.value)"><option value="">-- Select Division --</option>${divs.map(d=>`<option value="${E(d)}" ${pmRDiv===d?'selected':''}>${E(d)} (${ALL_OFF.filter(o=>offDiv(o)===d).length} CCC)</option>`).join('')}</select></label>`;
+  const cDrop=pmRDiv?`<label style="display:block;margin-top:8px">CCC Name<select onchange="pmPickCcc(this.value)"><option value="">-- Select CCC --</option>${fOffs.map(o=>`<option value="${E(o.id)}" ${pmRCcc===o.id?'selected':''}>${E(o.officeName||o.id)}</option>`).join('')}</select></label>`:'';
+  if(pmRStep===0){
+    return `<div class=li><h2>All CCC Daily Report</h2><button onclick="refreshHierarchyLists().then(R)">🔄 Refresh</button></div>
+    <div class=card>${dDrop}${cDrop}${pmRDiv?`<button class=p style="margin-top:10px" onclick=pmStep1Sub()>Submit</button>`:''}</div>`;
+  }
+  const off=ALL_OFF.find(o=>o.id===pmRCcc);
+  if(!off){pmRStep=0;return vPmDailyRep()}
+  const adm=ALL_USR.find(u=>u.role==='ccc'&&u.officeId===off.id);
+  const admName=adm?(adm.name||adm.email):'Not Assigned';
+  const admPh=adm?(adm.phone||''):'';
+  if(pmRStep===1){
+    let yOpts='';for(let y=2024;y<=now.getFullYear()+1;y++)yOpts+=`<option value=${y} ${y==pmRYr?'selected':''}>${y}</option>`;
+    return `<div class=li><h2>All CCC Daily Report</h2><button onclick="pmRStep=0;R()">⬅️ Change CCC</button></div>
+    <div class=card><b>${E(off.officeName||off.id)}</b> · <span class="tg m">${E(pmRDiv)}</span><br><small>CCC Admin: ${E(admName)}</small></div>
+    <div class=card>
+      <div class=row><label style="flex:1">Month<select id=pmrmo>${M.map((m,i)=>`<option value=${i} ${i==pmRMo?'selected':''}>${m}</option>`).join('')}</select></label>
+      <label style="flex:1">Year<select id=pmryr>${yOpts}</select></label></div>
+      <button class=p style="margin-top:8px" onclick=pmStep2Sub()>Submit</button>
+    </div>`;
+  }
+  const mk=pmRYr+'-'+(pmRMo+1), cy=(off.cyc||{})[mk]||{}, vals=Object.values(cy);
+  const totA=vals.reduce((x,v)=>x+(+v.a||0),0);
+  const totDn=vals.reduce((x,v)=>x+Object.values(v.d||{}).reduce((a,b)=>a+(+b||0),0),0);
+  const totU=Math.max(0,totA-totDn), totPc=totA?totDn/totA*100:0;
+  const fdt=d=>String(d.getDate()).padStart(2,'0')+' '+M[d.getMonth()].slice(0,3);
+  const dkeyOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const t0=new Date();t0.setHours(0,0,0,0);
+  const SLB=[
+    [new Date(pmRYr,pmRMo-1,20),new Date(pmRYr,pmRMo-1,26),25],
+    [new Date(pmRYr,pmRMo-1,27),new Date(pmRYr,pmRMo,3),50],
+    [new Date(pmRYr,pmRMo,4),new Date(pmRYr,pmRMo,10),75],
+    [new Date(pmRYr,pmRMo,11),new Date(pmRYr,pmRMo,17),100]
+  ];
+  const cmAll=end=>{
+    const ek=dkeyOf(end);
+    return vals.reduce((s,v)=>s+Object.entries(v.d||{}).reduce((a,[k,val])=>a+(k<=ek?(+val||0):0),0),0);
+  };
+  const SR=SLB.map(([a,e,q])=>{
+    const tg=Math.ceil(totA*q/100), dn=cmAll(e), sh=Math.max(0,tg-dn), op=e>=t0;
+    return {a,e,q,tg,dn,pc:totA?dn/totA*100:0,sh,op};
+  });
+  let activeSlab=SR.filter(s=>!s.op).pop()||SR[0];
+  const isBehind=totA>0 && activeSlab.sh>0;
+  const stBadge=!totA?'<span class="tg m">No Data</span>':isBehind?`<span class="tg" style="background:#fdecea;color:#c0392b;border:1px solid #c0392b">⚠️ Behind Target (Short: ${n(activeSlab.sh)})</span>`:`<span class="tg k">✓ On Track / Complete</span>`;
+  const waMsg=`নমস্কার ${admName},\nCCC: ${off.officeName||off.id} (${pmRDiv})\nমাস: ${M[pmRMo]} ${pmRYr}\nDaily Reading Report অনুযায়ী ${fdt(activeSlab.e)} পর্যন্ত ${activeSlab.q}% (${n(activeSlab.tg)} রিডিং) সম্পন্ন করার লক্ষ্য ছিল।\nমোট রিডিং: ${n(totA)} · সম্পন্ন: ${n(totDn)} (${p(totPc)}) · বাকি/আনবিল: ${n(totU)} · ঘাটতি: ${n(activeSlab.sh)}\nঅনুগ্রহ করে বাকি কাজ দ্রুত সম্পন্ন করুন। ধন্যবাদ।`;
+  return `<div class="noprint li"><h2>Daily Reading Report</h2><div><button onclick="pmRStep=1;R()">Month</button><button onclick="pmRStep=0;R()">CCC</button></div></div>
+  <div class=card>
+    <div class=li><div><b style="font-size:17px">${E(off.officeName||off.id)}</b><br><small>Division: <b>${E(pmRDiv)}</b> · Admin: <b>${E(admName)}</b>${admPh?` · Ph: ${E(admPh)}`:''}<br>Month: <b>${M[pmRMo]} ${pmRYr}</b></small></div>${stBadge}</div>
+  </div>
+  ${!totA?`<div class=card>No Daily Reading Report entries found for <b>${E(off.officeName||off.id)}</b> in ${M[pmRMo]} ${pmRYr}.</div>`:`
+  <div class=ms>
+    <div class=t><small>Total Reading (Allocated)</small><b>${n(totA)}</b></div>
+    <div class=c><small>Complete</small><b>${n(totDn)} (${p(totPc)})</b></div>
+    <div class=u><small>Remaining / Unbill</small><b>${n(totU)}</b></div>
+  </div>
+  <div class=card><h3>Milestone Schedule</h3>
+    <div class=tw><table><tr><th>Slab</th><th>Target %</th><th>Target</th><th>Achieved</th><th>Status</th></tr>
+    ${SR.map(s=>`<tr><td>${fdt(s.a)} – ${fdt(s.e)}</td><td>${s.q}%</td><td>${n(s.tg)}</td><td>${n(s.dn)} (${p(s.pc)})</td><td>${s.sh===0?'<span class=okc>✓ Complete</span>':s.op?'<span class=ip>In progress</span>':`<span class=shc>Behind (${n(s.sh)})</span>`}</td></tr>`).join('')}
+    </table></div>
+  </div>
+  <div class="card noprint"><h3>📲 WhatsApp Intimation</h3>
+    <small>${isBehind?'এই CCC নির্ধারিত লক্ষ্যের চেয়ে পিছিয়ে আছে—নিচের বার্তাটি সরাসরি CCC Admin-কে পাঠাতে পারবেন।':'চাইলে নিচের বার্তাটি CCC Admin-কে পাঠাতে পারবেন।'}</small>
+    <textarea id=pmwta rows=6 style="width:100%;margin:8px 0;padding:9px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t)">${E(waMsg)}</textarea>
+    <button class=p style="background:#25D366;border-color:#25D366;color:#fff" onclick="sendPmWa('${E(admPh)}')">📲 Send WhatsApp Intimation</button>
+    <button onclick="window.print()">⬇️ Save PDF</button>
+  </div>`}`;
+}
 function vAdminRep(){
   if(!UP||(UP.role!=='owner'&&UP.role!=='pm'))return '<div class=card>Admin or Project Manager access only.</div>';
   const isOwn=UP.role==='owner';
-  if(!isOwn)admTab='d';
+  if(!isOwn)return vPmDailyRep();
   const pms=ALL_USR.filter(u=>u.role==='pm'), divs=allDivs();
   const pmSel=isOwn&&pms.length?`<label>Filter by Project Manager<select onchange="pmFilt=this.value;R()"><option value="">All Project Managers</option>${pms.map(u=>`<option value="${E(u.uid)}" ${pmFilt===u.uid?'selected':''}>${E(u.name||u.email)}</option>`).join('')}</select></label>`:'';
   const divSel=divs.length?`<label>Filter by Division<select onchange="divFilt=this.value;R()"><option value="">All Divisions</option>${divs.map(d=>`<option value="${E(d)}" ${divFilt===d?'selected':''}>${E(d)}</option>`).join('')}</select></label>`:'';
@@ -599,7 +681,13 @@ function vManage(){
     <input id=cunm placeholder="Name" value="${E(eu?eu.name||'':'')}">
     <input id=nuem type=email placeholder="Email ID" value="${E(eu?eu.email||'':'')}" ${eu?'readonly':''}>
     <input id=nuph type=tel inputmode=tel placeholder="Contact Number" value="${E(eu?eu.phone||'':'')}">
-    <input id=nudiv placeholder="Division Name (CAPS)" autocapitalize="characters" style="text-transform:uppercase" oninput="capUp(this)" onchange="capUp(this)" onblur="capUp(this)" value="${E(eu?(eu.division||(eOff&&eOff.division)||''):'')}">
+    ${(()=>{
+    const savedDivs=[...new Set([...ALL_OFF.map(o=>o.division),...ALL_USR.map(u=>u.division)].filter(Boolean).map(x=>String(x).trim().toUpperCase()))].sort();
+    const curDiv=eu?String(eu.division||(eOff&&eOff.division)||'').trim().toUpperCase():'';
+    if(!savedDivs.length)return `<input id=nudiv placeholder="Division Name (CAPS)" autocapitalize="characters" style="text-transform:uppercase" oninput="capUp(this)" onchange="capUp(this)" onblur="capUp(this)" value="${E(curDiv)}">`;
+    const isCustom=curDiv&&!savedDivs.includes(curDiv);
+    return `<label>Division Name<select id=nudivsel onchange="toggleNewDiv(this.value)"><option value="">-- Select Division --</option>${savedDivs.map(d=>`<option value="${E(d)}" ${curDiv===d?'selected':''}>${E(d)}</option>`).join('')}<option value="__NEW__" ${isCustom?'selected':''}>+ Add New Division</option></select></label><input id=nudiv placeholder="Enter New Division Name (CAPS)" autocapitalize="characters" style="text-transform:uppercase;display:${isCustom?'block':'none'}" oninput="capUp(this)" onchange="capUp(this)" onblur="capUp(this)" value="${isCustom?E(curDiv):''}">`;
+  })()}
     <input id=nucc placeholder="CCC Name (CAPS)" autocapitalize="characters" style="text-transform:uppercase" oninput="capUp(this)" onchange="capUp(this)" onblur="capUp(this)" value="${E(eu?(eu.officeName||(eOff&&eOff.officeName)||''):'')}">
     ${pmDrop}
     ${eu?`<button class=p id=cubtn onclick=saveCCCAdmin()>Update CCC Admin</button> <button onclick=cancelEditCCC()>Cancel</button>`:`<button class=p id=cubtn onclick=createCCCAdmin()>Create CCC Admin</button>`}
@@ -628,8 +716,17 @@ async function createPM(){
     await refreshHierarchyLists();R();appAlert(`Project Manager Created!\n\nName: ${nm}\nUsername (Email ID): ${em}\nPassword (Phone Number): ${ph}`);
   }catch(e){alert('Error: '+e.message);btn.disabled=false;btn.textContent='Create Project Manager'}
 }
+function toggleNewDiv(v){
+  const i=$('#nudiv');if(!i)return;
+  if(v==='__NEW__'){i.style.display='block';i.focus()}else{i.style.display='none';i.value=''}
+}
+function getFormDiv(){
+  const sel=$('#nudivsel'), inp=$('#nudiv');
+  if(sel&&sel.value&&sel.value!=='__NEW__')return sel.value.trim().toUpperCase();
+  return inp?inp.value.trim().toUpperCase():'';
+}
 async function createCCCAdmin(){
-  const nm=$('#cunm').value.trim(), em=$('#nuem').value.trim(), ph=$('#nuph').value.trim(), div=$('#nudiv').value.trim().toUpperCase(), cc=$('#nucc').value.trim().toUpperCase(), pw=ph;
+  const nm=$('#cunm').value.trim(), em=$('#nuem').value.trim(), ph=$('#nuph').value.trim(), div=getFormDiv(), cc=$('#nucc').value.trim().toUpperCase(), pw=ph;
   if(!nm||!em||ph.length<6||!div||!cc)return appAlert('Enter Name, Email ID, valid Contact Number (min 6 digits), Division Name, and CCC Name');
   const pmUid=UP.role==='owner'&&$('#cupm')?$('#cupm').value:CU.uid;
   const oid=cc.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||('ccc_'+Date.now());
@@ -653,7 +750,7 @@ async function createCCCAdmin(){
 }
 async function saveCCCAdmin(){
   const u=ALL_USR.find(x=>x.uid===editCccUid);if(!u)return;
-  const nm=$('#cunm').value.trim(), ph=$('#nuph').value.trim(), div=$('#nudiv').value.trim().toUpperCase(), cc=$('#nucc').value.trim().toUpperCase();
+  const nm=$('#cunm').value.trim(), ph=$('#nuph').value.trim(), div=getFormDiv(), cc=$('#nucc').value.trim().toUpperCase();
   if(!nm||ph.length<6||!div||!cc)return appAlert('Enter Name, valid Contact Number (min 6 digits), Division Name, and CCC Name');
   const pmUid=UP.role==='owner'&&$('#cupm')?$('#cupm').value:(u.pmUid||CU.uid);
   const btn=$('#cubtn');btn.disabled=true;btn.textContent='Updating...';
@@ -708,14 +805,10 @@ function vH(){
   const isOwn=UP&&UP.role==='owner', isPM=UP&&UP.role==='pm', isSup=isOwn||isPM;
   let tiles=[];
   if(isPM){
-    const pmTiles=[
-      ['Daily Reading Report',6,'#993c1d','<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M12 14v3"/>'],
-      ['Note Wise Report',8,'#3b6d11','<path d="M9 4H5v17h14V4h-4M9 3h6v3H9zM9 11h6M9 16h6"/>'],
-      ['Special Note Wise',9,'#3c3489','<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>'],
+    tiles=[
       ['All CCC Daily Report',10,'#0b5394','<path d="M3 3h18v18H3zM8 17V9M12 17V6M16 17v-5"/>'],
       ['CCC Admin Creation',11,'#5b2c6f','<path d="M12 2a5 5 0 015 5v2H7V7a5 5 0 015-5zM4 9h16v13H4z"/>']
     ];
-    tiles=OID?pmTiles:[pmTiles[1],pmTiles[2],pmTiles[3],pmTiles[4]];
   }else if(isOwn){
     const admTiles=[
       ['All CCC Report',10,'#0b5394','<path d="M3 3h18v18H3zM8 17V9M12 17V6M16 17v-5"/>'],
@@ -727,15 +820,15 @@ function vH(){
     tiles=TL;
   }
   const curOff=ALL_OFF.find(o=>o.id===OID);if(isSup&&!homeDiv&&curOff)homeDiv=offDiv(curOff);
-  const sw=isSup&&ALL_OFF.length?`<div class=card style="text-align:left;margin-top:8px">${divCCCBox(homeDiv,'pickHomeDiv',true,'switchOffice')}${isPM?`<div style="margin-top:6px"><small>CCC Admins Created: <b>${ALL_USR.filter(u=>u.role==='ccc').length}</b></small></div>`:''}</div>`:'';
+  const sw=isOwn&&ALL_OFF.length?`<div class=card style="text-align:left;margin-top:8px">${divCCCBox(homeDiv,'pickHomeDiv',true,'switchOffice')}</div>`:'';
   const hdrHtml=isOwn?'Admin':isPM?'PM<br><small style="font-size:14px;font-weight:400">(Project Manager)</small>':E(ORG);
   const nwWarn=nwDue()?`<div class=mq><span>⚠️ Please Upload Image Verification Pending File</span></div>`:'';
   const pwBtn=!isOwn?`<button type=button class=csave onclick="openChangePw()" title="Change Password" aria-label="Change Password"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></button>`:'';
   return `<div class=ubadge><span>👤 ${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center">${pwBtn}${CS_BTN}<span id=syncst style="margin-right:6px">${SYNC_ST}</span><button onclick="doLogout()" style="padding:4px 8px;margin:0;font-size:12px">Logout</button></span></div>${nwWarn}
   <div class=home><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
-  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';pmNWSel=false;pmNWDiv='';editCccUid=null;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
+  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
-  <div class=hf><span>Version 32 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
+  <div class=hf><span>Version 33 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
 }
 setInterval(()=>{const el=$('#hdt');if(el)el.textContent=fmtDT()},1000);
 
