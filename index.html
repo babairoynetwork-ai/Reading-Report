@@ -7,6 +7,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
 :root{--g:#1f6b4f;--bg:#f6f8f7;--c:#fff;--t:#1b2a24;--m:#6b7a73;--b:#d5ddd9;--r:#c0392b;--s:#e8f1ec;--w:#fff3cd;--wt:#5c4400}
 @media(prefers-color-scheme:dark){:root{--g:#3fa77c;--bg:#121a17;--c:#1c2723;--t:#e6efeb;--m:#8fa098;--b:#2f3d37;--s:#25352f;--w:#3a3217;--wt:#e8cf85}}
@@ -95,6 +98,16 @@ body{padding:0}.nav,.top,.noprint,.banner,.ubadge{display:none!important}
 .nwh{text-align:center;margin:10px 0}.nw th,.nw td,.nw td:nth-child(2),.nw th:nth-child(2){text-align:center;vertical-align:middle}.nw th{white-space:normal;min-width:64px}
 @page nw{size:A4 landscape;margin:7mm}
 @media print{.nwp{page:nw}.nw{table-layout:fixed;font-size:9px}.nw th,.nw td{padding:4px 2px;min-width:0;overflow-wrap:break-word}.nw th{font-size:8px;background:#1f6b4f!important}.nw th:first-child{width:13%}.nw tr{break-inside:avoid}.nwp,.nwp table{color:#000}.nw th{color:#fff}}
+.mrw-tbl{border-collapse:collapse;width:100%;font-size:12px}
+.mrw-tbl th,.mrw-tbl td{border:1px solid #2b3b34!important;padding:6px 5px;text-align:center;vertical-align:middle;white-space:nowrap}
+.mrw-tbl th{background:#1f6b4f;color:#fff;white-space:normal;font-size:11px;min-width:60px}
+.mrw-tbl td.mrw-id,.mrw-tbl th.mrw-id{text-align:left;min-width:135px;white-space:normal;line-height:1.3}
+.mrw-tbl tr.mrw-tot td{background:var(--s);font-weight:700}
+.mrw-tbl tbody tr:nth-child(even) td{background:rgba(31,107,79,.04)}
+.mrw-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mrw-actions button{width:100%;margin:0}
+@page mrw{size:A4 landscape;margin:6mm}
+@media print{.mrwp{page:mrw}.mrw-tbl{table-layout:auto;font-size:8px}.mrw-tbl th,.mrw-tbl td{border:1px solid #000!important;padding:3px 2px!important;white-space:normal!important;word-break:break-word!important}.mrw-tbl th{background:#1f6b4f!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mrw-tbl tr.mrw-tot td{background:#e8f1ec!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mrwp,.mrwp table{color:#000!important}}
 .org{text-align:center;font-weight:700}.home{text-align:center}.home .org{font-size:22px;margin:14px 0 0;color:var(--g)}
 .tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#fff;border:0;border-radius:14px;min-height:104px;line-height:1.35;padding:16px 8px}
 .tiles button.full{grid-column:span 2}.tiles svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -123,7 +136,7 @@ E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
 n=v=>(+v).toLocaleString('en-IN'),p=v=>(+v).toFixed(1)+'%',
 g=id=>+($('#'+id).value)||0,
 COL=['#1f6b4f','#e08e0b','#2f6fb5','#a23b72','#6c8e23','#c0392b','#16a2a8','#7a5ccf','#b5651d','#4d6b7a','#d1478d'];
-let D={readers:[],entries:{},bk:0,cv:2};
+let D={readers:[],entries:{},mrwm:{},bk:0,cv:2};
 
 function mig(){if(D.cv>=2)return;const o=D.cyc||{},nc={};for(const k in o){let[y,m]=k.split('-').map(Number);m++;if(m>12){m=1;y++}nc[y+'-'+m]=o[k]}D.cyc=nc;D.cv=2}
 const save=()=>{
@@ -190,7 +203,7 @@ auth.onAuthStateChanged(async user=>{
         await refreshHierarchyLists();
         const defOff=ALL_OFF.find(o=>o.id===UP.officeId)||ALL_OFF[0];
         if(defOff)await loadOffice(defOff.id,defOff.officeName,defOff.pmUid);
-        else{OID='';ORG=UP.role==='owner'?'Admin Panel':'No CCC Assigned Yet';D={readers:[],entries:{},cyc:{},nwm:{},wa:{},bk:0,cv:2}}
+        else{OID='';ORG=UP.role==='owner'?'Admin Panel':'No CCC Assigned Yet';D={readers:[],entries:{},cyc:{},nwm:{},mrwm:{},wa:{},bk:0,cv:2}}
       }else{
         await loadOffice(UP.officeId,UP.officeName,UP.pmUid||'');
       }
@@ -217,11 +230,11 @@ async function loadOffice(id,name,pmUid){
   const doc=await db.collection('offices').doc(OID).get();
   if(doc.exists){
     const data=doc.data();
-    D={readers:data.readers||[],entries:data.entries||{},cyc:data.cyc||{},nwm:data.nwm||{},wa:data.wa||{},bk:data.bk||0,cv:data.cv||2};
+    D={readers:data.readers||[],entries:data.entries||{},cyc:data.cyc||{},nwm:data.nwm||{},mrwm:data.mrwm||{},wa:data.wa||{},bk:data.bk||0,cv:data.cv||2};
     if(data.officeName)ORG=data.officeName;
     if(data.pmUid)O_PM=data.pmUid;
   }else{
-    D={readers:[],entries:{},cyc:{},nwm:{},wa:{},bk:0,cv:2};
+    D={readers:[],entries:{},cyc:{},nwm:{},mrwm:{},wa:{},bk:0,cv:2};
   }
   mig();SYNC_ST='☁️ Synced';
 }
@@ -827,6 +840,7 @@ const TL=[['Reader Details',0,'#185fa5','<circle cx="9" cy="8" r="4"/><path d="M
 ['Daily Reading Report',6,'#993c1d','<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M12 14v3"/>'],
 ['Note Wise Report',8,'#3b6d11','<path d="M9 4H5v17h14V4h-4M9 3h6v3H9zM9 11h6M9 16h6"/>'],
 ['Special Note Wise',9,'#3c3489','<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>'],
+['MR Wise Daily Report',13,'#00695c','<path d="M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 17h4"/>'],
 ['Backup',4,'#444441','<path d="M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6"/>']];
 let homeDiv='';
 function pickHomeDiv(d){homeDiv=d;R()}
@@ -844,7 +858,7 @@ function vH(){
       ['PM &amp; CCC Creation',11,'#5b2c6f','<path d="M12 2a5 5 0 015 5v2H7V7a5 5 0 015-5zM4 9h16v13H4z"/>'],
       ['User Details',12,'#117a65','<path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/>']
     ];
-    tiles=OID?TL.concat(admTiles):admTiles;
+    tiles=OID?TL.concat(admTiles):[['MR Wise Daily Report',13,'#00695c','<path d="M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 17h4"/>'],...admTiles];
   }else{
     tiles=TL;
   }
@@ -855,7 +869,7 @@ function vH(){
   const pwBtn=!isOwn?`<button type=button class=csave onclick="openChangePw()" title="Change Password" aria-label="Change Password"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></button>`:'';
   return `<div class=ubadge><span>👤 ${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center">${pwBtn}${CS_BTN}<span id=syncst style="margin-right:6px">${SYNC_ST}</span><button onclick="doLogout()" style="padding:4px 8px;margin:0;font-size:12px">Logout</button></span></div>${nwWarn}
   <div class=home><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
-  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
+  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
   <div class=hf><span>Version 35 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
 }
@@ -1007,10 +1021,486 @@ return zip([['[Content_Types].xml',`${hd}<Types xmlns="${N}package/2006/content-
 ['xl/worksheets/sheet1.xml',`${hd}<worksheet xmlns="${N}spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="${d.head.length}" width="11" customWidth="1"/></cols><sheetData>${rows}</sheetData><mergeCells count="3"><mergeCell ref="A3:${last}3"/><mergeCell ref="A1:${last}1"/><mergeCell ref="A2:${last}2"/></mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.3" right="0.3" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`]])}
 function xn(){const a=document.createElement('a');a.href=URL.createObjectURL(nwBook());a.download=`${nwData().file}-${nwMonthName(D.nw.month)}-${D.nw.year}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
 
+
+/* ===== MR Wise Daily Report (PDF Upload -> Date-wise Reader Timing & Bill Breakdown) ===== */
+let mrwOk=false, mrwShow=false, mrwFromSaved=false, mrwBusy=false, mrwMsg='', mrwDraft=null;
+let mrwDiv='', mrwSel=false, mrwFiltMr='', mrwFiltDt='', mrwActiveKey='';
+
+function mrwFmtMin(mins){
+  if(mins==null||isNaN(mins))return '-';
+  const h=Math.floor(mins/60), m=mins%60;
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+}
+function mrwFmtDur(mins){
+  if(mins==null||isNaN(mins)||mins<0)return '-';
+  const h=Math.floor(mins/60), m=mins%60;
+  return h>0?`${h}h ${String(m).padStart(2,'0')}m`:`${m}m`;
+}
+function mrwDateSort(d){
+  const p=String(d||'').split(/[-\/]/);
+  return p.length===3?`${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`:String(d||'');
+}
+function mrwNormalizeDate(d){
+  const p=String(d||'').split(/[-\/]/);
+  return p.length===3?`${p[0].padStart(2,'0')}-${p[1].padStart(2,'0')}-${p[2]}`:String(d||'');
+}
+function mrwMatchReader(mrId){
+  const matches=devR(mrId);
+  if(matches.length)return{name:matches.map(r=>r.name).join(' / '),matched:true,dup:matches.length>1};
+  return{name:'[নাম মেলেনি]',matched:false,dup:false};
+}
+
+async function parseMRWisePDF(arrayBuffer, onProgress){
+  if(!window.pdfjsLib)throw Error('PDF reader library লোড হয়নি। দয়া করে ইন্টারনেট কানেকশন চেক করে পেজ রিফ্রেশ করুন।');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:arrayBuffer}).promise;
+  const totalPages=pdf.numPages;
+  let ccc='', billMonth='', curMrId='';
+  const agg={}, allRemarks=new Set();
+  let totalBills=0, totalUnits=0;
+
+  for(let pNo=1;pNo<=totalPages;pNo++){
+    if(onProgress&&(pNo===1||pNo%10===0||pNo===totalPages))onProgress(`Reading page ${pNo} of ${totalPages}...`);
+    const page=await pdf.getPage(pNo);
+    const tc=await page.getTextContent();
+    // Group text items into visual lines by Y coordinate
+    const linesMap=new Map();
+    for(const item of tc.items){
+      const str=String(item.str||'').trim();
+      if(!str)continue;
+      const y=Math.round((item.transform?item.transform[5]:0)/3)*3;
+      const x=item.transform?item.transform[4]:0;
+      if(!linesMap.has(y))linesMap.set(y,[]);
+      linesMap.get(y).push({x,str});
+    }
+    const sortedYs=[...linesMap.keys()].sort((a,b)=>b-a);
+    for(const y of sortedYs){
+      const parts=linesMap.get(y).sort((a,b)=>a.x-b.x).map(it=>it.str);
+      const line=parts.join(' ').replace(/\s+/g,' ').trim();
+      if(!line)continue;
+
+      // Capture report metadata
+      if(!ccc){
+        const mc=line.match(/\bCCC\s*[:\-]?\s*([A-Z0-9\s\-]+?CCC[-\s\d]*)/i);
+        if(mc)ccc=mc[1].trim();
+      }
+      if(!billMonth){
+        const mm=line.match(/Billing\s*Month\s*(?:Year)?\s*[:\-]?\s*(\d{2}[-\/]\d{4})/i);
+        if(mm)billMonth=mm[1].replace('/','-');
+      }
+      // Track active MR ID block header
+      const mmr=line.match(/\bMR\s*ID\s*[:\-]?\s*(\d{6,14})/i);
+      if(mmr){curMrId=mmr[1].trim();continue}
+      // Skip total / header rows
+      if(/^(?:Gr\.?\s*)?TOTAL\b/i.test(line)||/\bGr\.?\s*TOTAL\b/i.test(line))continue;
+      if(/\bConsumer\s+Id\b/i.test(line)&&/\bMeter\s+No/i.test(line))continue;
+
+      // Match reading row via Current Reading Dt (DD-MM-YYYY HH:MM)
+      const dm=line.match(/\b(\d{2}[-\/]\d{2}[-\/]\d{4})\s+(\d{1,2}):(\d{2})(?::\d{2})?\b/);
+      if(!dm)continue;
+      // Ensure this is a data row (starts with MRU/digits or has enough tokens before date)
+      const before=line.slice(0,dm.index).trim();
+      if(before.length<8)continue;
+      // Skip report generation timestamp header ("As on 17/12/2026 15:45:54")
+      if(/As\s+on$/i.test(before)||/\bAs\s+on\s*$/i.test(before))continue;
+
+      const dt=mrwNormalizeDate(dm[1]);
+      const hh=parseInt(dm[2],10), mm=parseInt(dm[3],10);
+      if(hh>23||mm>59)continue;
+      const mins=hh*60+mm;
+
+      let after=line.slice(dm.index+dm[0].length).trim();
+      let units=0, remark='';
+      if(after){
+        const um=after.match(/^(-?\d+)\b\s*(.*)$/);
+        if(um){
+          units=parseInt(um[1],10)||0;
+          remark=(um[2]||'').trim();
+        }else{
+          remark=after;
+        }
+      }
+      if(!remark)remark='Normal';
+      // Normalize remark label slightly
+      remark=remark.replace(/\s+/g,' ').trim();
+      const mrKey=curMrId||'NO-ID';
+      const rk=`${dt}||${mrKey}`;
+      if(!agg[rk]){
+        agg[rk]={date:dt,mrId:mrKey,startMin:mins,endMin:mins,totalBills:0,totalUnits:0,remarks:{}};
+      }
+      const row=agg[rk];
+      if(mins<row.startMin)row.startMin=mins;
+      if(mins>row.endMin)row.endMin=mins;
+      row.totalBills+=1;
+      row.totalUnits+=units;
+      row.remarks[remark]=(row.remarks[remark]||0)+1;
+      allRemarks.add(remark);
+      totalBills+=1;
+      totalUnits+=units;
+    }
+  }
+  const rows=Object.values(agg).sort((a,b)=>mrwDateSort(a.date).localeCompare(mrwDateSort(b.date))||a.mrId.localeCompare(b.mrId));
+  if(!rows.length)throw Error('এই PDF থেকে কোনো রিডিং ডেটা পাওয়া যায়নি। সঠিক "Meter Reader Wise Daily Report" PDF আপলোড করুন।');
+
+  // Keep Spot Bill first, then alphabetically
+  const remarkCols=[...allRemarks].sort((a,b)=>{
+    if(a==='Spot Bill')return -1;
+    if(b==='Spot Bill')return 1;
+    if(a==='Normal')return 1;
+    if(b==='Normal')return -1;
+    return a.localeCompare(b);
+  });
+
+  const dates=rows.map(r=>r.date).sort((a,b)=>mrwDateSort(a).localeCompare(mrwDateSort(b)));
+  const dateRange=dates.length?`${dates[0]} to ${dates[dates.length-1]}`:'';
+  return{
+    ccc:ccc||ORG,
+    billMonth:billMonth||'',
+    dateRange,
+    pages:totalPages,
+    totalBills,
+    totalUnits,
+    remarkCols,
+    rows,
+    savedAt:new Date().toISOString()
+  };
+}
+
+function mrwGetActive(){
+  if(mrwDraft&&!mrwFromSaved)return mrwDraft;
+  const map=D.mrwm||{};
+  if(mrwActiveKey&&map[mrwActiveKey])return map[mrwActiveKey];
+  return null;
+}
+
+function mrwBuildTable(rep){
+  const rCols=rep.remarkCols||[];
+  const rows=(rep.rows||[]).filter(r=>(!mrwFiltDt||r.date===mrwFiltDt)&&(!mrwFiltMr||r.mrId===mrwFiltMr));
+  const head=['Date','Reader / MR ID','Start Time','End Time','Duration','Total Bills','Total Units',...rCols];
+  const miss=new Set(), dup=new Set();
+  const body=rows.map(r=>{
+    const m=mrwMatchReader(r.mrId);
+    if(!m.matched)miss.add(r.mrId);
+    if(m.dup)dup.add(r.mrId);
+    return{
+      date:r.date,
+      mrId:r.mrId,
+      readerName:m.name,
+      matched:m.matched,
+      start:mrwFmtMin(r.startMin),
+      end:mrwFmtMin(r.endMin),
+      dur:mrwFmtDur(r.endMin-r.startMin),
+      bills:r.totalBills||0,
+      units:r.totalUnits||0,
+      remVals:rCols.map(c=>(r.remarks&&r.remarks[c])||0)
+    };
+  });
+  const totBills=body.reduce((s,r)=>s+r.bills,0);
+  const totUnits=body.reduce((s,r)=>s+r.units,0);
+  const totRem=rCols.map((_,j)=>body.reduce((s,r)=>s+r.remVals[j],0));
+  return{head,body,rCols,totBills,totUnits,totRem,miss:[...miss],dup:[...dup],
+    title:'MR Wise Daily Report',
+    sub:`CCC: ${rep.ccc||ORG}${rep.billMonth?`  |  Billing Month: ${rep.billMonth}`:''}${rep.dateRange?`  |  Dates: ${rep.dateRange}`:''}`};
+}
+
+async function upMRW(input){
+  const f=input.files&&input.files[0];
+  if(!f||mrwBusy)return;
+  mrwBusy=true;mrwOk=false;mrwShow=false;mrwFromSaved=false;mrwDraft=null;mrwMsg='Starting PDF read...';
+  R();
+  try{
+    const buf=await f.arrayBuffer();
+    const rep=await parseMRWisePDF(buf,txt=>{mrwMsg=txt;const el=$('#mrw-st');if(el)el.textContent=txt});
+    rep.file=f.name;
+    mrwDraft=rep;
+    mrwOk=true;
+    mrwBusy=false;
+    mrwMsg='';
+    R();
+  }catch(e){
+    mrwBusy=false;mrwOk=false;mrwMsg='';
+    R();
+    appAlert('Could not read PDF: '+e.message);
+  }
+}
+
+function mrwSubmit(){
+  if(!mrwDraft)return;
+  D.mrwm=D.mrwm||{};
+  const keyBase=(mrwDraft.billMonth||`${now.getMonth()+1}-${now.getFullYear()}`).replace(/[^\d\-]/g,'');
+  const k=`${keyBase}_${Date.now()}`;
+  D.mrwm[k]={...mrwDraft,key:k};
+  mrwActiveKey=k;
+  mrwFromSaved=true;
+  mrwShow=true;
+  mrwFiltMr='';mrwFiltDt='';
+  save();
+  R();
+  scrollTo(0,0);
+}
+
+function mrwOpenSaved(k){
+  if(!D.mrwm||!D.mrwm[k])return;
+  mrwActiveKey=k;
+  mrwDraft=null;
+  mrwFromSaved=true;
+  mrwShow=true;
+  mrwOk=true;
+  mrwFiltMr='';mrwFiltDt='';
+  R();
+  scrollTo(0,0);
+}
+
+function mrwDelSaved(k){
+  appConfirm('Delete this saved MR Wise Daily Report?',()=>{
+    delete D.mrwm[k];
+    if(mrwActiveKey===k){mrwActiveKey='';mrwShow=false;mrwFromSaved=false}
+    save();R();
+  });
+}
+
+function pickMRWDiv(d){mrwDiv=d;mrwSel=false;mrwShow=false;mrwFromSaved=false;mrwActiveKey='';mrwDraft=null;R()}
+async function pickMRWCCC(id){
+  if(!id){mrwSel=false;mrwShow=false;mrwFromSaved=false;mrwActiveKey='';mrwDraft=null;R();return}
+  const off=ALL_OFF.find(o=>o.id===id);
+  await loadOffice(id,off?off.officeName:id,off?off.pmUid:'');
+  mrwSel=true;mrwFiltMr='';mrwFiltDt='';mrwDraft=null;
+  const savedKeys=Object.keys(D.mrwm||{}).sort((a,b)=>((D.mrwm[b].savedAt||'').localeCompare(D.mrwm[a].savedAt||'')));
+  if(savedKeys.length){
+    mrwActiveKey=savedKeys[0];
+    mrwFromSaved=true;
+    mrwShow=true;
+    mrwOk=true;
+  }else{
+    mrwActiveKey='';
+    mrwFromSaved=false;
+    mrwShow=false;
+    mrwOk=false;
+  }
+  R();
+}
+
+function mrwBuildXlsx(rep){
+  const t=mrwBuildTable(rep);
+  const x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const col=i=>(i>25?String.fromCharCode(64+(i/26|0)):'')+String.fromCharCode(65+i%26);
+  const last=col(t.head.length-1);
+  const dataRows=t.body.map(r=>[r.date,`${r.readerName}\n${r.mrId}`,r.start,r.end,r.dur,r.bills,r.units,...r.remVals]);
+  const totRow=['TOTAL',`${t.body.length} Rows`,'','','',t.totBills,t.totUnits,...t.totRem];
+  const all=[[ORG],[t.title],[t.sub],t.head,...dataRows,totRow];
+  const rowsXml=all.map((r,i)=>{
+    const ht=i===3?40:(i>3&&i<all.length-1?30:(i===all.length-1?24:22));
+    return `<row r="${i+1}" ht="${ht}" customHeight="1">${r.map((v,j)=>{
+      const isTitle=i<3, isHdr=i===3, isTot=i===all.length-1;
+      const sIdx=isTitle?3:isHdr?2:isTot?4:(j===1?5:1);
+      const a=`r="${col(j)}${i+1}" s="${sIdx}"`;
+      if(typeof v==='number')return `<c ${a}><v>${v}</v></c>`;
+      return `<c ${a} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+    }).join('')}</row>`;
+  }).join('');
+  const colsXml=`<cols><col min="1" max="1" width="13" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="5" width="11" customWidth="1"/><col min="6" max="${t.head.length}" width="12" customWidth="1"/></cols>`;
+  const N='http://schemas.openxmlformats.org/', hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const alC='<alignment horizontal="center" vertical="center" wrapText="1"/>';
+  const alL='<alignment horizontal="left" vertical="center" wrapText="1"/>';
+  return zip([
+    ['[Content_Types].xml',`${hd}<Types xmlns="${N}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ['_rels/.rels',`${hd}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${N}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',`${hd}<workbook xmlns="${N}spreadsheetml/2006/main" xmlns:r="${N}officeDocument/2006/relationships"><sheets><sheet name="MR Wise Daily Report" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels',`${hd}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${N}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${N}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml',`${hd}<styleSheet xmlns="${N}spreadsheetml/2006/main"><fonts count="4"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="9"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="13"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F6B4F"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F1EC"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6"><xf/><xf borderId="1" applyBorder="1" applyAlignment="1">${alC}</xf><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${alC}</xf><xf fontId="2" applyFont="1" applyAlignment="1">${alC}</xf><xf fontId="3" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${alC}</xf><xf borderId="1" applyBorder="1" applyAlignment="1">${alL}</xf></cellXfs></styleSheet>`],
+    ['xl/worksheets/sheet1.xml',`${hd}<worksheet xmlns="${N}spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>${colsXml}<sheetData>${rowsXml}</sheetData><mergeCells count="3"><mergeCell ref="A1:${last}1"/><mergeCell ref="A2:${last}2"/><mergeCell ref="A3:${last}3"/></mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.25" bottom="0.25" header="0" footer="0"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`]
+  ]);
+}
+
+function mrwBuildPdfBlob(rep){
+  if(!window.jspdf||!window.jspdf.jsPDF)return null;
+  const {jsPDF}=window.jspdf;
+  const t=mrwBuildTable(rep);
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  const pw=doc.internal.pageSize.getWidth();
+  doc.setFontSize(13);doc.setFont(undefined,'bold');doc.setTextColor(31,107,79);
+  doc.text(ORG,pw/2,10,{align:'center'});
+  doc.setFontSize(11);doc.setTextColor(0,0,0);
+  doc.text(t.title,pw/2,16,{align:'center'});
+  doc.setFontSize(8.5);doc.setFont(undefined,'normal');
+  doc.text(t.sub,pw/2,21,{align:'center'});
+
+  const rows=t.body.map(r=>[
+    r.date,
+    `${r.matched?r.readerName:'[Unmatched]'}\n${r.mrId}`,
+    r.start,r.end,r.dur,r.bills,r.units,...r.remVals
+  ]);
+  rows.push(['TOTAL',`${t.body.length} Rows`,'','','',t.totBills,t.totUnits,...t.totRem]);
+
+  doc.autoTable({
+    startY:24,
+    head:[t.head],
+    body:rows,
+    theme:'grid',
+    styles:{fontSize:7,cellPadding:1.5,lineColor:[0,0,0],lineWidth:0.2,halign:'center',valign:'middle',textColor:[0,0,0]},
+    headStyles:{fillColor:[31,107,79],textColor:[255,255,255],fontStyle:'bold',lineColor:[0,0,0],lineWidth:0.2},
+    columnStyles:{1:{halign:'left',cellWidth:34}},
+    didParseCell:d=>{
+      if(d.section==='body'&&d.row.index===rows.length-1){
+        d.cell.styles.fillColor=[232,241,236];
+        d.cell.styles.fontStyle='bold';
+      }
+    },
+    margin:{left:6,right:6,top:8,bottom:8}
+  });
+  return doc.output('blob');
+}
+
+function mrwFileName(rep,ext){
+  const slug=String(rep.billMonth||'report').replace(/[^\w\-]/g,'-');
+  const cccSlug=String(ORG||'CCC').replace(/[^\w\-]/g,'_').replace(/_+/g,'_').slice(0,24);
+  return `MR-Wise-Daily-Report-${cccSlug}-${slug}.${ext}`;
+}
+
+function mrwDownloadExcel(){
+  const rep=mrwGetActive();if(!rep)return;
+  const blob=mrwBuildXlsx(rep), fname=mrwFileName(rep,'xlsx');
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),9e3);
+}
+
+function mrwDownloadPdf(){
+  const rep=mrwGetActive();if(!rep)return;
+  try{
+    const blob=mrwBuildPdfBlob(rep);
+    if(blob){
+      const fname=mrwFileName(rep,'pdf');
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),9e3);
+      return;
+    }
+  }catch(e){console.error(e)}
+  const o=document.title;document.title=mrwFileName(rep,'pdf').replace(/\.pdf$/,'');print();document.title=o;
+}
+
+async function mrwShare(kind){
+  const rep=mrwGetActive();if(!rep)return;
+  const t=mrwBuildTable(rep);
+  const txt=`${ORG}\n${t.title}\n${t.sub}\nTotal Bills: ${t.totBills} | Total Units: ${t.totUnits}`;
+  try{
+    if(kind==='pdf'){
+      const blob=mrwBuildPdfBlob(rep);
+      if(blob){
+        const file=new File([blob],mrwFileName(rep,'pdf'),{type:'application/pdf'});
+        if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:t.title,text:txt});return}
+        if(navigator.share){await navigator.share({title:t.title,text:txt});return}
+      }
+      mrwDownloadPdf();
+      appAlert('PDF ফাইল ডাউনলোড হয়েছে। এখন WhatsApp বা Email-এ শেয়ার করতে পারবেন।');
+      return;
+    }
+    const blob=mrwBuildXlsx(rep);
+    const file=new File([blob],mrwFileName(rep,'xlsx'),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:t.title,text:txt});return}
+    if(navigator.share){await navigator.share({title:t.title,text:txt});return}
+    mrwDownloadExcel();
+    appAlert('Excel ফাইল ডাউনলোড হয়েছে। এখন WhatsApp বা Email-এ শেয়ার করতে পারবেন।');
+  }catch(e){if(e&&e.name==='AbortError')return;appAlert('Share করা যায়নি: '+e.message)}
+}
+
+function mrwSavedList(){
+  const a=Object.entries(D.mrwm||{}).sort((x,y)=>String(y[1].savedAt||'').localeCompare(String(x[1].savedAt||'')));
+  if(!a.length)return '<div class=card><small>এখনও কোনো MR Wise Daily Report সেভ করা নেই।</small></div>';
+  return `<div class=card><b>Saved Reports (Direct Sync with Admin)</b>`+a.map(([k,u])=>{
+    const dtStr=u.savedAt?new Date(u.savedAt).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+    return `<div class=rl><div class=li><div><b>${E(u.billMonth||u.dateRange||'Report')}</b><br><small>${E(u.totalBills||0)} Bills · ${E(n(u.totalUnits||0))} Units${dtStr?' · '+E(dtStr):''}</small></div><div><button class=p onclick="mrwOpenSaved('${E(k)}')">Open</button> <button class=d onclick="mrwDelSaved('${E(k)}')">Delete</button></div></div></div>`;
+  }).join('')+`</div>`;
+}
+
+function vMR(){
+  const isSup=UP&&(UP.role==='owner'||UP.role==='pm');
+  const supBox=isSup?`<div class=card>${divCCCBox(mrwDiv,'pickMRWDiv',mrwSel,'pickMRWCCC')}</div>`:'';
+  if(isSup&&!mrwSel){
+    return `<h2>MR Wise Daily Report</h2>${supBox}${!ALL_OFF.length?'<div class=card>No CCCs available yet.</div>':''}`;
+  }
+  const rep=mrwGetActive();
+  const uploadCard=`<div class=card>
+    <h3 style="margin-top:0">Upload PDF - Meter Reader Wise Daily Report</h3>
+    <input type=file accept="application/pdf,.pdf" onchange="upMRW(this)">
+    <div id=mrw-st style="font-size:13px;color:var(--g);margin-top:4px">${E(mrwMsg)}</div>
+    ${mrwOk&&mrwDraft&&!mrwShow?`<div class="banner" style="background:#e7f6ea;color:#1b5e20;border:1px solid #2e7d32">✅ Upload Successful: <b>${E(mrwDraft.file||'PDF')}</b><br>${E(mrwDraft.pages)} Pages · ${E(n(mrwDraft.totalBills))} Readings · ${E(n(mrwDraft.totalUnits))} Units${mrwDraft.billMonth?` · Month: ${E(mrwDraft.billMonth)}`:''}</div><button class=p style="width:100%" onclick="mrwSubmit()">Submit &amp; Generate Report</button>`:''}
+  </div>`;
+
+  if(!rep||!mrwShow){
+    return `<h2>MR Wise Daily Report</h2>${supBox}${uploadCard}${mrwSavedList()}`;
+  }
+
+  const t=mrwBuildTable(rep);
+  const allDates=[...new Set((rep.rows||[]).map(r=>r.date))].sort((a,b)=>mrwDateSort(a).localeCompare(mrwDateSort(b)));
+  const allMrs=[...new Set((rep.rows||[]).map(r=>r.mrId))].sort();
+  const filtCard=`<div class="card noprint">
+    <div class=row>
+      <label style="flex:1">Date<select onchange="mrwFiltDt=this.value;R()"><option value="">All Dates</option>${allDates.map(d=>`<option value="${E(d)}" ${d===mrwFiltDt?'selected':''}>${E(d)}</option>`).join('')}</select></label>
+      <label style="flex:1">MR ID / Reader<select onchange="mrwFiltMr=this.value;R()"><option value="">All Readers</option>${allMrs.map(id=>{const m=mrwMatchReader(id);return `<option value="${E(id)}" ${id===mrwFiltMr?'selected':''}>${E(m.matched?`${m.name} (${id})`:id)}</option>`}).join('')}</select></label>
+    </div>
+    <div class=row style="margin-top:6px">
+      <button onclick="mrwFiltDt='';mrwFiltMr='';R()">Clear Filters</button>
+      <button onclick="mrwShow=false;mrwFromSaved=false;R()">⬅️ Back / Upload New</button>
+    </div>
+  </div>`;
+
+  const warnMiss=t.miss.length?`<div class="banner noprint">⚠️ এই MR ID-গুলো Reader Details-এর Device Number-এর সাথে মেলেনি: <b>${t.miss.map(E).join(', ')}</b><br><button onclick="T=0;showR=true;R();scrollTo(0,0)">Reader Details খুলুন</button></div>`:'';
+  const warnDup=t.dup.length?`<div class="banner noprint">⚠️ একই Device Number একাধিক রিডারের আছে: <b>${t.dup.map(E).join(', ')}</b></div>`:'';
+
+  const sumCards=`<div class="sum noprint">
+    <div>Total Readings<b>${n(t.totBills)}</b></div>
+    <div>Total Units<b>${n(t.totUnits)}</b></div>
+    <div>Unique Dates<b>${allDates.length}</b></div>
+    <div>Unique Readers<b>${allMrs.length}</b></div>
+  </div>`;
+
+  const tblHtml=`<div class=mrwp>
+    <div class=nwh><div class=org style="font-size:18px">${E(ORG)}</div><b>${t.title}</b><br><small>${E(t.sub)}</small></div>
+    <div class=tw>
+      <table class=mrw-tbl>
+        <thead><tr>${t.head.map((h,i)=>`<th class="${i===1?'mrw-id':''}">${E(h)}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${t.body.map(r=>`<tr>
+            <td>${E(r.date)}</td>
+            <td class=mrw-id><b>${E(r.readerName)}</b><br><small style="color:var(--m)">${E(r.mrId)}</small></td>
+            <td>${E(r.start)}</td>
+            <td>${E(r.end)}</td>
+            <td>${E(r.dur)}</td>
+            <td>${n(r.bills)}</td>
+            <td>${n(r.units)}</td>
+            ${r.remVals.map(v=>`<td>${v?n(v):''}</td>`).join('')}
+          </tr>`).join('')}
+          <tr class=mrw-tot>
+            <td>TOTAL</td>
+            <td class=mrw-id>${t.body.length} Rows</td>
+            <td></td><td></td><td></td>
+            <td>${n(t.totBills)}</td>
+            <td>${n(t.totUnits)}</td>
+            ${t.totRem.map(v=>`<td>${n(v)}</td>`).join('')}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+
+  const bottomActions=`<div class="card noprint">
+    <b>Export &amp; Share Report</b>
+    <div class=mrw-actions>
+      <button class=p onclick="mrwDownloadPdf()">⬇️ PDF</button>
+      <button class=p style="background:#1d6f42;border-color:#1d6f42" onclick="mrwDownloadExcel()">📊 Excel</button>
+      <button class=p style="background:#0b5394;border-color:#0b5394" onclick="mrwShare('pdf')">📲 Share PDF</button>
+      <button class=p style="background:#25D366;border-color:#25D366" onclick="mrwShare('excel')">📲 Share Excel</button>
+    </div>
+    <button style="width:100%;margin-top:8px" onclick="window.print()">🖨️ Print Preview (Browser)</button>
+  </div>`;
+
+  return `<h2 class=noprint>MR Wise Daily Report</h2>${isSup?`<div class=noprint>${supBox}</div>`:''}${filtCard}${warnMiss}${warnDup}${sumCards}${tblHtml}${bottomActions}${isSup?`<div class=noprint>${mrwSavedList()}</div>`:''}`;
+}
+
 let lastT=-1;
 function goH(){if(history.state&&history.state.p)history.back();else{T=-1;R();scrollTo(0,0)}}
 addEventListener('popstate',()=>{T=-1;R();scrollTo(0,0)});
-try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=12&&s!=7){T=s;lastT=s}else history.replaceState(null,'')}}catch{}
+try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=13&&s!=7){T=s;lastT=s}else history.replaceState(null,'')}}catch{}
 
 function togglePw(){
   const i=$('#lp'),b=$('#lpeye');if(!i||!b)return;
@@ -1044,7 +1534,7 @@ function R(){
   const old=bdue(),
   b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
   const top=T>=0?`<div class="top noprint"><button class=hb onclick="goH()" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><span style="display:inline-flex;align-items:center">${CS_BTN}<small id=syncst>${SYNC_ST}</small></span></div>`:'';
-  $('#v').innerHTML=top+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails][T])();
+  $('#v').innerHTML=top+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR][T])();
   if(T==1)pv(1);if(T==6&&$('#dcv'))dc();
 }
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(T<0)R()});
