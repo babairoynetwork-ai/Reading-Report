@@ -112,7 +112,88 @@ body{padding:0}.nav,.top,.noprint,.banner,.ubadge{display:none!important}
 .tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#fff;border:0;border-radius:14px;min-height:104px;line-height:1.35;padding:16px 8px}
 .tiles button.full{grid-column:span 2}.tiles svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tiles button.due{background:#c0392b!important}
+
+/* ===== Liquid Glass Interface Layer ===== */
+:root{
+  --blur:20px;
+  --glass-bg:rgba(255,255,255,0.46);
+  --glass-bg-strong:rgba(255,255,255,0.68);
+  --glass-border:rgba(255,255,255,0.75);
+  --glass-shadow:0 12px 32px rgba(15,60,44,0.13),inset 0 1px 0 rgba(255,255,255,0.92);
+  --bg:#e7f3ee;
+  --orb1:rgba(32,178,128,0.48);
+  --orb2:rgba(56,152,236,0.38);
+  --orb3:rgba(245,190,66,0.30);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --glass-bg:rgba(20,34,29,0.52);
+    --glass-bg-strong:rgba(26,44,38,0.70);
+    --glass-border:rgba(255,255,255,0.18);
+    --glass-shadow:0 14px 36px rgba(0,0,0,0.42),inset 0 1px 0 rgba(255,255,255,0.22);
+    --bg:#07130f;
+    --orb1:rgba(24,156,114,0.42);
+    --orb2:rgba(38,108,210,0.35);
+    --orb3:rgba(158,82,218,0.26);
+  }
+}
+body{background:var(--bg);overflow-x:hidden}
+.bg-mesh{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(72px);animation:rbtFloat 16s ease-in-out infinite alternate}
+.orb1{width:340px;height:340px;background:var(--orb1);top:-80px;left:-60px}
+.orb2{width:300px;height:300px;background:var(--orb2);top:30%;right:-70px;animation-delay:-5s}
+.orb3{width:320px;height:320px;background:var(--orb3);bottom:-90px;left:18%;animation-delay:-10s}
+@keyframes rbtFloat{0%{transform:translate(0,0) scale(1)}100%{transform:translate(24px,-20px) scale(1.07)}}
+
+.card,.ubadge,.sum div,.ms>div,.ov .card,.auth-box{
+  background:var(--glass-bg)!important;
+  backdrop-filter:blur(var(--blur)) saturate(180%);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(180%);
+  border:1px solid var(--glass-border)!important;
+  box-shadow:var(--glass-shadow);
+  border-radius:20px;
+}
+.ubadge{border-radius:999px;padding:9px 14px}
+.home{padding:10px 8px 6px}
+.home .org{letter-spacing:0.04em}
+input,select,button{
+  background:var(--glass-bg-strong);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--glass-border);
+  border-radius:12px;
+  transition:transform .15s ease,box-shadow .2s ease;
+}
+button:hover{transform:translateY(-1px)}
+button.p{
+  background:linear-gradient(135deg,rgba(15,118,85,0.92),rgba(20,152,108,0.86));
+  border-color:rgba(255,255,255,0.42);
+  box-shadow:0 6px 18px rgba(15,118,85,0.24),inset 0 1px 0 rgba(255,255,255,0.45);
+}
+.tiles button{
+  border-radius:22px!important;
+  border:1px solid rgba(255,255,255,0.34)!important;
+  box-shadow:0 12px 26px rgba(12,48,35,0.22),inset 0 1px 0 rgba(255,255,255,0.45);
+  backdrop-filter:blur(16px) saturate(160%);
+  -webkit-backdrop-filter:blur(16px) saturate(160%);
+  transition:transform .18s ease,box-shadow .22s ease;
+}
+.tiles button:hover{transform:translateY(-3px) scale(1.015);box-shadow:0 16px 32px rgba(12,48,35,0.28),inset 0 1px 0 rgba(255,255,255,0.65)}
+.tw{border-radius:14px;overflow-x:auto}
+.hb{background:var(--glass-bg-strong);border:1px solid var(--glass-border);border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+@media print{
+  .bg-mesh,.orb{display:none!important}
+  body{background:#fff!important}
+  .card,.ubadge,.sum div,.ms>div,.ov .card,.auth-box,.tiles button,input,select,button{
+    background:#fff!important;
+    backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important;
+    box-shadow:none!important;
+  }
+}
+
 </style></head><body>
+<div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
 <script>
 const firebaseConfig = {
