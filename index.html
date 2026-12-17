@@ -253,6 +253,47 @@ async function doLogin(){
   catch(e){justLoggedIn=false;AUTH_ERR=e.message;$('#lbtn').disabled=false;$('#lbtn').textContent='Login';$('#lerr').textContent=AUTH_ERR}
 }
 function doLogout(){appConfirm('Logout from this account?',async()=>{T=-1;await auth.signOut()})}
+const EYE_OPEN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_SHUT='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+function togglePwId(inpId,btnId){
+  const i=$('#'+inpId),b=$('#'+btnId);if(!i||!b)return;
+  const sh=i.type==='password';i.type=sh?'text':'password';
+  b.innerHTML=sh?EYE_SHUT:EYE_OPEN;
+}
+function openChangePw(){
+  if(!CU||!UP||UP.role==='owner')return;
+  $('#apppop')?.remove();
+  const d=document.createElement('div');d.id='apppop';d.className='ov';
+  d.innerHTML=`<div class=card style="text-align:left">
+    <h3 style="margin-top:0">Change Password</h3>
+    <label>Current Password<div class=pw-wrap><input id=cpw_old type=password placeholder="Enter Current Password"><button type=button id=cpw_eb1 class=pw-eye onclick="togglePwId('cpw_old','cpw_eb1')" aria-label="Show or hide password">${EYE_OPEN}</button></div></label>
+    <label>New Password (min 6 chars)<div class=pw-wrap><input id=cpw_new type=password placeholder="Enter New Password"><button type=button id=cpw_eb2 class=pw-eye onclick="togglePwId('cpw_new','cpw_eb2')" aria-label="Show or hide password">${EYE_OPEN}</button></div></label>
+    <label>Confirm New Password<div class=pw-wrap><input id=cpw_cnf type=password placeholder="Confirm New Password"><button type=button id=cpw_eb3 class=pw-eye onclick="togglePwId('cpw_cnf','cpw_eb3')" aria-label="Show or hide password">${EYE_OPEN}</button></div></label>
+    <p id=cpw_err class=w style="font-size:13px;margin:4px 0"></p>
+    <div class=row><button style="flex:1" onclick="$('#apppop')?.remove()">Cancel</button><button class=p id=cpw_btn style="flex:1" onclick=saveNewPw()>Update</button></div>
+  </div>`;
+  document.body.appendChild(d);
+}
+async function saveNewPw(){
+  const cur=$('#cpw_old').value, nw=$('#cpw_new').value, cnf=$('#cpw_cnf').value, err=$('#cpw_err'), btn=$('#cpw_btn');
+  err.textContent='';
+  if(!cur||!nw||!cnf){err.textContent='Please fill in all fields.';return}
+  if(nw.length<6){err.textContent='New password must be at least 6 characters.';return}
+  if(nw!==cnf){err.textContent='New password and confirm password do not match.';return}
+  btn.disabled=true;btn.textContent='Updating...';
+  try{
+    const cred=firebase.auth.EmailAuthProvider.credential(CU.email,cur);
+    await CU.reauthenticateWithCredential(cred);
+    await CU.updatePassword(nw);
+    await db.collection('users').doc(CU.uid).set({password:nw,pwUpdatedAt:new Date().toISOString()},{merge:true});
+    UP.password=nw;
+    $('#apppop')?.remove();
+    appAlert('Password changed successfully!\nNew password has been updated.');
+  }catch(e){
+    btn.disabled=false;btn.textContent='Update';
+    err.textContent=e.code==='auth/wrong-password'||e.code==='auth/invalid-credential'?'Current password is incorrect.':('Error: '+e.message);
+  }
+}
 
 async function claimOwner(){
   const oname=$('#son').value.trim()||'(CHANDKURI CCC)';
@@ -688,11 +729,12 @@ function vH(){
   const sw=isSup&&ALL_OFF.length?`<div class=card style="text-align:left;margin-top:8px">${divCCCBox(homeDiv,'pickHomeDiv',true,'switchOffice')}${isPM?`<div style="margin-top:6px"><small>CCC Admins Created: <b>${ALL_USR.filter(u=>u.role==='ccc').length}</b></small></div>`:''}</div>`:'';
   const hdrHtml=isOwn?'Admin':isPM?'PM<br><small style="font-size:14px;font-weight:400">(Project Manager)</small>':E(ORG);
   const nwWarn=nwDue()?`<div class=mq><span>⚠️ Please Upload Image Verification Pending File</span></div>`:'';
-  return `<div class=ubadge><span>👤 ${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center">${CS_BTN}<span id=syncst style="margin-right:6px">${SYNC_ST}</span><button onclick="doLogout()" style="padding:4px 8px;margin:0;font-size:12px">Logout</button></span></div>${nwWarn}
+  const pwBtn=!isOwn?`<button type=button class=csave onclick="openChangePw()" title="Change Password" aria-label="Change Password"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></button>`:'';
+  return `<div class=ubadge><span>👤 ${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center">${pwBtn}${CS_BTN}<span id=syncst style="margin-right:6px">${SYNC_ST}</span><button onclick="doLogout()" style="padding:4px 8px;margin:0;font-size:12px">Logout</button></span></div>${nwWarn}
   <div class=home><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
   <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';pmNWSel=false;pmNWDiv='';editCccUid=null;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
-  <div class=hf><span>Version 30 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
+  <div class=hf><span>Version 31 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
 }
 setInterval(()=>{const el=$('#hdt');if(el)el.textContent=fmtDT()},1000);
 
