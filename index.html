@@ -235,8 +235,8 @@ async function refreshHierarchyLists(){
       ALL_USR=us.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>(a.email||'').localeCompare(b.email||''));
     }else if(UP.role==='pm'){
       const [os,us]=await Promise.all([
-        db.collection('offices').where('pmUid','==',CU.uid).get(),
-        db.collection('users').where('pmUid','==',CU.uid).get()
+        db.collection('offices').get(),
+        db.collection('users').where('role','==','ccc').get()
       ]);
       ALL_OFF=os.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.officeName||a.id).localeCompare(b.officeName||b.id));
       ALL_USR=us.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>(a.email||'').localeCompare(b.email||''));
@@ -296,7 +296,7 @@ async function saveNewPw(){
 }
 
 async function claimOwner(){
-  const oname=$('#son').value.trim()||'(CHANDKURI CCC)';
+  const oname=($('#son').value.trim()||'(CHANDKURI CCC)').toUpperCase();
   const oid=oname.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'ccc_1';
   const useLocal=$('#sml')&&$('#sml').checked;
   let initData={readers:[],entries:{},cyc:{},nwm:{},wa:{},bk:0,cv:2};
@@ -313,6 +313,7 @@ async function claimOwner(){
 }
 
 /* Division & Cascading CCC Helpers */
+const capUp=el=>{const p=el.selectionStart,v=el.value.toUpperCase();if(el.value!==v){el.value=v;try{el.setSelectionRange(p,p)}catch{}}};
 const offDiv=o=>(o&&o.division?String(o.division).trim().toUpperCase():'OTHER');
 const allDivs=(offs=ALL_OFF)=>[...new Set(offs.map(offDiv))].sort();
 function divCCCBox(selDiv,onDiv,selCCC,onCCC,offs=ALL_OFF){
@@ -598,8 +599,8 @@ function vManage(){
     <input id=cunm placeholder="Name" value="${E(eu?eu.name||'':'')}">
     <input id=nuem type=email placeholder="Email ID" value="${E(eu?eu.email||'':'')}" ${eu?'readonly':''}>
     <input id=nuph type=tel inputmode=tel placeholder="Contact Number" value="${E(eu?eu.phone||'':'')}">
-    <input id=nudiv placeholder="Division Name (CAPS)" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()" value="${E(eu?(eu.division||(eOff&&eOff.division)||''):'')}">
-    <input id=nucc placeholder="CCC Name (CAPS)" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()" value="${E(eu?(eu.officeName||(eOff&&eOff.officeName)||''):'')}">
+    <input id=nudiv placeholder="Division Name (CAPS)" autocapitalize="characters" style="text-transform:uppercase" oninput="capUp(this)" onchange="capUp(this)" onblur="capUp(this)" value="${E(eu?(eu.division||(eOff&&eOff.division)||''):'')}">
+    <input id=nucc placeholder="CCC Name (CAPS)" autocapitalize="characters" style="text-transform:uppercase" oninput="capUp(this)" onchange="capUp(this)" onblur="capUp(this)" value="${E(eu?(eu.officeName||(eOff&&eOff.officeName)||''):'')}">
     ${pmDrop}
     ${eu?`<button class=p id=cubtn onclick=saveCCCAdmin()>Update CCC Admin</button> <button onclick=cancelEditCCC()>Cancel</button>`:`<button class=p id=cubtn onclick=createCCCAdmin()>Create CCC Admin</button>`}
   </div>
@@ -734,7 +735,7 @@ function vH(){
   <div class=home><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
   <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';pmNWSel=false;pmNWDiv='';editCccUid=null;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
-  <div class=hf><span>Version 31 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
+  <div class=hf><span>Version 32 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
 }
 setInterval(()=>{const el=$('#hdt');if(el)el.textContent=fmtDT()},1000);
 
@@ -883,7 +884,7 @@ function vAuth(){
   if(AUTH_STATE==='setup_owner'){
     let hasLoc=false;try{hasLoc=!!localStorage.getItem('rbt')}catch{}
     return `<div class="card auth-box"><h3>First-Time Admin Setup</h3><small>Logged in as: <b>${E(CU.email)}</b></small>
-      <label style="display:block;margin-top:8px">Your Primary CCC Name<input id=son value="(CHANDKURI CCC)"></label>
+      <label style="display:block;margin-top:8px">Your Primary CCC Name<input id=son value="(CHANDKURI CCC)" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()"></label>
       ${hasLoc?'<label style="display:flex;align-items:center;gap:8px;margin:8px 0"><input id=sml type=checkbox checked style="width:auto">Import existing local data to this CCC</label>':''}
       <button class=p style="width:100%" onclick=claimOwner()>Initialize as Admin</button>
       <button style="width:100%" onclick=doLogout()>Logout</button></div>`;
