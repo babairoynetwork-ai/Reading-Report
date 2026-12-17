@@ -659,9 +659,11 @@ function admDaily(){
   `<tr class=tot><td></td><td>ALL CCC TOTAL</td><td>${rowsA.reduce((s,o)=>s+o.cnt,0)}</td><td>${n(ga)}</td><td>${n(gdn)}</td><td>${n(gu)}</td><td>${p(gpc)}</td></tr></table></div>`;
 }
 
-let editCccUid=null;
-function editCCCAdmin(uid){editCccUid=uid;R();scrollTo(0,0)}
-function cancelEditCCC(){editCccUid=null;R()}
+let editCccUid=null, showCccForm=false, mTab='div', mExpDiv='', mCccDivFilt='';
+function editCCCAdmin(uid){editCccUid=uid;showCccForm=true;R();scrollTo(0,0)}
+function cancelEditCCC(){editCccUid=null;showCccForm=false;R()}
+function openCccForm(){editCccUid=null;showCccForm=true;R();scrollTo(0,0)}
+function togMDiv(d){mExpDiv=mExpDiv===d?'':d;R()}
 function vManage(){
   if(!UP||(UP.role!=='owner'&&UP.role!=='pm'))return '<div class=card>Admin or Project Manager access only.</div>';
   const isOwn=UP.role==='owner';
@@ -670,14 +672,8 @@ function vManage(){
   const eu=editCccUid?cccs.find(u=>u.uid===editCccUid):null;
   const eOff=eu?ALL_OFF.find(o=>o.id===eu.officeId):null;
   const pmDrop=isOwn?`<label>Assign Project Manager<select id=cupm><option value="${E(CU.uid)}" ${eu&&eu.pmUid===CU.uid?'selected':''}>Admin (Self)</option>${pms.map(u=>`<option value="${E(u.uid)}" ${eu&&eu.pmUid===u.uid?'selected':''}>${E(u.name||u.email)} (${E(u.phone||'')})</option>`).join('')}</select></label>`:'';
-  return `<h2>${isOwn?'Project Manager &amp; CCC Admin Creation':'CCC Admin Creation'}</h2>
-  ${isOwn&&!eu?`<div class=card><h3>Project Manager Creation</h3>
-    <input id=pmnm placeholder="Project Manager Name">
-    <input id=pmem type=email placeholder="Email ID">
-    <input id=pmph type=tel inputmode=tel placeholder="Phone Number">
-    <button class=p id=pmbtn onclick=createPM()>Create Project Manager</button>
-  </div>`:''}
-  <div class=card><h3>${eu?'Edit CCC Admin':'CCC Admin Creation'}</h3>
+  const cccDiv=u=>{const off=ALL_OFF.find(o=>o.id===u.officeId);return String(u.division||(off&&off.division)||'OTHER').trim().toUpperCase()};
+  const cccForm=`<div class=card><h3>${eu?'Edit CCC Admin':'CCC Admin Creation'}</h3>
     <input id=cunm placeholder="Name" value="${E(eu?eu.name||'':'')}">
     <input id=nuem type=email placeholder="Email ID" value="${E(eu?eu.email||'':'')}" ${eu?'readonly':''}>
     <input id=nuph type=tel inputmode=tel placeholder="Contact Number" value="${E(eu?eu.phone||'':'')}">
@@ -690,18 +686,50 @@ function vManage(){
   })()}
     <input id=nucc placeholder="CCC Name (CAPS)" autocapitalize="characters" style="text-transform:uppercase" oninput="capUp(this)" onchange="capUp(this)" onblur="capUp(this)" value="${E(eu?(eu.officeName||(eOff&&eOff.officeName)||''):'')}">
     ${pmDrop}
-    ${eu?`<button class=p id=cubtn onclick=saveCCCAdmin()>Update CCC Admin</button> <button onclick=cancelEditCCC()>Cancel</button>`:`<button class=p id=cubtn onclick=createCCCAdmin()>Create CCC Admin</button>`}
-  </div>
+    ${eu?`<button class=p id=cubtn onclick=saveCCCAdmin()>Update CCC Admin</button> <button onclick=cancelEditCCC()>Cancel</button>`:`<button class=p id=cubtn onclick=createCCCAdmin()>Create CCC Admin</button>${!isOwn?' <button onclick=cancelEditCCC()>Cancel</button>':''}`}
+  </div>`;
+  const renderCccRow=u=>{const pm=ALL_USR.find(x=>x.uid===u.pmUid);const dv=cccDiv(u);return `<div class=rl><div class=li><div><b>${E(u.officeName||u.officeId)}</b> ${dv?`<span class="tg m">${E(dv)}</span>`:''}<br><small>Admin: ${E(u.name||u.email)} · ${E(u.email)} · Contact: ${E(u.phone||'N/A')}${isOwn&&pm?` · PM: ${E(pm.name||pm.email)}`:''}</small></div><div><button onclick="switchOffice('${E(u.officeId)}')">Open</button><button onclick="editCCCAdmin('${E(u.uid)}')">Edit</button><button class=d onclick="delAppUser('${E(u.uid)}')">Remove</button></div></div></div>`};
+  if(!isOwn){
+    const divs=[...new Set([...ALL_OFF.map(offDiv),...cccs.map(cccDiv)])].sort();
+    const divList=divs.length?divs.map(d=>{
+      const dCccs=cccs.filter(u=>cccDiv(u)===d);
+      const dOffs=ALL_OFF.filter(o=>offDiv(o)===d);
+      const cnt=Math.max(dCccs.length,dOffs.length);
+      const open=mExpDiv===d;
+      return `<div class=rl><div class=li style="cursor:pointer" onclick="togMDiv('${E(d)}')"><b>${E(d)} (${cnt} CCC)</b><span>${open?'▲':'▼'}</span></div>${open?`<div style="margin-top:6px;padding-left:8px;border-left:2px solid var(--g)">${dCccs.length?dCccs.map(renderCccRow).join(''):dOffs.map(o=>`<div class=rl><b>${E(o.officeName||o.id)}</b></div>`).join('')||'<small>No CCCs in this Division.</small>'}</div>`:''}</div>`;
+    }).join(''):'<small>No Divisions created yet.</small>';
+    const filtCccs=mCccDivFilt?cccs.filter(u=>cccDiv(u)===mCccDivFilt):cccs;
+    return `<h2>CCC Admin Creation</h2>
+    ${showCccForm||eu?cccForm:`<div class=card><button class=p style="width:100%" onclick=openCccForm()>➕ Create CCC Admin</button></div>`}
+    <div class=tabs style="margin:10px 0">
+      <button class="${mTab==='div'?'p':''}" onclick="mTab='div';R()">Division (${divs.length})</button>
+      <button class="${mTab==='ccc'?'p':''}" onclick="mTab='ccc';R()">CCC (${cccs.length})</button>
+    </div>
+    ${mTab==='div'
+      ?`<div class=card><h3>Divisions (${divs.length})</h3><small>Click a Division to view its CCC list.</small>${divList}</div>`
+      :`<div class=card><h3>CCCs (${filtCccs.length})</h3>
+        <label>Filter by Division<select onchange="mCccDivFilt=this.value;R()"><option value="">All Divisions</option>${divs.map(d=>`<option value="${E(d)}" ${mCccDivFilt===d?'selected':''}>${E(d)}</option>`).join('')}</select></label>
+        ${filtCccs.length?filtCccs.map(renderCccRow).join(''):'<small>No CCCs found.</small>'}
+      </div>`}`;
+  }
+  return `<h2>Project Manager &amp; CCC Admin Creation</h2>
+  ${!eu?`<div class=card><h3>Project Manager Creation</h3>
+    <input id=pmnm placeholder="Project Manager Name">
+    <input id=pmem type=email placeholder="Email ID">
+    <input id=pmph type=tel inputmode=tel placeholder="Phone Number">
+    <button class=p id=pmbtn onclick=createPM()>Create Project Manager</button>
+  </div>`:''}
+  ${cccForm}
   <div class=sum>
-    ${isOwn?`<div>Project Managers<b>${pms.length}</b></div>`:''}
+    <div>Project Managers<b>${pms.length}</b></div>
     <div>CCC Admins Created<b>${cccs.length}</b></div>
     <div>Total CCCs<b>${ALL_OFF.length}</b></div>
   </div>
-  ${isOwn?`<div class=card><h3>Project Managers (${pms.length})</h3>
+  <div class=card><h3>Project Managers (${pms.length})</h3>
     ${pms.length?pms.map(u=>`<div class=rl><div class=li><div><b>${E(u.name||u.email)}</b><br><small>Email: ${E(u.email)} · Ph: ${E(u.phone||'N/A')} · ${ALL_USR.filter(x=>x.role==='ccc'&&x.pmUid===u.uid).length} CCC Admins</small></div><button class=d onclick="delAppUser('${E(u.uid)}')">Remove</button></div></div>`).join(''):'<small>No Project Managers added yet.</small>'}
-  </div>`:''}
+  </div>
   <div class=card><h3>CCC Admins (${cccs.length})</h3>
-    ${cccs.length?cccs.map(u=>{const pm=ALL_USR.find(x=>x.uid===u.pmUid);const off=ALL_OFF.find(o=>o.id===u.officeId);const dv=u.division||(off&&off.division)||'';return `<div class=rl><div class=li><div><b>${E(u.name||u.email)}</b> ${dv?`<span class="tg m">${E(dv)}</span>`:''} <span class="tg k">${E(u.officeName||u.officeId)}</span><br><small>Email: ${E(u.email)} · Contact: ${E(u.phone||'N/A')}${isOwn&&pm?` · PM: ${E(pm.name||pm.email)}`:''}</small></div><div><button onclick="switchOffice('${E(u.officeId)}')">Open</button><button onclick="editCCCAdmin('${E(u.uid)}')">Edit</button><button class=d onclick="delAppUser('${E(u.uid)}')">Remove</button></div></div></div>`}).join(''):'<small>No CCC Admins created yet.</small>'}
+    ${cccs.length?cccs.map(renderCccRow).join(''):'<small>No CCC Admins created yet.</small>'}
   </div>`;
 }
 async function createPM(){
@@ -743,6 +771,7 @@ async function createCCCAdmin(){
     const cred=await sec.auth().createUserWithEmailAndPassword(em,pw);
     await db.collection('users').doc(cred.user.uid).set({name:nm,email:em,phone:ph,password:pw,role:'ccc',officeId:oid,officeName:cc,division:div,pmUid});
     await sec.auth().signOut();
+    showCccForm=false;
     await refreshHierarchyLists();
     if(!OID)await loadOffice(oid,cc,pmUid);
     R();appAlert(`CCC Admin Created!\n\nName: ${nm}\nDivision: ${div}\nCCC: ${cc}\nUsername (Email ID): ${em}\nPassword (Contact Number): ${ph}`);
@@ -758,7 +787,7 @@ async function saveCCCAdmin(){
     await db.collection('users').doc(u.uid).set({name:nm,phone:ph,division:div,officeName:cc,pmUid},{merge:true});
     if(u.officeId)await db.collection('offices').doc(u.officeId).set({officeName:cc,division:div,pmUid,updatedAt:new Date().toISOString()},{merge:true});
     if(OID===u.officeId)ORG=cc;
-    editCccUid=null;
+    editCccUid=null;showCccForm=false;
     await refreshHierarchyLists();
     R();appAlert('CCC Admin Updated!');
   }catch(e){appAlert('Error: '+e.message);btn.disabled=false;btn.textContent='Update CCC Admin'}
@@ -826,9 +855,9 @@ function vH(){
   const pwBtn=!isOwn?`<button type=button class=csave onclick="openChangePw()" title="Change Password" aria-label="Change Password"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></button>`:'';
   return `<div class=ubadge><span>👤 ${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center">${pwBtn}${CS_BTN}<span id=syncst style="margin-right:6px">${SYNC_ST}</span><button onclick="doLogout()" style="padding:4px 8px;margin:0;font-size:12px">Logout</button></span></div>${nwWarn}
   <div class=home><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
-  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
+  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
-  <div class=hf><span>Version 33 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
+  <div class=hf><span>Version 34 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
 }
 setInterval(()=>{const el=$('#hdt');if(el)el.textContent=fmtDT()},1000);
 
