@@ -855,9 +855,9 @@ function vH(){
   const pwBtn=!isOwn?`<button type=button class=csave onclick="openChangePw()" title="Change Password" aria-label="Change Password"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></button>`:'';
   return `<div class=ubadge><span>👤 ${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center">${pwBtn}${CS_BTN}<span id=syncst style="margin-right:6px">${SYNC_ST}</span><button onclick="doLogout()" style="padding:4px 8px;margin:0;font-size:12px">Logout</button></span></div>${nwWarn}
   <div class=home><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
-  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
+  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
-  <div class=hf><span>Version 34 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
+  <div class=hf><span>Version 35 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
 }
 setInterval(()=>{const el=$('#hdt');if(el)el.textContent=fmtDT()},1000);
 
@@ -924,45 +924,68 @@ head=['Reader / Device ID',...w.notes,'Total'];
 const body=list.map((o,i)=>{const c=w.notes.map(n=>w.m[o.id][n]||0);return[`${i+1}. ${o.x.map(r=>r.name).join(' / ')||'[নাম মেলেনি]'}\n${o.id}`,...c,c.reduce((a,b)=>a+b,0)]});
 body.push(['Total',...w.notes.map((n,j)=>body.reduce((s,r)=>s+r[j+1],0)),w.total]);
 return{miss:list.filter(o=>!o.x.length).map(o=>o.id),dup:list.filter(o=>o.x.length>1).map(o=>o.id),head,body,title:sp?'Reader Report: Special Note Wise':'Reader Report: Note Wise',file:sp?'Reader-Special-Note-Wise':'Reader-Note-Wise',sub:`CCC: ${w.ccc}  |  Month: ${nwMonthName(w.month)} ${w.year}`}}
-let nwOk=false,nwShow=false;
-async function upN(i){const f=i.files[0];if(!f||busy)return;busy=true;const at=T;nwOk=false;$('#ust').textContent='Uploading…';
+let nwOk=false,nwShow=false,nwFromSaved=false;
+async function upN(i){const f=i.files[0];if(!f||busy)return;busy=true;const at=T;nwOk=false;nwFromSaved=false;$('#ust').textContent='Uploading…';
 try{if(!window.DecompressionStream)throw Error('Please update Chrome');const rep=mkRep(await readX(await f.arrayBuffer()));D.nw={...rep,detMonth:rep.month,detYear:rep.year,file:f.name};save();busy=false;nwOk=true;if(T==at)R()}
-catch(e){busy=false;if(T==at)R();alert('Could not read file: '+e.message)}}
+catch(e){busy=false;if(T==at)R();appAlert('Could not read file: '+e.message)}}
 const nk=u=>`${u.year}-${u.month}`;
 function nwSave(){const sm=$('#nwms')?$('#nwms').value:D.nw.month,sy=$('#nwys')?$('#nwys').value:D.nw.year;
-if(!sm||!sy)return alert('Please select Month and Year');
+if(!sm||!sy)return appAlert('Please select Month and Year');
 const k=`${sy}-${sm}`;D.nwm=D.nwm||{};
 const mLbl=`${nwMonthName(sm)} ${sy}`;
 if(D.nwm[k]&&!confirm(`${mLbl} is already saved. Overwrite existing report?`))return;
 D.nw.month=String(sm);D.nw.year=String(sy);D.nwm[k]={...D.nw};
-save();R();alert(`${mLbl} saved (both Note Wise and Special Note Wise)`)}
-function nwOpen(k){D.nw={...D.nwm[k]};if(!D.nw.detMonth)D.nw.detMonth=D.nw.month;if(!D.nw.detYear)D.nw.detYear=D.nw.year;save();nwOk=nwShow=true;R();scrollTo(0,0)}
+save();R();appAlert(`${mLbl} saved (both Note Wise and Special Note Wise)`)}
+function nwOpen(k){D.nw={...D.nwm[k]};if(!D.nw.detMonth)D.nw.detMonth=D.nw.month;if(!D.nw.detYear)D.nw.detYear=D.nw.year;nwOk=nwShow=nwFromSaved=true;R();scrollTo(0,0)}
 function nwDel(k){if(!confirm('Delete both saved reports for this month?'))return;delete D.nwm[k];save();R()}
 function nwList(){const v=u=>(+u.year||0)*100+(+u.month||0),a=Object.entries(D.nwm||{}).sort((a,b)=>v(b[1])-v(a[1]));
-return a.length?`<div class=card><b>Saved Reports</b>${a.map(([k,u])=>`<div class=rl><b>${E(nwMonthName(u.month))} ${E(u.year)}</b><br><button class=p onclick="nwOpen('${E(k)}')">Open</button> <button onclick="nwDel('${E(k)}')">Delete</button></div>`).join('')}</div>`:''}
-function nwSub(v){nwShow=v;R();scrollTo(0,0)}
+return a.length?`<div class=card><b>Saved Reports (Month Wise)</b>${a.map(([k,u])=>`<div class=rl><div class=li><b>${E(nwMonthName(u.month))} ${E(u.year)}</b><div><button class=p onclick="nwOpen('${E(k)}')">Open</button> <button class=d onclick="nwDel('${E(k)}')">Delete</button></div></div></div>`).join('')}</div>`:'<div class=card><small>No saved reports found for this CCC yet.</small></div>'}
+function nwSub(v){nwShow=v;if(!v)nwFromSaved=false;R();scrollTo(0,0)}
 function nwSaveBox(){const dm=D.nw.detMonth||D.nw.month,dy=D.nw.detYear||D.nw.year,curM=+(D.nw.month)||now.getMonth()+1,curY=+(D.nw.year)||now.getFullYear();
 const yrs=new Set();for(let i=2024;i<=now.getFullYear()+2;i++)yrs.add(i);if(curY)yrs.add(curY);if(+dy)yrs.add(+dy);
 const yOpts=[...yrs].sort((a,b)=>a-b).map(y=>`<option value="${y}" ${y==curY?'selected':''}>${y}</option>`).join('');
 const mOpts=M.map((m,i)=>`<option value="${i+1}" ${(i+1)==curM?'selected':''}>${m}</option>`).join('');
 return `<div class=card><div class=banner style="background:var(--s);color:var(--g);border:1px solid var(--g);margin:0 0 8px">📌 Detected Month: <b>${E(nwMonthName(dm))} ${E(dy)}</b></div>
 <div class=row><label style="flex:1">Month<select id=nwms>${mOpts}</select></label><label style="flex:1">Year<select id=nwys>${yOpts}</select></label></div>
-<button class=p onclick=nwSave()>💾 Save Report</button> <button class=p onclick=pn()>⬇️ Save PDF</button> <button onclick=xn()>📊 Save Excel</button></div>`}
+<button class=p onclick=nwSave()>💾 Save Report</button> <button class=p onclick=pn()>⬇️ PDF</button> <button onclick=xn()>📊 Excel</button> <button onclick=nwShare()>📲 Share</button></div>`}
+async function nwShare(){
+  const d=nwData(), fname=`${d.file}-${nwMonthName(D.nw.month)}-${D.nw.year}.xlsx`;
+  const txt=`${ORG}
+${d.title}
+${d.sub}
+Total Entries: ${d.body.length?d.body[d.body.length-1][d.body[d.body.length-1].length-1]:0}`;
+  try{
+    const blob=nwBook();
+    const file=new File([blob],fname,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:d.title,text:txt});
+      return;
+    }
+    if(navigator.share){
+      await navigator.share({title:d.title,text:txt});
+      return;
+    }
+  }catch(e){if(e&&e.name==='AbortError')return}
+  xn();
+  appAlert('Excel file downloaded. You can share it directly via WhatsApp or Email.');
+}
 let pmNWDiv='', pmNWSel=false;
-function pickPMDiv(d){pmNWDiv=d;pmNWSel=false;nwOk=nwShow=false;R()}
+function pickPMDiv(d){pmNWDiv=d;pmNWSel=false;nwOk=nwShow=nwFromSaved=false;R()}
 async function pickPMCCC(id){
-  if(!id){pmNWSel=false;nwOk=nwShow=false;R();return}
+  if(!id){pmNWSel=false;nwOk=nwShow=nwFromSaved=false;R();return}
   const off=ALL_OFF.find(o=>o.id===id);
   await loadOffice(id,off?off.officeName:id,off?off.pmUid:'');
-  pmNWSel=true;nwOk=false;nwShow=false;R();
+  pmNWSel=true;nwOk=false;nwShow=false;nwFromSaved=false;R();
 }
 function vN(){const title=T==9?'Reader Report: Special Note Wise':'Reader Report: Note Wise',
-isPM=UP&&UP.role==='pm',
-pmBox=isPM?`<div class=card>${divCCCBox(pmNWDiv,'pickPMDiv',pmNWSel,'pickPMCCC')}</div>`:'';
-if(isPM&&!pmNWSel)return `<h2>${title}</h2>${pmBox}${!ALL_OFF.length?'<div class=card>No CCCs created under your account yet.</div>':''}`;
-ok=nwOk&&D.nw,done=ok?`<div class=banner style="background:#e7f6ea;border-color:#2e7d32;color:#1b5e20">✅ Upload Successful<br><b>${E(D.nw.file)}</b> · ${D.nw.total} entries</div>`:'';
-if(!ok||!nwShow)return `<h2>${title}</h2>${pmBox}<div class=card><label>Upload Excel File<input type=file accept=".xlsx" onchange=upN(this)></label><div id=ust></div>${done}${ok?'<button class=p onclick="nwSub(true)">Submit</button>':''}</div>${nwList()}`;
-const d=nwData();return `<div class=noprint><h2>${d.title}</h2><div class=card><button class=p onclick="nwSub(true)">Submit</button> <button onclick="nwSub(false)">⬅️ Back</button></div>${d.miss.length?`<div class=banner>⚠️ এই Device ID-গুলো Reader Details-এ মেলেনি: <b>${d.miss.map(E).join(', ')}</b><br>রিডারের "ডিভাইস নাম্বার" ঘরে নম্বরটা লিখুন।<br><button onclick="T=0;showR=true;R();scrollTo(0,0)">Reader Details খুলুন</button></div>`:''}${d.dup.length?`<div class=banner>⚠️ একই ডিভাইস নাম্বার একাধিক রিডারের: <b>${d.dup.map(E).join(', ')}</b></div>`:''}${nwSaveBox()}</div>
+isSup=UP&&(UP.role==='owner'||UP.role==='pm'),
+supBox=isSup?`<div class=card>${divCCCBox(pmNWDiv,'pickPMDiv',pmNWSel,'pickPMCCC')}</div>`:'';
+if(isSup&&!pmNWSel)return `<h2>${title}</h2>${supBox}${!ALL_OFF.length?'<div class=card>No CCCs available yet.</div>':''}`;
+ok=nwOk&&D.nw,done=ok&&!nwFromSaved?`<div class=banner style="background:#e7f6ea;border-color:#2e7d32;color:#1b5e20">✅ Upload Successful<br><b>${E(D.nw.file)}</b> · ${D.nw.total} entries</div>`:'';
+if(!ok||!nwShow)return `<h2>${title}</h2>${supBox}<div class=card><label>Upload Excel File<input type=file accept=".xlsx" onchange=upN(this)></label><div id=ust></div>${done}${ok?'<button class=p onclick="nwSub(true)">Submit</button>':''}</div>${nwList()}`;
+const d=nwData();
+const savedActions=`<div class=card><div class=li><b>${E(nwMonthName(D.nw.month))} ${E(D.nw.year)}</b><button onclick="nwSub(false)">⬅️ Back</button></div><div class=row style="margin-top:8px"><button class=p style="flex:1" onclick=pn()>⬇️ PDF</button><button class=p style="flex:1;background:#1d6f42;border-color:#1d6f42" onclick=xn()>📊 Excel</button><button class=p style="flex:1;background:#25D366;border-color:#25D366" onclick=nwShare()>📲 Share</button></div></div>`;
+return `<div class=noprint><h2>${d.title}</h2>${nwFromSaved?savedActions:`<div class=card><button class=p onclick="nwSub(true)">Submit</button> <button onclick="nwSub(false)">⬅️ Back</button></div>`}${d.miss.length?`<div class=banner>⚠️ এই Device ID-গুলো Reader Details-এ মেলেনি: <b>${d.miss.map(E).join(', ')}</b><br>রিডারের "ডিভাইস নাম্বার" ঘরে নম্বরটা লিখুন।<br><button onclick="T=0;showR=true;R();scrollTo(0,0)">Reader Details খুলুন</button></div>`:''}${d.dup.length?`<div class=banner>⚠️ একই ডিভাইস নাম্বার একাধিক রিডারের: <b>${d.dup.map(E).join(', ')}</b></div>`:''}${nwFromSaved?'':nwSaveBox()}</div>
 <div class=nwp><div class=nwh><div class=org style="font-size:18px">${E(ORG)}</div><b>${d.title}</b><br>${E(d.sub)}</div><div class=tw><table class=nw><tr>${d.head.map(h=>`<th>${E(h)}</th>`).join('')}</tr>${d.body.map(r=>`<tr>${r.map(v=>`<td>${E(String(v)).replace('\n','<br>')}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
 function pn(){const o=document.title;document.title=`${nwData().file}-${nwMonthName(D.nw.month)}-${D.nw.year}`;print();document.title=o}
 const crc=b=>{let c=~0;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(0xedb88320&-(c&1))}return ~c>>>0};
