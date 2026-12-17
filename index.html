@@ -113,82 +113,142 @@ body{padding:0}.nav,.top,.noprint,.banner,.ubadge{display:none!important}
 .tiles button.full{grid-column:span 2}.tiles svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tiles button.due{background:#c0392b!important}
 
-/* ===== Liquid Glass Interface Layer ===== */
+/* ===== Liquid Glass Interface Layer (Exact Frosted Glass Match) ===== */
 :root{
   --blur:20px;
-  --glass-bg:rgba(255,255,255,0.46);
-  --glass-bg-strong:rgba(255,255,255,0.68);
-  --glass-border:rgba(255,255,255,0.75);
-  --glass-shadow:0 12px 32px rgba(15,60,44,0.13),inset 0 1px 0 rgba(255,255,255,0.92);
+  --glass-bg:rgba(255,255,255,0.42);
+  --glass-bg-strong:rgba(255,255,255,0.62);
+  --glass-border:rgba(255,255,255,0.72);
+  --glass-shadow:0 12px 36px rgba(15,60,44,0.14),inset 0 1px 0 rgba(255,255,255,0.92);
   --bg:#e7f3ee;
-  --orb1:rgba(32,178,128,0.48);
-  --orb2:rgba(56,152,236,0.38);
-  --orb3:rgba(245,190,66,0.30);
+  --t:#10241c;
+  --m:#3e5b4f;
+  --g:#0f7655;
+  --orb1:rgba(32,178,128,0.58);
+  --orb2:rgba(56,152,236,0.46);
+  --orb3:rgba(245,190,66,0.38);
 }
 @media(prefers-color-scheme:dark){
   :root{
-    --glass-bg:rgba(20,34,29,0.52);
-    --glass-bg-strong:rgba(26,44,38,0.70);
+    --glass-bg:rgba(20,34,29,0.48);
+    --glass-bg-strong:rgba(24,42,36,0.66);
     --glass-border:rgba(255,255,255,0.18);
-    --glass-shadow:0 14px 36px rgba(0,0,0,0.42),inset 0 1px 0 rgba(255,255,255,0.22);
+    --glass-shadow:0 14px 40px rgba(0,0,0,0.44),inset 0 1px 0 rgba(255,255,255,0.22);
     --bg:#07130f;
-    --orb1:rgba(24,156,114,0.42);
-    --orb2:rgba(38,108,210,0.35);
-    --orb3:rgba(158,82,218,0.26);
+    --t:#eaf6f1;
+    --m:#a6c2b6;
+    --g:#45d19e;
+    --orb1:rgba(24,156,114,0.46);
+    --orb2:rgba(38,108,210,0.40);
+    --orb3:rgba(158,82,218,0.30);
   }
 }
-body{background:var(--bg);overflow-x:hidden}
+body{background:var(--bg)!important;color:var(--t);overflow-x:hidden}
 .bg-mesh{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.orb{position:absolute;border-radius:50%;filter:blur(72px);animation:rbtFloat 16s ease-in-out infinite alternate}
+.orb{position:absolute;border-radius:50%;filter:blur(72px);animation:rbtFloat 14s ease-in-out infinite alternate}
 .orb1{width:340px;height:340px;background:var(--orb1);top:-80px;left:-60px}
-.orb2{width:300px;height:300px;background:var(--orb2);top:30%;right:-70px;animation-delay:-5s}
-.orb3{width:320px;height:320px;background:var(--orb3);bottom:-90px;left:18%;animation-delay:-10s}
-@keyframes rbtFloat{0%{transform:translate(0,0) scale(1)}100%{transform:translate(24px,-20px) scale(1.07)}}
+.orb2{width:320px;height:320px;background:var(--orb2);top:24%;right:-70px;animation-delay:-4s}
+.orb3{width:340px;height:340px;background:var(--orb3);bottom:-80px;left:16%;animation-delay:-8s}
+@keyframes rbtFloat{0%{transform:translate(0,0) scale(1)}100%{transform:translate(24px,-20px) scale(1.08)}}
 
-.card,.ubadge,.sum div,.ms>div,.ov .card,.auth-box{
+.card,.ubadge,.hero,.sum div,.ms>div,.ov .card,.auth-box{
+  position:relative;
   background:var(--glass-bg)!important;
   backdrop-filter:blur(var(--blur)) saturate(180%);
   -webkit-backdrop-filter:blur(var(--blur)) saturate(180%);
   border:1px solid var(--glass-border)!important;
   box-shadow:var(--glass-shadow);
-  border-radius:20px;
+  border-radius:22px;
 }
-.ubadge{border-radius:999px;padding:9px 14px}
-.home{padding:10px 8px 6px}
-.home .org{letter-spacing:0.04em}
+.card::before,.ubadge::before,.hero::before,.tiles button::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(145deg,rgba(255,255,255,0.46) 0%,rgba(255,255,255,0.06) 42%,transparent 65%);
+}
+.ubadge{border-radius:999px!important;padding:10px 16px!important;margin:10px 0 12px!important}
+.dot-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,0.85);margin-right:7px;vertical-align:middle}
+.pill-logout{
+  border:1px solid var(--glass-border)!important;
+  background:var(--glass-bg-strong)!important;
+  color:var(--t)!important;
+  border-radius:999px!important;
+  padding:5px 12px!important;
+  margin:0!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  box-shadow:0 4px 10px rgba(0,0,0,0.06);
+}
+.hero{text-align:center;padding:18px 16px 14px;margin:0 0 14px;overflow:hidden}
+.hero .org{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--g);font-weight:800;margin:0}
+.hero h2{margin:4px 0 0;font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--t)}
+
 input,select,button{
   background:var(--glass-bg-strong);
   backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px);
   border:1px solid var(--glass-border);
   border-radius:12px;
-  transition:transform .15s ease,box-shadow .2s ease;
+  color:var(--t);
+  transition:transform .16s ease,box-shadow .2s ease;
 }
 button:hover{transform:translateY(-1px)}
 button.p{
-  background:linear-gradient(135deg,rgba(15,118,85,0.92),rgba(20,152,108,0.86));
-  border-color:rgba(255,255,255,0.42);
+  background:linear-gradient(135deg,rgba(15,118,85,0.92),rgba(20,152,108,0.86))!important;
+  color:#fff!important;
+  border-color:rgba(255,255,255,0.45)!important;
   box-shadow:0 6px 18px rgba(15,118,85,0.24),inset 0 1px 0 rgba(255,255,255,0.45);
 }
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+@media(min-width:680px){.tiles{grid-template-columns:repeat(4,1fr)}}
 .tiles button{
+  position:relative;
+  overflow:hidden;
+  margin:0!important;
+  padding:18px 12px!important;
+  min-height:132px!important;
   border-radius:22px!important;
-  border:1px solid rgba(255,255,255,0.34)!important;
-  box-shadow:0 12px 26px rgba(12,48,35,0.22),inset 0 1px 0 rgba(255,255,255,0.45);
-  backdrop-filter:blur(16px) saturate(160%);
-  -webkit-backdrop-filter:blur(16px) saturate(160%);
-  transition:transform .18s ease,box-shadow .22s ease;
+  background:var(--glass-bg)!important;
+  color:var(--t)!important;
+  border:1px solid var(--glass-border)!important;
+  box-shadow:var(--glass-shadow)!important;
+  backdrop-filter:blur(var(--blur)) saturate(180%)!important;
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(180%)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  text-align:center!important;
 }
-.tiles button:hover{transform:translateY(-3px) scale(1.015);box-shadow:0 16px 32px rgba(12,48,35,0.28),inset 0 1px 0 rgba(255,255,255,0.65)}
+.tiles button:hover{
+  transform:translateY(-3px) scale(1.015)!important;
+  box-shadow:0 16px 38px rgba(15,60,44,0.20),inset 0 1px 0 rgba(255,255,255,0.95)!important;
+}
+.tiles button .tile-ico{
+  width:48px;height:48px;
+  border-radius:16px;
+  display:grid;place-items:center;
+  color:#fff;
+  box-shadow:0 8px 18px rgba(0,0,0,0.18),inset 0 1px 0 rgba(255,255,255,0.55);
+  position:relative;z-index:1;
+}
+.tiles button .tile-ico svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tiles button .tile-lbl{font-weight:700;font-size:13px;line-height:1.25;color:var(--t);position:relative;z-index:1}
+.tiles button .tile-sub{font-size:10.5px;font-weight:500;color:var(--m);line-height:1.2;position:relative;z-index:1}
+.tiles button.full{grid-column:span 2}
+@media(min-width:680px){.tiles button.full{grid-column:span 1}}
+.tiles button.due{
+  background:rgba(220,53,69,0.22)!important;
+  border:1.5px solid rgba(220,53,69,0.65)!important;
+}
+.tiles button.due .tile-ico{background:linear-gradient(135deg,#c0392b,#e74c3c)!important}
+.hb{background:var(--glass-bg-strong)!important;border:1px solid var(--glass-border)!important;border-radius:12px!important;box-shadow:0 4px 12px rgba(0,0,0,0.08)}
 .tw{border-radius:14px;overflow-x:auto}
-.hb{background:var(--glass-bg-strong);border:1px solid var(--glass-border);border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.08)}
 @media print{
-  .bg-mesh,.orb{display:none!important}
-  body{background:#fff!important}
-  .card,.ubadge,.sum div,.ms>div,.ov .card,.auth-box,.tiles button,input,select,button{
-    background:#fff!important;
-    backdrop-filter:none!important;
-    -webkit-backdrop-filter:none!important;
-    box-shadow:none!important;
+  .bg-mesh,.orb,.card::before,.ubadge::before,.hero::before,.tiles button::before{display:none!important}
+  body{background:#fff!important;color:#000!important}
+  .card,.ubadge,.hero,.sum div,.ms>div,.ov .card,.auth-box,.tiles button,input,select,button{
+    background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;color:#000!important;
   }
 }
 
@@ -948,9 +1008,11 @@ function vH(){
   const hdrHtml=isOwn?'Admin':isPM?'PM<br><small style="font-size:14px;font-weight:400">(Project Manager)</small>':E(ORG);
   const nwWarn=nwDue()?`<div class=mq><span>⚠️ Please Upload Image Verification Pending File</span></div>`:'';
   const pwBtn=!isOwn?`<button type=button class=csave onclick="openChangePw()" title="Change Password" aria-label="Change Password"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></button>`:'';
-  return `<div class=ubadge><span>👤 ${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center">${pwBtn}${CS_BTN}<span id=syncst style="margin-right:6px">${SYNC_ST}</span><button onclick="doLogout()" style="padding:4px 8px;margin:0;font-size:12px">Logout</button></span></div>${nwWarn}
-  <div class=home><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
-  <div class=tiles>${tiles.map(([l,i,c,s],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" style="background:${c}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg><span>${l}</span></button>`).join('')}</div>
+  const tileSub={0:'Device ID Match',1:'Spot & Manual',2:'Monthly Summary',3:'Visual Summary',4:'Cloud & Local',5:'Month / Reader',6:'Day-wise Tracker',8:'Excel Upload',9:'Admin Synced',10:'All Divisions',11:'Manage Users',12:'Admin List',13:'AVG Reading/Hrs সহ'};
+  const tileGrad={0:'#1565c0,#42a5f5',1:'#b45309,#f59e0b',2:'#4527a0,#9575cd',3:'#9d174d,#f472b6',4:'#475569,#94a3b8',5:'#0f766e,#2dd4bf',6:'#b91c1c,#f87171',8:'#2e7d32,#66bb6a',9:'#4527a0,#9575cd',10:'#0b5394,#2575c0',11:'#6d28d9,#a78bfa',12:'#0f766e,#2dd4bf',13:'#00796b,#26a69a'};
+  return `<div class=ubadge><span style="display:inline-flex;align-items:center;font-weight:700"><span class=dot-live></span>${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center;gap:4px">${pwBtn}${CS_BTN}<span id=syncst style="margin-right:4px;font-size:12px;color:var(--m)">${SYNC_ST}</span><button class=pill-logout onclick="doLogout()">Logout</button></span></div>${nwWarn}
+  <div class=hero><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
+  <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${tileSub[i]||''}</small></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
   <div class=hf><span>Version 35 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
 }
