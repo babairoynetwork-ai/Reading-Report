@@ -796,53 +796,268 @@ function vPmDailyRep(){
     <button onclick="window.print()">⬇️ Save PDF</button>
   </div>`}`;
 }
-function vAdminRep(){
-  if(!UP||(UP.role!=='owner'&&UP.role!=='pm'))return '<div class=card>Admin or Project Manager access only.</div>';
-  const isOwn=UP.role==='owner';
-  if(!isOwn)return vPmDailyRep();
-  const pms=ALL_USR.filter(u=>u.role==='pm'), divs=allDivs();
-  const pmSel=isOwn&&pms.length?`<label>Filter by Project Manager<select onchange="pmFilt=this.value;R()"><option value="">All Project Managers</option>${pms.map(u=>`<option value="${E(u.uid)}" ${pmFilt===u.uid?'selected':''}>${E(u.name||u.email)}</option>`).join('')}</select></label>`:'';
-  const divSel=divs.length?`<label>Filter by Division<select onchange="divFilt=this.value;R()"><option value="">All Divisions</option>${divs.map(d=>`<option value="${E(d)}" ${divFilt===d?'selected':''}>${E(d)}</option>`).join('')}</select></label>`:'';
-  const filtCard=(pmSel||divSel)?`<div class="card noprint">${pmSel}${divSel}</div>`:'';
-  const tabs=isOwn?`<div class=tabs><button class="${admTab=='m'?'p':''}" onclick="admTab='m';R()">Monthly Report</button><button class="${admTab=='d'?'p':''}" onclick="admTab='d';R()">Daily Reading</button></div>`:'';
-  return `<h2>${isOwn?'All CCC Report':'All CCC Daily Reading Report'}</h2>`+
-  tabs+filtCard+pick()+
-  `<div class=noprint><button class=p onclick="window.print()">⬇️ Save PDF</button><button onclick="refreshHierarchyLists().then(R)">🔄 Refresh Data</button></div>`+
-  (admTab=='m'&&isOwn?admMonthly():admDaily());
-}
-function filteredOffices(){return ALL_OFF.filter(o=>(!pmFilt||o.pmUid===pmFilt)&&(!divFilt||offDiv(o)===divFilt))}
-function admMonthly(){
-  const mk=Yr+'-'+(Mo+1), rowsA=[];
-  filteredOffices().forEach(off=>{
-    const en=(off.entries||{})[mk]||{};
-    const vals=Object.values(en);
-    if(!vals.length)return;
-    const sum=vals.reduce((q,w)=>({a:q.a+(+w.a||0),s:q.s+(+w.s||0),m:q.m+(+w.m||0)}),{a:0,s:0,m:0});
-    rowsA.push({name:off.officeName||off.id,cnt:vals.length,...c(sum)});
+let drTab='div', drDiv='', drCDiv='', drCId='';
+function drSlabs(yr,mo,totA,cycVals){
+  const td=new Date(), t0=new Date(td.getFullYear(),td.getMonth(),td.getDate());
+  const dkeyOf=dt=>`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+  const fdt=dt=>dt.getDate()+' '+M[dt.getMonth()].slice(0,3);
+  const SLB=[
+    [new Date(yr,mo-1,20),new Date(yr,mo-1,26),25],
+    [new Date(yr,mo-1,27),new Date(yr,mo,3),50],
+    [new Date(yr,mo,4),new Date(yr,mo,10),75],
+    [new Date(yr,mo,11),new Date(yr,mo,17),100]
+  ];
+  const cmAll=end=>{
+    const ek=dkeyOf(end);
+    return cycVals.reduce((sum,v)=>sum+Object.entries(v.d||{}).reduce((a,[k,val])=>a+(k<=ek?(+val||0):0),0),0);
+  };
+  return SLB.map(([a,e,q])=>{
+    const tg=Math.ceil(totA*q/100), dn=cmAll(e), sh=Math.max(0,tg-dn), op=e>=t0;
+    return {a,e,q,tg,dn,pc:totA?dn/totA*100:0,sh,op,lbl:`${fdt(a)} – ${fdt(e)}`,endLbl:fdt(e)};
   });
-  if(!rowsA.length)return '<div class=card>No Monthly Report entries across any CCC for '+M[Mo]+' '+Yr+'.</div>';
-  const gt=c(rowsA.reduce((q,w)=>({a:q.a+w.a,s:q.s+w.s,m:q.m+w.m}),{a:0,s:0,m:0}));
-  return `<div class=sum><div>CCCs Active<b>${rowsA.length}</b></div><div>Total Allocation<b>${n(gt.a)}</b></div><div>Spot %<b>${p(gt.sp)}</b></div><div>Manual %<b>${p(gt.mp)}</b></div></div>
-  <div class=tw><table><tr><th>#</th><th>CCC Name</th><th>Readers</th><th>Alloc</th><th>Spot</th><th>Man.</th><th>Unbill</th><th>Spot %</th><th>Man. %</th></tr>`+
-  rowsA.map((o,i)=>`<tr><td>${i+1}</td><td>${E(o.name)}</td><td>${o.cnt}</td><td>${n(o.a)}</td><td>${n(o.s)}</td><td>${n(o.m)}</td><td>${n(o.u)}</td><td>${p(o.sp)}</td><td>${p(o.mp)}</td></tr>`).join('')+
-  `<tr class=tot><td></td><td>ALL CCC TOTAL</td><td>${rowsA.reduce((s,o)=>s+o.cnt,0)}</td><td>${n(gt.a)}</td><td>${n(gt.s)}</td><td>${n(gt.m)}</td><td>${n(gt.u)}</td><td>${p(gt.sp)}</td><td>${p(gt.mp)}</td></tr></table></div>`;
 }
-function admDaily(){
-  const mk=Yr+'-'+(Mo+1), rowsA=[];
-  filteredOffices().forEach(off=>{
+
+function drGetDivData(divName){
+  const mk=Yr+'-'+(Mo+1);
+  const offs=ALL_OFF.filter(o=>offDiv(o)===divName);
+  const allVals=[];
+  const cccRows=offs.map(off=>{
     const cy=(off.cyc||{})[mk]||{};
     const vals=Object.values(cy);
-    if(!vals.length)return;
+    vals.forEach(v=>allVals.push(v));
     let a=0,dn=0;
     vals.forEach(v=>{a+=(+v.a||0);dn+=Object.values(v.d||{}).reduce((x,y)=>x+(+y||0),0)});
-    rowsA.push({name:off.officeName||off.id,cnt:vals.length,a,dn,u:Math.max(0,a-dn),pc:a?dn/a*100:0});
+    const u=Math.max(0,a-dn), pc=a?dn/a*100:0;
+    const sr=drSlabs(Yr,Mo,a,vals);
+    const active=sr.filter(s=>!s.op).pop()||sr[0];
+    const st=!a?'No Data':active.sh>0?`Behind (${n(active.sh)})`:'On Track';
+    return {id:off.id,name:off.officeName||off.id,readers:vals.length,a,dn,u,pc,st,short:active.sh};
   });
-  if(!rowsA.length)return '<div class=card>No Daily Reading entries across any CCC for '+M[Mo]+' '+Yr+'.</div>';
-  const ga=rowsA.reduce((s,o)=>s+o.a,0), gdn=rowsA.reduce((s,o)=>s+o.dn,0), gu=Math.max(0,ga-gdn), gpc=ga?gdn/ga*100:0;
-  return `<div class=sum><div>Total Allocation<b>${n(ga)}</b></div><div>Complete<b>${n(gdn)} (${p(gpc)})</b></div><div>Remaining<b>${n(gu)}</b></div><div>CCCs<b>${rowsA.length}</b></div></div>
-  <div class=tw><table><tr><th>#</th><th>CCC Name</th><th>Readers</th><th>Alloc</th><th>Complete</th><th>Remaining</th><th>Complete %</th></tr>`+
-  rowsA.map((o,i)=>`<tr><td>${i+1}</td><td>${E(o.name)}</td><td>${o.cnt}</td><td>${n(o.a)}</td><td>${n(o.dn)}</td><td>${n(o.u)}</td><td>${p(o.pc)}</td></tr>`).join('')+
-  `<tr class=tot><td></td><td>ALL CCC TOTAL</td><td>${rowsA.reduce((s,o)=>s+o.cnt,0)}</td><td>${n(ga)}</td><td>${n(gdn)}</td><td>${n(gu)}</td><td>${p(gpc)}</td></tr></table></div>`;
+  const totA=cccRows.reduce((s,r)=>s+r.a,0);
+  const totDn=cccRows.reduce((s,r)=>s+r.dn,0);
+  const totU=Math.max(0,totA-totDn);
+  const totPc=totA?totDn/totA*100:0;
+  const totReaders=cccRows.reduce((s,r)=>s+r.readers,0);
+  const slabs=drSlabs(Yr,Mo,totA,allVals);
+  const activeSlab=slabs.filter(s=>!s.op).pop()||slabs[0];
+  return {divName,monthLbl:`${M[Mo]} ${Yr}`,cccRows,totA,totDn,totU,totPc,totReaders,slabs,activeSlab};
+}
+
+function drGetCccData(offId){
+  const off=ALL_OFF.find(o=>o.id===offId);if(!off)return null;
+  const mk=Yr+'-'+(Mo+1);
+  const cy=(off.cyc||{})[mk]||{};
+  const readersList=off.readers||[];
+  const vals=Object.values(cy);
+  const rRows=Object.entries(cy).map(([emp,v])=>{
+    const rdObj=readersList.find(r=>String(r.emp)===String(emp));
+    const a=+v.a||0, dn=Object.values(v.d||{}).reduce((x,y)=>x+(+y||0),0);
+    const u=Math.max(0,a-dn), pc=a?dn/a*100:0;
+    const sr=drSlabs(Yr,Mo,a,[v]);
+    const act=sr.filter(s=>!s.op).pop()||sr[0];
+    const st=!a?'No Data':act.sh>0?`Behind (${n(act.sh)})`:'On Track';
+    return {emp,name:rdObj?rdObj.name:`EMP ${emp}`,a,dn,u,pc,st,short:act.sh};
+  }).sort((x,y)=>String(x.emp).localeCompare(String(y.emp),'en',{numeric:true}));
+  const totA=rRows.reduce((s,r)=>s+r.a,0);
+  const totDn=rRows.reduce((s,r)=>s+r.dn,0);
+  const totU=Math.max(0,totA-totDn);
+  const totPc=totA?totDn/totA*100:0;
+  const slabs=drSlabs(Yr,Mo,totA,vals);
+  const activeSlab=slabs.filter(s=>!s.op).pop()||slabs[0];
+  const admUsr=ALL_USR.find(u=>u.role==='ccc'&&u.officeId===off.id);
+  return {off,divName:offDiv(off),monthLbl:`${M[Mo]} ${Yr}`,admName:admUsr?(admUsr.name||admUsr.email):'-',admPh:admUsr&&admUsr.phone?admUsr.phone:'',rRows,totA,totDn,totU,totPc,slabs,activeSlab};
+}
+
+function drBuildXlsx(title,sub,head,rows,totRow){
+  const x=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const col=i=>(i>25?String.fromCharCode(64+(i/26|0)):'')+String.fromCharCode(65+i%26);
+  const last=col(head.length-1);
+  const all=[[title],[sub],head,...rows,totRow];
+  const rowsXml=all.map((r,i)=>{
+    const ht=i===2?30:22;
+    return `<row r="${i+1}" ht="${ht}" customHeight="1">${r.map((v,j)=>{
+      const sIdx=i<2?3:i===2?2:i===all.length-1?4:(j===1?5:1);
+      const a=`r="${col(j)}${i+1}" s="${sIdx}"`;
+      if(typeof v==='number')return `<c ${a}><v>${v}</v></c>`;
+      return `<c ${a} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+    }).join('')}</row>`;
+  }).join('');
+  const colsXml=`<cols><col min="1" max="1" width="8" customWidth="1"/><col min="2" max="2" width="26" customWidth="1"/><col min="3" max="${head.length}" width="14" customWidth="1"/></cols>`;
+  const N='http://schemas.openxmlformats.org/', hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const alC='<alignment horizontal="center" vertical="center" wrapText="1"/>';
+  const alL='<alignment horizontal="left" vertical="center" wrapText="1"/>';
+  return zip([
+    ['[Content_Types].xml',`${hd}<Types xmlns="${N}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ['_rels/.rels',`${hd}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${N}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',`${hd}<workbook xmlns="${N}spreadsheetml/2006/main" xmlns:r="${N}officeDocument/2006/relationships"><sheets><sheet name="Daily Report" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels',`${hd}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${N}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${N}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml',`${hd}<styleSheet xmlns="${N}spreadsheetml/2006/main"><fonts count="4"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="9"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="13"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F6B4F"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F1EC"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6"><xf/><xf borderId="1" applyBorder="1" applyAlignment="1">${alC}</xf><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${alC}</xf><xf fontId="2" applyFont="1" applyAlignment="1">${alC}</xf><xf fontId="3" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${alC}</xf><xf borderId="1" applyBorder="1" applyAlignment="1">${alL}</xf></cellXfs></styleSheet>`],
+    ['xl/worksheets/sheet1.xml',`${hd}<worksheet xmlns="${N}spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>${colsXml}<sheetData>${rowsXml}</sheetData><mergeCells count="2"><mergeCell ref="A1:${last}1"/><mergeCell ref="A2:${last}2"/></mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.25" bottom="0.25" header="0" footer="0"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`]
+  ]);
+}
+
+function drBuildPdf(title,sub,head,rows,totRow){
+  if(!window.jspdf||!window.jspdf.jsPDF)return null;
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  const pw=doc.internal.pageSize.getWidth();
+  doc.setFontSize(13);doc.setFont(undefined,'bold');doc.setTextColor(31,107,79);
+  doc.text(title,pw/2,12,{align:'center'});
+  doc.setFontSize(9.5);doc.setTextColor(0,0,0);doc.setFont(undefined,'normal');
+  doc.text(sub,pw/2,18,{align:'center'});
+  const body=[...rows,totRow];
+  doc.autoTable({
+    startY:22,head:[head],body,theme:'grid',
+    styles:{fontSize:8.5,cellPadding:2,lineColor:[0,0,0],lineWidth:0.2,halign:'center',valign:'middle',textColor:[0,0,0]},
+    headStyles:{fillColor:[31,107,79],textColor:[255,255,255],fontStyle:'bold',lineColor:[0,0,0],lineWidth:0.2},
+    columnStyles:{1:{halign:'left'}},
+    didParseCell:d=>{if(d.section==='body'&&d.row.index===body.length-1){d.cell.styles.fillColor=[232,241,236];d.cell.styles.fontStyle='bold'}},
+    margin:{left:8,right:8,top:8,bottom:8}
+  });
+  return doc.output('blob');
+}
+
+function drExportPayload(){
+  if(drTab==='div'&&drDiv){
+    const d=drGetDivData(drDiv);
+    const title=`Division Wise Daily Report — ${d.divName}`;
+    const sub=`Month: ${d.monthLbl}  |  Total CCCs: ${d.cccRows.length}  |  Alloc: ${n(d.totA)}  |  Complete: ${n(d.totDn)} (${p(d.totPc)})  |  Unbill: ${n(d.totU)}`;
+    const head=['#','CCC Name','Readers','Total Alloc','Complete','Unbill / Rem.','Complete %','Status'];
+    const rows=d.cccRows.map((r,i)=>[i+1,r.name,r.readers,r.a,r.dn,r.u,p(r.pc),r.st]);
+    const tot=['','DIVISION TOTAL',d.totReaders,d.totA,d.totDn,d.totU,p(d.totPc),d.totA>0&&d.activeSlab.sh>0?`Behind (${n(d.activeSlab.sh)})`:'On Track'];
+    return {title,sub,head,rows,tot,fname:`Division-Daily-Report-${d.divName.replace(/[^\w\-]/g,'_')}-${M[Mo]}-${Yr}`};
+  }
+  if(drTab==='ccc'&&drCId){
+    const d=drGetCccData(drCId);if(!d)return null;
+    const title=`CCC Wise Daily Report — ${d.off.officeName||d.off.id}`;
+    const sub=`Division: ${d.divName}  |  Month: ${d.monthLbl}  |  Admin: ${d.admName}  |  Alloc: ${n(d.totA)}  |  Complete: ${n(d.totDn)} (${p(d.totPc)})  |  Unbill: ${n(d.totU)}`;
+    const head=['EMP','Reader Name','Total Alloc','Complete','Unbill / Rem.','Complete %','Status'];
+    const rows=d.rRows.map(r=>[r.emp,r.name,r.a,r.dn,r.u,p(r.pc),r.st]);
+    const tot=['','CCC TOTAL',d.totA,d.totDn,d.totU,p(d.totPc),d.totA>0&&d.activeSlab.sh>0?`Behind (${n(d.activeSlab.sh)})`:'On Track'];
+    return {title,sub,head,rows,tot,fname:`CCC-Daily-Report-${String(d.off.officeName||d.off.id).replace(/[^\w\-]/g,'_')}-${M[Mo]}-${Yr}`};
+  }
+  return null;
+}
+
+function drDownload(kind){
+  const pl=drExportPayload();if(!pl)return;
+  if(kind==='excel'){
+    const blob=drBuildXlsx(pl.title,pl.sub,pl.head,pl.rows,pl.tot);
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=pl.fname+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);
+    return;
+  }
+  try{
+    const blob=drBuildPdf(pl.title,pl.sub,pl.head,pl.rows,pl.tot);
+    if(blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=pl.fname+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);return}
+  }catch(e){console.error(e)}
+  const o=document.title;document.title=pl.fname;print();document.title=o;
+}
+
+async function drShare(kind){
+  const pl=drExportPayload();if(!pl)return;
+  const txt=`${pl.title}
+${pl.sub}`;
+  try{
+    if(kind==='pdf'){
+      const blob=drBuildPdf(pl.title,pl.sub,pl.head,pl.rows,pl.tot);
+      if(blob){
+        const file=new File([blob],pl.fname+'.pdf',{type:'application/pdf'});
+        if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:pl.title,text:txt});return}
+        if(navigator.share){await navigator.share({title:pl.title,text:txt});return}
+      }
+      drDownload('pdf');appAlert('PDF ফাইল ডাউনলোড হয়েছে। WhatsApp বা Email-এ শেয়ার করতে পারবেন।');return;
+    }
+    const blob=drBuildXlsx(pl.title,pl.sub,pl.head,pl.rows,pl.tot);
+    const file=new File([blob],pl.fname+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:pl.title,text:txt});return}
+    if(navigator.share){await navigator.share({title:pl.title,text:txt});return}
+    drDownload('excel');appAlert('Excel ফাইল ডাউনলোড হয়েছে। WhatsApp বা Email-এ শেয়ার করতে পারবেন।');
+  }catch(e){if(e&&e.name==='AbortError')return;appAlert('Share করা যায়নি: '+e.message)}
+}
+
+function vAdminRep(){
+  if(!UP||(UP.role!=='owner'&&UP.role!=='pm'))return '<div class=card>Admin or Project Manager access only.</div>';
+  const divs=allDivs();
+  const topTabs=`<div class="tabs noprint" style="margin-bottom:10px">
+    <button class="${drTab==='div'?'p':''}" onclick="drTab='div';R()">Division Wise</button>
+    <button class="${drTab==='ccc'?'p':''}" onclick="drTab='ccc';R()">CCC Wise Daily Report</button>
+  </div>`;
+  const hdr=`<div class="li noprint"><h2>Daily Report Div/CCC</h2><button onclick="refreshHierarchyLists().then(R)">🔄 Refresh</button></div>`;
+  const actionBar=`<div class="card noprint"><b>Export &amp; Share Report</b><div class=mrw-actions><button class=p onclick="drDownload('pdf')">⬇️ PDF</button><button class=p style="background:#1d6f42;border-color:#1d6f42" onclick="drDownload('excel')">📊 Excel</button><button class=p style="background:#0b5394;border-color:#0b5394" onclick="drShare('pdf')">📲 Share PDF</button><button class=p style="background:#25D366;border-color:#25D366" onclick="drShare('excel')">📲 Share Excel</button></div></div>`;
+
+  if(drTab==='div'){
+    const divSel=`<div class="card noprint"><label>Select Division (Total: ${divs.length})<select onchange="drDiv=this.value;R()"><option value="">-- Select Division --</option>${divs.map(d=>`<option value="${E(d)}" ${drDiv===d?'selected':''}>${E(d)} (${ALL_OFF.filter(o=>offDiv(o)===d).length} CCC)</option>`).join('')}</select></label>${pick()}</div>`;
+    if(!drDiv)return hdr+topTabs+divSel+(divs.length?'':'<div class=card>No Divisions found yet.</div>');
+    const d=drGetDivData(drDiv);
+    const isBehind=d.totA>0&&d.activeSlab.sh>0;
+    const badge=!d.totA?'<span class="tg m">No Data</span>':isBehind?`<span class="tg" style="background:#fdecea;color:#c0392b;border:1px solid #c0392b">⚠️ Behind (Short: ${n(d.activeSlab.sh)})</span>`:'<span class="tg k">✓ On Track</span>';
+    return hdr+topTabs+divSel+`
+      <div class=card>
+        <div class=li><div><b style="font-size:17px">${E(d.divName)} — Division Total Report</b><br><small>Month: <b>${d.monthLbl}</b> · Total CCCs: <b>${d.cccRows.length}</b> · Active Readers: <b>${d.totReaders}</b></small></div>${badge}</div>
+        <div class=ms>
+          <div class=t><small>Total Allocation (Division)</small><b>${n(d.totA)}</b></div>
+          <div class=c><small>Complete</small><b>${n(d.totDn)}</b>${p(d.totPc)}</div>
+          <div class=u><small>Unbill / Remaining</small><b>${n(d.totU)}</b>${p(d.totA?Math.max(0,100-d.totPc):0)}</div>
+        </div>
+        <div class=pb><i style="width:${Math.min(100,d.totPc)}%"></i></div>
+      </div>
+      <div class=card><h3>Milestone Schedule (Division Total)</h3>
+        <div class=tw><table class=mrw-tbl><thead><tr><th>Slab</th><th>Target %</th><th>Target</th><th>Achieved</th><th>Status</th></tr></thead><tbody>
+        ${d.slabs.map(sl=>`<tr><td>${sl.lbl}</td><td>${sl.q}%</td><td>${n(sl.tg)}</td><td>${n(sl.dn)} (${p(sl.pc)})</td><td>${sl.sh===0?'<span class=okc>✓ Complete</span>':sl.op?'<span class=ip>In progress</span>':`<span class=shc>Behind (${n(sl.sh)})</span>`}</td></tr>`).join('')}
+        </tbody></table></div>
+      </div>
+      <div class=card><h3>CCC Wise Breakup — ${E(d.divName)}</h3>
+        <div class=tw><table class=mrw-tbl><thead><tr><th>#</th><th class=mrw-id>CCC Name</th><th>Readers</th><th>Total Alloc</th><th>Complete</th><th>Unbill / Rem.</th><th>Complete %</th><th>Status</th></tr></thead><tbody>
+        ${d.cccRows.map((r,i)=>`<tr><td>${i+1}</td><td class=mrw-id><b>${E(r.name)}</b></td><td>${r.readers}</td><td>${n(r.a)}</td><td>${n(r.dn)}</td><td>${n(r.u)}</td><td>${p(r.pc)}</td><td>${!r.a?'<span class="tg m">No Data</span>':r.short>0?`<span class=shc>${E(r.st)}</span>`:'<span class=okc>On Track</span>'}</td></tr>`).join('')}
+        <tr class=mrw-tot><td></td><td class=mrw-id>DIVISION TOTAL</td><td>${d.totReaders}</td><td>${n(d.totA)}</td><td>${n(d.totDn)}</td><td>${n(d.totU)}</td><td>${p(d.totPc)}</td><td>${!d.totA?'-':isBehind?`Behind (${n(d.activeSlab.sh)})`:'On Track'}</td></tr>
+        </tbody></table></div>
+      </div>`+actionBar;
+  }
+
+  // CCC Wise Daily Report tab
+  const cOffs=drCDiv?ALL_OFF.filter(o=>offDiv(o)===drCDiv):[];
+  const cccSelBox=`<div class="card noprint">
+    <label>Select Division (Total: ${divs.length})<select onchange="drCDiv=this.value;drCId='';R()"><option value="">-- Select Division --</option>${divs.map(d=>`<option value="${E(d)}" ${drCDiv===d?'selected':''}>${E(d)} (${ALL_OFF.filter(o=>offDiv(o)===d).length} CCC)</option>`).join('')}</select></label>
+    ${drCDiv?`<label style="display:block;margin-top:8px">Select CCC (Total: ${cOffs.length})<select onchange="drCId=this.value;R()"><option value="">-- Select CCC --</option>${cOffs.map(o=>`<option value="${E(o.id)}" ${drCId===o.id?'selected':''}>${E(o.officeName||o.id)}</option>`).join('')}</select></label>`:''}
+    ${pick()}
+  </div>`;
+  if(!drCDiv||!drCId)return hdr+topTabs+cccSelBox;
+  const d=drGetCccData(drCId);
+  if(!d)return hdr+topTabs+cccSelBox+'<div class=card>Selected CCC not found.</div>';
+  const isBehind=d.totA>0&&d.activeSlab.sh>0;
+  const badge=!d.totA?'<span class="tg m">No Data</span>':isBehind?`<span class="tg" style="background:#fdecea;color:#c0392b;border:1px solid #c0392b">⚠️ Behind (Short: ${n(d.activeSlab.sh)})</span>`:'<span class="tg k">✓ On Track</span>';
+  const waMsg=`নমস্কার ${d.admName},
+CCC: ${d.off.officeName||d.off.id} (${d.divName})
+মাস: ${d.monthLbl}
+Daily Reading Report অনুযায়ী ${d.activeSlab.endLbl} পর্যন্ত ${d.activeSlab.q}% (${n(d.activeSlab.tg)} রিডিং) সম্পন্ন করার লক্ষ্য ছিল।
+মোট রিডিং: ${n(d.totA)} · সম্পন্ন: ${n(d.totDn)} (${p(d.totPc)}) · বাকি/আনবিল: ${n(d.totU)} · ঘাটতি: ${n(d.activeSlab.sh)}
+অনুগ্রহ করে বাকি কাজ দ্রুত সম্পন্ন করুন। ধন্যবাদ।`;
+  return hdr+topTabs+cccSelBox+`
+    <div class=card>
+      <div class=li><div><b style="font-size:17px">${E(d.off.officeName||d.off.id)}</b><br><small>Division: <b>${E(d.divName)}</b> · Admin: <b>${E(d.admName)}</b>${d.admPh?` · Ph: ${E(d.admPh)}`:''}<br>Month: <b>${d.monthLbl}</b></small></div>${badge}</div>
+      <div class=ms>
+        <div class=t><small>Total Reading (Allocated)</small><b>${n(d.totA)}</b></div>
+        <div class=c><small>Complete</small><b>${n(d.totDn)}</b>${p(d.totPc)}</div>
+        <div class=u><small>Unbill / Remaining</small><b>${n(d.totU)}</b>${p(d.totA?Math.max(0,100-d.totPc):0)}</div>
+      </div>
+      <div class=pb><i style="width:${Math.min(100,d.totPc)}%"></i></div>
+    </div>
+    ${!d.totA?`<div class=card>No Daily Reading entries found for <b>${E(d.off.officeName||d.off.id)}</b> in ${d.monthLbl}.</div>`:`
+    <div class=card><h3>Milestone Schedule</h3>
+      <div class=tw><table class=mrw-tbl><thead><tr><th>Slab</th><th>Target %</th><th>Target</th><th>Achieved</th><th>Status</th></tr></thead><tbody>
+      ${d.slabs.map(sl=>`<tr><td>${sl.lbl}</td><td>${sl.q}%</td><td>${n(sl.tg)}</td><td>${n(sl.dn)} (${p(sl.pc)})</td><td>${sl.sh===0?'<span class=okc>✓ Complete</span>':sl.op?'<span class=ip>In progress</span>':`<span class=shc>Behind (${n(sl.sh)})</span>`}</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>
+    <div class=card><h3>Reader Wise Breakup</h3>
+      <div class=tw><table class=mrw-tbl><thead><tr><th>EMP</th><th class=mrw-id>Reader Name</th><th>Total Alloc</th><th>Complete</th><th>Unbill / Rem.</th><th>Complete %</th><th>Status</th></tr></thead><tbody>
+      ${d.rRows.map(r=>`<tr><td>${E(r.emp)}</td><td class=mrw-id><b>${E(r.name)}</b></td><td>${n(r.a)}</td><td>${n(r.dn)}</td><td>${n(r.u)}</td><td>${p(r.pc)}</td><td>${!r.a?'<span class="tg m">No Data</span>':r.short>0?`<span class=shc>${E(r.st)}</span>`:'<span class=okc>On Track</span>'}</td></tr>`).join('')}
+      <tr class=mrw-tot><td></td><td class=mrw-id>CCC TOTAL</td><td>${n(d.totA)}</td><td>${n(d.totDn)}</td><td>${n(d.totU)}</td><td>${p(d.totPc)}</td><td>${isBehind?`Behind (${n(d.activeSlab.sh)})`:'On Track'}</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="card noprint"><h3>📲 WhatsApp Intimation</h3>
+      <textarea id=pmwta rows=5 style="width:100%;margin:6px 0;padding:9px;border:1px solid var(--b);border-radius:10px;background:var(--c);color:var(--t)">${E(waMsg)}</textarea>
+      <button class=p style="background:#25D366;border-color:#25D366;color:#fff" onclick="sendPmWa('${E(d.admPh)}')">📲 Send WhatsApp Intimation</button>
+    </div>`}`+actionBar;
 }
 
 let editCccUid=null, showCccForm=false, mTab='div', mExpDiv='', mCccDivFilt='';
@@ -1022,12 +1237,12 @@ function vH(){
   let tiles=[];
   if(isPM){
     tiles=[
-      ['All CCC Daily Report',10,'#0b5394','<path d="M3 3h18v18H3zM8 17V9M12 17V6M16 17v-5"/>'],
+      ['Daily Report Div/CCC',10,'#0b5394','<path d="M3 3h18v18H3zM8 17V9M12 17V6M16 17v-5"/>'],
       ['CCC Admin Creation',11,'#5b2c6f','<path d="M12 2a5 5 0 015 5v2H7V7a5 5 0 015-5zM4 9h16v13H4z"/>']
     ];
   }else if(isOwn){
     const admTiles=[
-      ['All CCC Report',10,'#0b5394','<path d="M3 3h18v18H3zM8 17V9M12 17V6M16 17v-5"/>'],
+      ['Daily Report Div/CCC',10,'#0b5394','<path d="M3 3h18v18H3zM8 17V9M12 17V6M16 17v-5"/>'],
       ['PM &amp; CCC Creation',11,'#5b2c6f','<path d="M12 2a5 5 0 015 5v2H7V7a5 5 0 015-5zM4 9h16v13H4z"/>'],
       ['User Details',12,'#117a65','<path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/>']
     ];
@@ -1040,11 +1255,11 @@ function vH(){
   const hdrHtml=isOwn?'Admin':isPM?'PM<br><small style="font-size:14px;font-weight:400">(Project Manager)</small>':E(ORG);
   const nwWarn=nwDue()?`<div class=mq><span>⚠️ Please Upload Image Verification Pending File</span></div>`:'';
   const pwBtn=!isOwn?`<button type=button class=csave onclick="openChangePw()" title="Change Password" aria-label="Change Password"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></button>`:'';
-  const tileSub={0:'Device ID Match',1:'Spot & Manual',2:'Monthly Summary',3:'Visual Summary',4:'Cloud & Local',5:'Month / Reader',6:'Day-wise Tracker',8:'Excel Upload',9:'Admin Synced',10:'All Divisions',11:'Manage Users',12:'Admin List',13:'AVG Reading/Hrs সহ'};
+  const tileSub={0:'Device ID Match',1:'Spot & Manual',2:'Monthly Summary',3:'Visual Summary',4:'Cloud & Local',5:'Month / Reader',6:'Day-wise Tracker',8:'Excel Upload',9:'Admin Synced',10:'Division & CCC Wise',11:'Manage Users',12:'Admin List',13:'AVG Reading/Hrs সহ'};
   const tileGrad={0:'#1565c0,#42a5f5',1:'#b45309,#f59e0b',2:'#4527a0,#9575cd',3:'#9d174d,#f472b6',4:'#475569,#94a3b8',5:'#0f766e,#2dd4bf',6:'#b91c1c,#f87171',8:'#2e7d32,#66bb6a',9:'#4527a0,#9575cd',10:'#0b5394,#2575c0',11:'#6d28d9,#a78bfa',12:'#0f766e,#2dd4bf',13:'#00796b,#26a69a'};
   return `<div class=ubadge><span style="display:inline-flex;align-items:center;font-weight:700"><span class=dot-live></span>${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center;gap:4px">${pwBtn}${CS_BTN}<span id=syncst style="margin-right:4px;font-size:12px;color:var(--m)">${SYNC_ST}</span><button class=pill-logout onclick="doLogout()">Logout</button></span></div>${nwWarn}
   <div class=hero><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
-  <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${tileSub[i]||''}</small></button>`).join('')}</div>
+  <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;drTab='div';drDiv='';drCDiv='';drCId='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${tileSub[i]||''}</small></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
   <div class=hf><span>Version 35 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
 }
