@@ -252,6 +252,41 @@ button.p{
   }
 }
 
+
+.wd-pop{
+  position:fixed;left:50%;top:14px;transform:translateX(-50%) translateY(-130%) scale(0.86);
+  z-index:999;pointer-events:auto;cursor:pointer;
+  display:inline-flex;align-items:center;gap:9px;
+  max-width:calc(100vw - 28px);
+  padding:11px 20px;
+  border-radius:16px 16px 28px 28px;
+  background:linear-gradient(160deg,rgba(255,255,255,0.78),rgba(210,248,236,0.68));
+  backdrop-filter:blur(22px) saturate(190%);
+  -webkit-backdrop-filter:blur(22px) saturate(190%);
+  border:1.5px solid rgba(255,255,255,0.9);
+  box-shadow:0 16px 38px rgba(15,118,85,0.28),inset 0 2px 6px rgba(255,255,255,0.95);
+  color:#0c2d21;font-size:13.5px;font-weight:700;letter-spacing:.01em;
+  opacity:0;
+  transition:transform .48s cubic-bezier(.22,1.38,.36,1),opacity .32s ease;
+}
+.wd-pop.show{transform:translateX(-50%) translateY(0) scale(1);opacity:1}
+.wd-pop.hide{transform:translateX(-50%) translateY(-120%) scale(0.9);opacity:0}
+@media(prefers-color-scheme:dark){
+  .wd-pop{
+    background:linear-gradient(160deg,rgba(20,56,44,0.82),rgba(14,38,32,0.78));
+    border-color:rgba(110,231,183,0.42);
+    color:#eafaf3;
+    box-shadow:0 16px 38px rgba(0,0,0,0.48),inset 0 1px 4px rgba(255,255,255,0.22);
+  }
+}
+.wd-ico{
+  width:24px;height:24px;flex-shrink:0;border-radius:50%;
+  background:linear-gradient(135deg,#0f7655,#2dd4bf);
+  color:#fff;display:grid;place-items:center;
+  box-shadow:0 4px 10px rgba(15,118,85,0.32);
+}
+@media print{.wd-pop{display:none!important}}
+
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
@@ -297,6 +332,17 @@ function appAlert(txt){
   document.body.appendChild(d);
 }
 let _cCb=null;
+function showWaterDropWelcome(name){
+  $('#wdpop')?.remove();
+  const el=document.createElement('div');
+  el.id='wdpop';el.className='wd-pop';el.setAttribute('role','status');
+  el.innerHTML=`<span class=wd-ico><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2.5C12 2.5 5 10.2 5 14.8A7 7 0 0019 14.8C19 10.2 12 2.5 12 2.5z"/></svg></span><span>Welcome ${E(name)} Successfully.</span>`;
+  const dismiss=()=>{el.classList.remove('show');el.classList.add('hide');setTimeout(()=>el.remove(),380)};
+  el.onclick=dismiss;
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+  setTimeout(()=>{if(el.isConnected)dismiss()},3200);
+}
 function appConfirm(txt,onOk){
   $('#apppop')?.remove();_cCb=onOk;
   const d=document.createElement('div');d.id='apppop';d.className='ov';
@@ -374,8 +420,8 @@ auth.onAuthStateChanged(async user=>{
   }
   if(AUTH_STATE==='ready'&&justLoggedIn&&UP){
     justLoggedIn=false;
-    const wMsg=UP.role==='owner'?'Welcome Admin':UP.role==='pm'?'Welcome PM':`Welcome CCC Admin\n${UP.officeName||ORG||''}`;
-    appAlert(wMsg.trim());
+    const wName=(UP.name&&String(UP.name).trim())||(CU&&CU.email)||'User';
+    showWaterDropWelcome(wName);
   }
 });
 
