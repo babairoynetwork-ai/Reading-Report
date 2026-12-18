@@ -607,8 +607,40 @@ const dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),lab=d=>d.getDat
 dlb=d=>String(d.getDate()).padStart(2,'0')+' '+M[d.getMonth()].slice(0,3),fd=d=>lab(d)+' '+d.getFullYear(),dkey=()=>DYr+'-'+(DMo+1);
 function pickD(){let y='';for(let i=2024;i<=now.getFullYear()+1;i++)y+=`<option ${i==DYr?'selected':''}>${i}</option>`;
 return `<div class="row noprint"><select onchange="DMo=+this.value;wsl=-1;wcur='';R()">${M.map((m,i)=>`<option value=${i} ${i==DMo?'selected':''}>${m}</option>`).join('')}</select><select onchange="DYr=+this.value;wsl=-1;wcur='';R()">${y}</select></div>`}
+let admDPM='', admDDiv='', admDSel=false;
+function pickAdmDPM(v){admDPM=v;admDDiv='';admDSel=false;R()}
+function pickAdmDDiv(v){admDDiv=v;admDSel=false;R()}
+async function pickAdmDCCC(id){
+  if(!id){admDSel=false;R();return}
+  const off=ALL_OFF.find(o=>o.id===id);
+  await loadOffice(id,off?off.officeName:id,off?off.pmUid:'');
+  admDSel=true;wsl=-1;wcur='';dsel='';
+  const ks=Object.keys(D.cyc||{}).sort((a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return by-ay||bm-am});
+  if(ks.length){const q=ks[0].split('-').map(Number);DYr=q[0];DMo=q[1]-1}
+  R();
+}
+function admDRFilterBox(){
+  const pms=ALL_USR.filter(u=>u.role==='pm');
+  const selfOffs=ALL_OFF.filter(o=>!o.pmUid||o.pmUid===CU.uid);
+  const pmOpts=pms.map(u=>{
+    const cnt=ALL_OFF.filter(o=>o.pmUid===u.uid).length;
+    return `<option value="${E(u.uid)}" ${admDPM===u.uid?'selected':''}>${E(u.name||u.email)} (${cnt} CCC)</option>`;
+  }).join('')+(selfOffs.length?`<option value="__SELF__" ${admDPM==='__SELF__'?'selected':''}>Admin (Self) (${selfOffs.length} CCC)</option>`:'');
+  const pmOffs=admDPM?(admDPM==='__SELF__'?selfOffs:ALL_OFF.filter(o=>o.pmUid===admDPM)):[];
+  const divs=allDivs(pmOffs);
+  const divOffs=admDDiv?pmOffs.filter(o=>offDiv(o)===admDDiv):[];
+  const pmHtml=`<label>Select Project Manager<select onchange="pickAdmDPM(this.value)"><option value="">-- Select Project Manager --</option>${pmOpts}</select></label>`;
+  const divHtml=admDPM?`<label style="display:block;margin-top:8px">Select Division (Total: ${divs.length})<select onchange="pickAdmDDiv(this.value)"><option value="">-- Select Division --</option>${divs.map(d=>`<option value="${E(d)}" ${admDDiv===d?'selected':''}>${E(d)} (${pmOffs.filter(o=>offDiv(o)===d).length} CCC)</option>`).join('')}</select></label>`:'';
+  const cccHtml=admDPM&&admDDiv?`<label style="display:block;margin-top:8px">Select CCC Name (Total: ${divOffs.length})<select onchange="pickAdmDCCC(this.value)"><option value="">-- Select CCC --</option>${divOffs.map(o=>`<option value="${E(o.id)}" ${admDSel&&o.id===OID?'selected':''}>${E(o.officeName||o.id)}</option>`).join('')}</select></label>`:'';
+  return `<div class="card noprint">${pmHtml}${divHtml}${cccHtml}</div>`;
+}
 let dtxt='';
-function vD(){const rs=rd(),H='<h2 class=noprint>Daily Reading Report</h2>';if(!rs.length)return H+'<div class=card>আগে "Reader Details" ট্যাবে রিডার যোগ করুন।</div>';
+function vD(){
+const isOwn=UP&&UP.role==='owner';
+const admBox=isOwn?admDRFilterBox():'';
+const rs=rd(),H='<h2 class=noprint>Daily Reading Report</h2>';
+if(isOwn&&!admDSel)return H+admBox+(!ALL_OFF.length?'<div class=card>No CCCs available yet.</div>':'');
+if(!rs.length)return H+admBox+'<div class=card>আগে "Reader Details" ট্যাবে রিডার যোগ করুন।</div>';
 if(!rs.find(r=>r.emp==dsel))dsel=rs[0].emp;
 const cy=(D.cyc||{})[dkey()]||{},ds=[];for(let d=new Date(DYr,DMo-1,18);d<=new Date(DYr,DMo,17);d.setDate(d.getDate()+1))ds.push(new Date(d));
 const td=new Date(),si=Math.max(ds.findIndex(d=>dk(d)==dk(td)),0),e=cy[dsel]||{},end=ds[ds.length-1],rg=fd(ds[0])+' – '+fd(end),gen=td.getDate()+' '+M[td.getMonth()]+' '+td.getFullYear();
@@ -648,7 +680,7 @@ tb=G.length?`<table class=dt style="--pfs:${fs}px"><tr><th class="sc dc" rowspan
 <tr>${G.map(()=>'<th>Total<br>Allocation</th><th>Complete</th><th>Unbill</th>').join('')}</tr>
 <tr class=sm><th class=sc>Summary</th>${G.map(gc).join('')}</tr>`+sch+
 ds.map(d=>{const k=dk(d);return `<tr><td class=sc>${dlb(d)}</td>${G.map(g=>`<td colspan=3>${g.d[k]!=null?n(g.d[k]):''}</td>`).join('')}</tr>`}).join('')+`</table>`:'';
-return H+pickD()+`<div class=dprint><div class="pt org">${E(ORG)}</div><div class=pt>Daily Reading Report</div>${sc}${wp}
+return H+admBox+pickD()+`<div class=dprint><div class="pt org">${E(ORG)}</div><div class=pt>Daily Reading Report</div>${sc}${wp}
 <div class="card noprint"><h3 style="margin:0 0 6px">রোজকার রিডিং এন্ট্রি</h3><select id=dr onchange="dsel=this.value;R()">${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==dsel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
 <label>Allocate Reading<input id=da type=number inputmode=numeric min=0 value="${e.a??''}" oninput=dc()></label>
 <label>Date<select id=dsd onchange=ds1()>${ds.map((d,i)=>`<option value=${i} ${i==si?'selected':''}>${lab(d)}${(e.d||{})[dk(d)]!=null?' ✓':''}</option>`).join('')}</select></label>
@@ -999,7 +1031,7 @@ function vH(){
       ['PM &amp; CCC Creation',11,'#5b2c6f','<path d="M12 2a5 5 0 015 5v2H7V7a5 5 0 015-5zM4 9h16v13H4z"/>'],
       ['User Details',12,'#117a65','<path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/>']
     ];
-    tiles=OID?TL.concat(admTiles):[['MR Wise Daily Report',13,'#00695c','<path d="M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 17h4"/>'],...admTiles];
+    tiles=OID?TL.concat(admTiles):[['Daily Reading Report',6,'#993c1d','<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M12 14v3"/>'],['MR Wise Daily Report',13,'#00695c','<path d="M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 17h4"/>'],...admTiles];
   }else{
     tiles=TL;
   }
@@ -1012,7 +1044,7 @@ function vH(){
   const tileGrad={0:'#1565c0,#42a5f5',1:'#b45309,#f59e0b',2:'#4527a0,#9575cd',3:'#9d174d,#f472b6',4:'#475569,#94a3b8',5:'#0f766e,#2dd4bf',6:'#b91c1c,#f87171',8:'#2e7d32,#66bb6a',9:'#4527a0,#9575cd',10:'#0b5394,#2575c0',11:'#6d28d9,#a78bfa',12:'#0f766e,#2dd4bf',13:'#00796b,#26a69a'};
   return `<div class=ubadge><span style="display:inline-flex;align-items:center;font-weight:700"><span class=dot-live></span>${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center;gap:4px">${pwBtn}${CS_BTN}<span id=syncst style="margin-right:4px;font-size:12px;color:var(--m)">${SYNC_ST}</span><button class=pill-logout onclick="doLogout()">Logout</button></span></div>${nwWarn}
   <div class=hero><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
-  <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${tileSub[i]||''}</small></button>`).join('')}</div>
+  <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${tileSub[i]||''}</small></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
   <div class=hf><span>Version 35 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
 }
