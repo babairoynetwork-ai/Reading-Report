@@ -67,7 +67,7 @@ tr.tot td{font-weight:700}
 .wr{border:1px solid var(--b);border-radius:10px;padding:8px 10px;margin:6px 0;cursor:pointer}.wr.on{border:2px solid var(--g);padding:7px 9px}
 .tg{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--w);color:var(--wt);white-space:nowrap}.tg.k{background:var(--s);color:var(--g)}.tg.m{background:var(--bg);color:var(--m);border:1px solid var(--b)}
 .bub{background:var(--s);border-radius:12px 12px 2px 12px;padding:10px 12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
-.hf{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding:6px 2px;font-size:12px;color:var(--m)}
+.hf{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:18px;padding:8px 4px;font-size:11.5px;color:var(--m)}.hf .hf-mid{text-align:center;flex:1 1 auto;font-weight:600;color:var(--t)}
 .auth-wrap{min-height:calc(100dvh - 96px);display:flex;align-items:center;justify-content:center}
 .auth-box{width:100%;max-width:400px;margin:0 auto}
 .ubadge{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--s);border:1px solid var(--b);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
@@ -358,6 +358,20 @@ auth.onAuthStateChanged(async user=>{
     AUTH_STATE='error';
   }
   R();
+  if(AUTH_STATE==='ready'&&UP){
+    const nowIso=new Date().toISOString();
+    let ll=UP.lastLogin||(CU&&CU.metadata&&CU.metadata.lastSignInTime)||'';
+    if(!ll){try{ll=localStorage.getItem('rbt_ll_'+CU.uid)||''}catch{}}
+    if(justLoggedIn){
+      try{localStorage.setItem('rbt_ll_'+CU.uid,nowIso)}catch{}
+      db.collection('users').doc(CU.uid).set({lastLogin:nowIso},{merge:true}).catch(()=>{});
+      UP.lastLogin=nowIso;
+      if(!ll)ll=nowIso;
+    }else if(!UP.lastLogin&&ll){
+      UP.lastLogin=ll;
+    }
+    window._rbtLastLogin=ll||nowIso;
+  }
   if(AUTH_STATE==='ready'&&justLoggedIn&&UP){
     justLoggedIn=false;
     const wMsg=UP.role==='owner'?'Welcome Admin':UP.role==='pm'?'Welcome PM':`Welcome CCC Admin\n${UP.officeName||ORG||''}`;
@@ -1220,6 +1234,12 @@ function vUserDetails(){
 
 /* Home */
 function fmtDT(){const d=new Date();return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})}
+function fmtLastLogin(){
+  const raw=window._rbtLastLogin||(UP&&UP.lastLogin)||(CU&&CU.metadata&&CU.metadata.lastSignInTime)||'';
+  if(!raw)return '-';
+  const d=new Date(raw);if(isNaN(d))return '-';
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});
+}
 const TL=[['Reader Details',0,'#185fa5','<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a4 4 0 014-4h6a4 4 0 014 4v2M16 4a4 4 0 010 8M22 21v-2a4 4 0 00-3-4"/>'],
 ['Monthly Report',1,'#854f0b','<path d="M11 4H4v16h16v-7M18 3l3 3-9 9H9v-3z"/>'],
 ['Report',2,'#534ab7','<path d="M14 3H5v18h14V8zM14 3v5h5M9 13h6M9 17h6"/>'],
@@ -1261,7 +1281,7 @@ function vH(){
   <div class=hero><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div>${sw}
   <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;drTab='div';drDiv='';drCDiv='';drCId='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${tileSub[i]||''}</small></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
-  <div class=hf><span>Version 35 (Cloud)</span><span id=hdt>${fmtDT()}</span></div>`;
+  <div class=hf><span>Version 35 (Cloud)</span><span class=hf-mid>Last Login: ${E(fmtLastLogin())}</span><span id=hdt>${fmtDT()}</span></div>`;
 }
 setInterval(()=>{const el=$('#hdt');if(el)el.textContent=fmtDT()},1000);
 
