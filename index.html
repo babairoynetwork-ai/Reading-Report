@@ -313,15 +313,15 @@ body.light .wd-pop{
   background:linear-gradient(160deg,rgba(255,255,255,0.78),rgba(210,248,236,0.68));
   border-color:rgba(255,255,255,0.9);color:#0c2d21;
 }
-.hero.hero-logo{display:flex;align-items:center;gap:12px;padding:12px 16px;text-align:left}
+.hero.hero-logo{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;gap:10px;padding:12px 14px;text-align:center}
 .pace-logo-wrap{
   width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:#fff;padding:2px;
   border:1px solid rgba(15,118,85,0.22);box-shadow:0 4px 12px rgba(0,0,0,0.14);
   display:grid;place-items:center;overflow:hidden;position:relative;z-index:1;
 }
 .pace-logo-wrap img{width:100%;height:100%;object-fit:contain;display:block;border-radius:50%}
-.hero-txt{flex:1;text-align:center;padding-right:20px;position:relative;z-index:1}
-@media(max-width:480px){.hero-txt{padding-right:0;text-align:left}.hero-txt h2{font-size:20px}}
+.hero-txt{text-align:center;position:relative;z-index:1;min-width:0}
+@media(max-width:480px){.hero.hero-logo{grid-template-columns:46px 1fr 22px;gap:8px;padding:10px 12px}.hero-txt h2{font-size:19px}}
 .thm-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:3px;
   padding:5px 8px!important;margin:0!important;font-size:12px!important;font-weight:700!important;
@@ -329,6 +329,21 @@ body.light .wd-pop{
   color:var(--t)!important;border:1px solid var(--glass-border)!important;
   width:auto!important;
 }
+
+
+.dr-donut-wrap{display:flex;align-items:center;gap:14px;margin:10px 0 12px;flex-wrap:wrap}
+.dr-ring{position:relative;flex:0 0 126px;width:126px;height:126px;margin:0 auto}
+.dr-ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dr-ring-c b{font-size:19px;line-height:1.1;color:var(--t)}
+.dr-ring-c small{font-size:10px;color:var(--m);font-weight:700}
+.dr-leg{flex:1 1 170px;display:flex;flex-direction:column;gap:7px}
+.dr-leg-row{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:12px;border:1px solid var(--glass-border);background:var(--glass-bg-strong)}
+.dr-leg-row.gr{background:rgba(22,163,74,0.14)}
+.dr-leg-row.yl{background:rgba(234,179,8,0.18)}
+.dr-leg-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.dr-leg-row b{font-size:14px}
+.dr-leg-row small{color:var(--m);font-size:11px;display:block;text-align:right}
+@media print{.dr-donut-wrap{-webkit-print-color-adjust:exact;print-color-adjust:exact}.dr-leg-row{border:1px solid #000!important}}
 
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
@@ -752,8 +767,22 @@ const T0={nm:'Total',a:0,dn:0,d:{}};B.forEach(g=>{T0.a+=g.a;T0.dn+=g.dn;for(cons
 const G=B.length>1?B.concat([T0]):B,pc=g=>g.a?g.dn/g.a*100:0,up=g=>g.a?Math.max(0,100-pc(g)):0,ub=g=>Math.max(0,g.a-g.dn);
 dtxt=`Daily Reading Report — ${rg}\nTotal: ${n(T0.a)} | Complete ${n(T0.dn)} (${p(pc(T0))}) | Unbill ${n(ub(T0))} (${p(up(T0))})\n\n`+B.map(g=>`${g.nm}: ${n(g.a)}, Complete ${n(g.dn)} (${p(pc(g))}), Unbill ${n(ub(g))} (${p(up(g))})`).join('\n');
 const sc=B.length?`<div class=card><div class=li><b style="color:var(--g);font-size:16px">Monthly Summary</b><small>${rg}</small></div><small>Generated: ${gen}</small>
-<div class=ms><div class=t><small>মোট কাজ (Total Allocation)</small><b>${n(T0.a)}</b></div><div class=c><small>Complete</small><b>${n(T0.dn)}</b>${p(pc(T0))}</div><div class=u><small>Unbill</small><b>${n(ub(T0))}</b>${p(up(T0))}</div></div>
-<div class=pb><i style="width:${Math.min(100,pc(T0))}%"></i></div>
+<div class=dr-donut-wrap>
+  <div class=dr-ring>
+    <svg viewBox="0 0 120 120" width="126" height="126">
+      <circle cx="60" cy="60" r="46" fill="none" stroke="#eab308" stroke-width="16"/>
+      <circle cx="60" cy="60" r="46" fill="none" stroke="#16a34a" stroke-width="16"
+        stroke-dasharray="${(Math.min(100,Math.max(0,pc(T0)))/100*289.03).toFixed(1)} 289.03"
+        stroke-linecap="${pc(T0)>0?'round':'butt'}" transform="rotate(-90 60 60)"/>
+    </svg>
+    <div class=dr-ring-c><b>${p(pc(T0))}</b><small>Complete</small></div>
+  </div>
+  <div class=dr-leg>
+    <div class=dr-leg-row><span><b>Total Reading</b></span><div><b>${n(T0.a)}</b><small>100%</small></div></div>
+    <div class="dr-leg-row gr"><span><span class=dr-leg-dot style="background:#16a34a"></span><b>Complete</b></span><div><b style="color:#16a34a">${n(T0.dn)}</b><small>${p(pc(T0))}</small></div></div>
+    <div class="dr-leg-row yl"><span><span class=dr-leg-dot style="background:#eab308"></span><b>Unbill</b></span><div><b style="color:#a16207">${n(ub(T0))}</b><small>${p(up(T0))}</small></div></div>
+  </div>
+</div>
 <div class=rlist><b>রিডার ধরে</b>${B.map(g=>`<div class=rl><div class=li><b>${E(g.nm)}</b><small>${n(g.a)}</small></div><div class="pb s"><i style="width:${Math.min(100,pc(g))}%"></i></div><div class=li><small class=cg>Complete ${n(g.dn)} (${p(pc(g))})</small><small class=uw>Unbill ${n(ub(g))} (${p(up(g))})</small></div></div>`).join('')}</div>
 <div class=noprint style="margin-top:8px"><button class=p onclick=pd()>⬇️ PDF সেভ</button><button onclick=sd()>↗️ শেয়ার</button></div></div>`:'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
 const t0=new Date(td.getFullYear(),td.getMonth(),td.getDate()),
@@ -1387,7 +1416,7 @@ function vH(){
   const tileSub={0:'Device ID Match',1:'Spot & Manual',2:'Monthly Summary',3:'Visual Summary',4:'Cloud & Local',5:'Month / Reader',6:'Day-wise Tracker',8:'Excel Upload',9:'Admin Synced',10:'Division & CCC Wise',11:'Manage Users',12:'Admin List',13:'AVG Reading/Hrs সহ'};
   const tileGrad={0:'#1565c0,#42a5f5',1:'#b45309,#f59e0b',2:'#4527a0,#9575cd',3:'#9d174d,#f472b6',4:'#475569,#94a3b8',5:'#0f766e,#2dd4bf',6:'#b91c1c,#f87171',8:'#2e7d32,#66bb6a',9:'#4527a0,#9575cd',10:'#0b5394,#2575c0',11:'#6d28d9,#a78bfa',12:'#0f766e,#2dd4bf',13:'#00796b,#26a69a'};
   return `<div class=ubadge><span style="display:inline-flex;align-items:center;font-weight:700"><span class=dot-live></span>${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center;gap:4px">${thmBtnHtml()}${pwBtn}${CS_BTN}<span id=syncst style="margin-right:4px;font-size:12px;color:var(--m)">${SYNC_ST}</span><button class=pill-logout onclick="doLogout()">Logout</button></span></div>${nwWarn}
-  <div class="hero hero-logo"><div class=pace-logo-wrap><img src="${PACE_LOGO}" alt="PACE Logo"></div><div class=hero-txt><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div></div>${sw}
+  <div class="hero hero-logo"><div class=pace-logo-wrap><img src="${PACE_LOGO}" alt="PACE Logo"></div><div class=hero-txt><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div><div aria-hidden="true"></div></div>${sw}
   <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;drTab='div';drDiv='';drCDiv='';drCId='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${tileSub[i]||''}</small></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
   <div class=hf><span>Version 35 (Cloud)</span><span class=hf-mid>Last Login: ${E(fmtLastLogin())}</span><span id=hdt>${fmtDT()}</span></div>`;
