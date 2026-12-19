@@ -346,6 +346,18 @@ body.light .wd-pop{
 .dr-leg-row small{color:var(--m);font-size:11px;display:block;text-align:right}
 @media print{.dr-donut-wrap{-webkit-print-color-adjust:exact;print-color-adjust:exact}.dr-leg-row{border:1px solid #000!important}}
 
+
+.dr-summary-white{background:#ffffff!important;color:#111111!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid #d1d5db!important}
+.dr-summary-white::before{display:none!important}
+.dr-summary-white small,.dr-summary-white .dr-ring-c small,.dr-summary-white .dr-leg-row small{color:#4b5563!important}
+.dr-summary-white .dr-ring-c b{color:#111111!important}
+.dr-summary-white .dr-leg-row{color:#111111!important;border:1px solid #d1d5db!important}
+.dr-summary-white .dr-leg-row.or{background:#fff7ed!important}
+.dr-summary-white .dr-leg-row.gr{background:#f0fdf4!important}
+.dr-summary-white .dr-leg-row.rd{background:#fef2f2!important}
+.dt,.dt th,.dt td{border:1px solid #000000!important}
+.dt{border-collapse:collapse!important}
+
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
@@ -753,7 +765,7 @@ function admDRFilterBox(){
   const cccHtml=admDPM&&admDDiv?`<label style="display:block;margin-top:8px">Select CCC Name (Total: ${divOffs.length})<select onchange="pickAdmDCCC(this.value)"><option value="">-- Select CCC --</option>${divOffs.map(o=>`<option value="${E(o.id)}" ${admDSel&&o.id===OID?'selected':''}>${E(o.officeName||o.id)}</option>`).join('')}</select></label>`:'';
   return `<div class="card noprint">${pmHtml}${divHtml}${cccHtml}</div>`;
 }
-let dtxt='';
+let dtxt='', showDRList=false;
 function vD(){
 const isOwn=UP&&UP.role==='owner';
 const admBox=isOwn?admDRFilterBox():'';
@@ -767,7 +779,7 @@ const B=rs.filter(r=>cy[r.emp]).map(r=>{const o=cy[r.emp],dd=o.d||{};return{nm:r
 const T0={nm:'Total',a:0,dn:0,d:{}};B.forEach(g=>{T0.a+=g.a;T0.dn+=g.dn;for(const k in g.d)T0.d[k]=(T0.d[k]||0)+g.d[k]});
 const G=B.length>1?B.concat([T0]):B,pc=g=>g.a?g.dn/g.a*100:0,up=g=>g.a?Math.max(0,100-pc(g)):0,ub=g=>Math.max(0,g.a-g.dn);
 dtxt=`Daily Reading Report — ${rg}\nTotal: ${n(T0.a)} | Complete ${n(T0.dn)} (${p(pc(T0))}) | Unbill ${n(ub(T0))} (${p(up(T0))})\n\n`+B.map(g=>`${g.nm}: ${n(g.a)}, Complete ${n(g.dn)} (${p(pc(g))}), Unbill ${n(ub(g))} (${p(up(g))})`).join('\n');
-const sc=B.length?`<div class=card><div class=li><b style="color:var(--g);font-size:16px">Monthly Summary</b><small>${rg}</small></div><small>Generated: ${gen}</small>
+const sc=B.length?`<div class="card dr-summary-white"><div class=li><b style="color:#0f7655;font-size:16px">Monthly Summary</b><small>${rg}</small></div><small>Generated: ${gen}</small>
 <div class=dr-donut-wrap>
   <div class=dr-ring>
     <svg viewBox="0 0 120 120" width="126" height="126">
@@ -784,7 +796,8 @@ const sc=B.length?`<div class=card><div class=li><b style="color:var(--g);font-s
     <div class="dr-leg-row rd"><span><span class=dr-leg-dot style="background:#991b1b"></span><b>Unbill</b></span><div><b style="color:#991b1b">${n(ub(T0))}</b><small>${p(up(T0))}</small></div></div>
   </div>
 </div>
-<div class=rlist><b>রিডার ধরে</b>${B.map(g=>`<div class=rl><div class=li><b>${E(g.nm)}</b><small>${n(g.a)}</small></div><div class="pb s"><i style="width:${Math.min(100,pc(g))}%"></i></div><div class=li><small class=cg>Complete ${n(g.dn)} (${p(pc(g))})</small><small class=uw>Unbill ${n(ub(g))} (${p(up(g))})</small></div></div>`).join('')}</div>
+<div class="noprint" style="margin:6px 0 8px"><button type=button class="p" style="width:100%" onclick="showDRList=!showDRList;R()">${showDRList?'Hide Reader Wise View':'Reader Wise View'}</button></div>
+${showDRList?`<div class=rlist style="margin-top:6px"><b>রিডার ধরে</b>${B.map(g=>`<div class=rl><div class=li><b>${E(g.nm)}</b><small>${n(g.a)}</small></div><div class="pb s"><i style="width:${Math.min(100,pc(g))}%"></i></div><div class=li><small style="color:#14532d;font-weight:700">Complete ${n(g.dn)} (${p(pc(g))})</small><small style="color:#991b1b;font-weight:700">Unbill ${n(ub(g))} (${p(up(g))})</small></div></div>`).join('')}</div>`:''}
 <div class=noprint style="margin-top:8px"><button class=p onclick=pd()>⬇️ PDF সেভ</button><button onclick=sd()>↗️ শেয়ার</button></div></div>`:'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
 const t0=new Date(td.getFullYear(),td.getMonth(),td.getDate()),
 SLB=[[new Date(DYr,DMo-1,20),new Date(DYr,DMo-1,26),25],[new Date(DYr,DMo-1,27),new Date(DYr,DMo,3),50],[new Date(DYr,DMo,4),new Date(DYr,DMo,10),75],[new Date(DYr,DMo,11),new Date(DYr,DMo,17),100]],
@@ -1418,7 +1431,7 @@ function vH(){
   const tileGrad={0:'#1565c0,#42a5f5',1:'#b45309,#f59e0b',2:'#4527a0,#9575cd',3:'#9d174d,#f472b6',4:'#475569,#94a3b8',5:'#0f766e,#2dd4bf',6:'#b91c1c,#f87171',8:'#2e7d32,#66bb6a',9:'#4527a0,#9575cd',10:'#0b5394,#2575c0',11:'#6d28d9,#a78bfa',12:'#0f766e,#2dd4bf',13:'#00796b,#26a69a'};
   return `<div class=ubadge><span style="display:inline-flex;align-items:center;font-weight:700"><span class=dot-live></span>${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center;gap:4px">${thmBtnHtml()}${pwBtn}${CS_BTN}<span id=syncst style="margin-right:4px;font-size:12px;color:var(--m)">${SYNC_ST}</span><button class=pill-logout onclick="doLogout()">Logout</button></span></div>${nwWarn}
   <div class="hero hero-logo"><div class=pace-logo-wrap><img src="${PACE_LOGO}" alt="PACE Logo"></div><div class=hero-txt><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div><div aria-hidden="true"></div></div>${sw}
-  <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;drTab='div';drDiv='';drCDiv='';drCId='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${tileSub[i]||''}</small></button>`).join('')}</div>
+  <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;showDRList=false;drTab='div';drDiv='';drCDiv='';drCId='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${tileSub[i]||''}</small></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
   <div class=hf><span>Version 35 (Cloud)</span><span class=hf-mid>Last Login: ${E(fmtLastLogin())}</span><span id=hdt>${fmtDT()}</span></div>`;
 }
