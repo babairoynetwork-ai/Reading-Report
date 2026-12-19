@@ -1493,7 +1493,7 @@ function vH(){
     ];
     tiles=OID?TL.concat(admTiles):[['Daily Reading Report',6,'#993c1d','<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M12 14v3"/>'],['MR Wise Daily Report',13,'#00695c','<path d="M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 17h4"/>'],...admTiles];
   }else{
-    tiles=TL;
+    tiles=TL.filter(x=>![1,2,3,5].includes(x[1]));
   }
   const curOff=ALL_OFF.find(o=>o.id===OID);if(isSup&&!homeDiv&&curOff)homeDiv=offDiv(curOff);
   const sw=isOwn&&ALL_OFF.length?`<div class=card style="text-align:left;margin-top:8px">${divCCCBox(homeDiv,'pickHomeDiv',true,'switchOffice')}</div>`:'';
