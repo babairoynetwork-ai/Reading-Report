@@ -404,6 +404,38 @@ body:not(.dark) .tiles button:hover{box-shadow:0 12px 26px rgba(15,23,42,0.10)!i
 body.dark .hd-ring-c b.g{color:#4ade80}
 body.dark .hd-ring-c b.r{color:#f87171}
 
+
+/* ===== Fixed Bottom Navigation Bar + Profile View (All Users) ===== */
+.bnav{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:rgba(255,255,255,0.94);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-top:1px solid #e5e7eb;
+  box-shadow:0 -6px 24px rgba(15,23,42,0.08);
+  padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));
+}
+body.dark .bnav{
+  background:rgba(12,24,20,0.90);
+  border-top-color:rgba(255,255,255,0.16);
+  box-shadow:0 -8px 26px rgba(0,0,0,0.40);
+}
+.bnav-inner{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.bnav button{
+  border:0!important;background:transparent!important;color:var(--m)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:none!important;margin:0!important;width:100%!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:3px!important;padding:6px 4px!important;border-radius:14px!important;
+  font-size:11px!important;font-weight:700!important;transition:all .18s ease;
+}
+.bnav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bnav button.on{color:var(--g)!important;background:rgba(15,118,85,0.12)!important}
+body.dark .bnav button.on{color:#45d19e!important;background:rgba(69,209,158,0.18)!important}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--glass-border);font-size:13.5px}
+.prow:last-child{border-bottom:0}
+body{padding-bottom:92px!important}
+@media print{.bnav{display:none!important}}
+
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
@@ -1491,7 +1523,7 @@ function vH(){
       ['PM &amp; CCC Creation',11,'#5b2c6f','<path d="M12 2a5 5 0 015 5v2H7V7a5 5 0 015-5zM4 9h16v13H4z"/>'],
       ['User Details',12,'#117a65','<path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/>']
     ];
-    tiles=OID?TL.concat(admTiles):[['Daily Reading Report',6,'#993c1d','<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M12 14v3"/>'],['MR Wise Daily Report',13,'#00695c','<path d="M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 17h4"/>'],...admTiles];
+    tiles=OID?TL.filter(x=>![1,2,3,5].includes(x[1])).concat(admTiles):[['Daily Reading Report',6,'#993c1d','<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M12 14v3"/>'],['MR Wise Daily Report',13,'#00695c','<path d="M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 17h4"/>'],...admTiles];
   }else{
     tiles=TL.filter(x=>![1,2,3,5].includes(x[1]));
   }
@@ -2142,10 +2174,55 @@ function vMR(){
   return `<h2 class=noprint>MR Wise Daily Report</h2>${isSup?`<div class=noprint>${supBox}</div>`:''}${filtCard}${warnMiss}${warnDup}${sumCards}${tblHtml}${bottomActions}${isSup?`<div class=noprint>${mrwSavedList()}</div>`:''}`;
 }
 
+
+function vProfile(){
+  const isOwn=UP&&UP.role==='owner', isPM=UP&&UP.role==='pm';
+  const roleTxt=isOwn?'Admin':isPM?'Project Manager':'CCC Admin';
+  const subTxt=isOwn?'All Divisions & CCCs':isPM?'Project Manager Portal':E(ORG);
+  return `<h2>Profile &amp; Settings</h2>
+  <div class=card style="text-align:center">
+    <div class=pace-logo-wrap style="width:62px;height:62px;margin:0 auto 10px"><img src="${PACE_LOGO}" alt="PACE Logo"></div>
+    <div style="font-size:18px;font-weight:800">${E(UP.name||CU.email)}</div>
+    <small style="display:block;margin-top:2px">${E(roleTxt)} · ${subTxt}</small>
+    <small style="display:block;color:var(--m)">${E(CU.email||'')}</small>
+  </div>
+  <div class=card>
+    <div class=prow><span>Cloud Status</span><b id=syncst style="color:var(--g)">${SYNC_ST||'☁️ Synced'}</b></div>
+    <div class=prow><span>Last Login</span><b>${E(fmtLastLogin())}</b></div>
+    <div class=prow><span>Theme Mode</span>${thmBtnHtml()}</div>
+    ${!isOwn?`<div class=prow><span>Change Password</span><button type=button class=thm-btn onclick="openChangePw()">Update</button></div>`:''}
+    <div class=prow><span>Cloud Force Save</span><button type=button class=thm-btn onclick="cloudSave()">Save Now</button></div>
+    <div class=prow><span>Account</span><button type=button class=thm-btn style="color:#dc2626" onclick="doLogout()">Logout</button></div>
+  </div>`;
+}
+function navGo(idx){
+  T=idx;
+  if(idx<0){showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;showDRList=false;pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';drTab='div';drDiv='';drCDiv='';drCId='';}
+  R();scrollTo(0,0);
+}
+function bnavHtml(){
+  const isOwn=UP&&UP.role==='owner', isPM=UP&&UP.role==='pm';
+  const iDash='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+  const iDaily='<svg viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M12 14v3"/></svg>';
+  const iDiv='<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM8 17V9M12 17V6M16 17v-5"/></svg>';
+  const iMR='<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 17h4"/></svg>';
+  const iCre='<svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 015 5v2H7V7a5 5 0 015-5zM4 9h16v13H4z"/></svg>';
+  const iProf='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0112 0v2"/></svg>';
+  let items=[];
+  if(isPM){
+    items=[[-1,'Dashboard',iDash],[10,'Div/CCC',iDiv],[11,'Creation',iCre],[14,'Profile',iProf]];
+  }else if(isOwn){
+    items=[[-1,'Dashboard',iDash],[10,'Div/CCC',iDiv],[13,'MR Report',iMR],[14,'Profile',iProf]];
+  }else{
+    items=[[-1,'Dashboard',iDash],[6,'Daily',iDaily],[13,'MR Report',iMR],[14,'Profile',iProf]];
+  }
+  return `<nav class="bnav noprint" aria-label="Bottom Navigation"><div class=bnav-inner>${items.map(([idx,lbl,ico])=>`<button type=button class="${T===idx?'on':''}" onclick="navGo(${idx})">${ico}<span>${lbl}</span></button>`).join('')}</div></nav>`;
+}
+
 let lastT=-1;
 function goH(){if(history.state&&history.state.p)history.back();else{T=-1;R();scrollTo(0,0)}}
 addEventListener('popstate',()=>{T=-1;R();scrollTo(0,0)});
-try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=13&&s!=7){T=s;lastT=s}else history.replaceState(null,'')}}catch{}
+try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=14&&s!=7){T=s;lastT=s}else history.replaceState(null,'')}}catch{}
 
 function togglePw(){
   const i=$('#lp'),b=$('#lpeye');if(!i||!b)return;
@@ -2179,7 +2256,7 @@ function R(){
   const old=bdue(),
   b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
   const top=T>=0?`<div class="top noprint"><button class=hb onclick="goH()" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><span style="display:inline-flex;align-items:center">${CS_BTN}<small id=syncst>${SYNC_ST}</small></span></div>`:'';
-  $('#v').innerHTML=top+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR][T])();
+  $('#v').innerHTML=top+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR,vProfile][T])()+bnavHtml();
   if(T==1)pv(1);if(T==6&&$('#dcv'))dc();
 }
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(T<0)R()});
