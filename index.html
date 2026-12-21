@@ -870,7 +870,14 @@ function admDRFilterBox(){
   const cccHtml=admDPM&&admDDiv?`<label style="display:block;margin-top:8px">Select CCC Name (Total: ${divOffs.length})<select onchange="pickAdmDCCC(this.value)"><option value="">-- Select CCC --</option>${divOffs.map(o=>`<option value="${E(o.id)}" ${admDSel&&o.id===OID?'selected':''}>${E(o.officeName||o.id)}</option>`).join('')}</select></label>`:'';
   return `<div class="card noprint">${pmHtml}${divHtml}${cccHtml}</div>`;
 }
-let dtxt='', showDRList=false;
+let dtxt='', showDRList=false, drWaList=[];
+function sendReaderWa(idx){
+  const item=drWaList[idx];if(!item)return;
+  const dig=String(item.ph||'').replace(/\D/g,'');
+  const num=dig.length===10?'91'+dig:(dig.length>=11?dig:'');
+  const url=num?`https://wa.me/${num}?text=${encodeURIComponent(item.msg)}`:`https://wa.me/?text=${encodeURIComponent(item.msg)}`;
+  if(!window.open(url,'_blank'))location.href=url;
+}
 function vD(){
 const isOwn=UP&&UP.role==='owner';
 const admBox=isOwn?admDRFilterBox():'';
@@ -884,6 +891,19 @@ const B=rs.filter(r=>cy[r.emp]).map(r=>{const o=cy[r.emp],dd=o.d||{};return{nm:r
 const T0={nm:'Total',a:0,dn:0,d:{}};B.forEach(g=>{T0.a+=g.a;T0.dn+=g.dn;for(const k in g.d)T0.d[k]=(T0.d[k]||0)+g.d[k]});
 const G=B.length>1?B.concat([T0]):B,pc=g=>g.a?g.dn/g.a*100:0,up=g=>g.a?Math.max(0,100-pc(g)):0,ub=g=>Math.max(0,g.a-g.dn);
 dtxt=`Daily Reading Report — ${rg}\nTotal: ${n(T0.a)} | Complete ${n(T0.dn)} (${p(pc(T0))}) | Unbill ${n(ub(T0))} (${p(up(T0))})\n\n`+B.map(g=>`${g.nm}: ${n(g.a)}, Complete ${n(g.dn)} (${p(pc(g))}), Unbill ${n(ub(g))} (${p(up(g))})`).join('\n');
+const t0=new Date(td.getFullYear(),td.getMonth(),td.getDate()),
+SLB=[[new Date(DYr,DMo-1,20),new Date(DYr,DMo-1,26),25],[new Date(DYr,DMo-1,27),new Date(DYr,DMo,3),50],[new Date(DYr,DMo,4),new Date(DYr,DMo,10),75],[new Date(DYr,DMo,11),new Date(DYr,DMo,17),100]],
+cm=(g,e)=>ds.reduce((s,d)=>d<=e?s+(g.d[dk(d)]||0):s,0),
+SR=SLB.map(([a,e,q])=>({a,e,q,op:e>=t0,x:G.map(g=>{const tg=Math.ceil(g.a*q/100),dn=cm(g,e);return{tg,dn,pc:g.a?dn/g.a*100:0,sh:Math.max(0,tg-dn)}})})),
+curSlIdx=Math.max(0,SR.map(s=>s.op).lastIndexOf(false)),
+curSl=SR[curSlIdx];
+drWaList=B.map((g,i)=>{
+  const sx=curSl&&curSl.x[i]?curSl.x[i]:{tg:g.a,sh:ub(g)};
+  const tgtLine=curSl?`লক্ষ্য (${lab(curSl.e)} পর্যন্ত ${curSl.q}%): ${n(sx.tg)}`:`লক্ষ্য: ${n(g.a)}`;
+  const shLine=curSl&&!curSl.op&&sx.sh>0?`\nলক্ষ্য থেকে বাকি (ঘাটতি): ${n(sx.sh)}`:'';
+  const msg=`নমস্কার ${g.nm},\nCCC: ${ORG}\nমাস: ${rg}\n\nআপনার কাজের বিবরণ:\nমোট কাজ (Allocated): ${n(g.a)}\n${tgtLine}\nসম্পন্ন (Complete): ${n(g.dn)} (${p(pc(g))})\nবাকি / আনবিল: ${n(ub(g))} (${p(up(g))})${shLine}\n\nঅনুগ্রহ করে বাকি কাজ দ্রুত সম্পন্ন করুন। ধন্যবাদ।`;
+  return {ph:g.ph||'',msg};
+});
 const sc=B.length?`<div class="card dr-summary-white"><div class=li><b style="color:#0f7655;font-size:16px">Monthly Summary</b><small>${rg}</small></div><small>Generated: ${gen}</small>
 <div class=dr-donut-wrap>
   <div class=dr-ring>
@@ -902,12 +922,9 @@ const sc=B.length?`<div class="card dr-summary-white"><div class=li><b style="co
   </div>
 </div>
 <div class="noprint" style="margin:6px 0 8px"><button type=button class="p" style="width:100%" onclick="showDRList=!showDRList;R()">${showDRList?'Hide Reader Wise View':'Reader Wise View'}</button></div>
-${showDRList?`<div class=rlist style="margin-top:6px"><b>রিডার ধরে</b>${B.map(g=>`<div class=rl><div class=li><b>${E(g.nm)}</b><small>${n(g.a)}</small></div><div class="pb s"><i style="width:${Math.min(100,pc(g))}%"></i></div><div class=li><small style="color:#14532d;font-weight:700">Complete ${n(g.dn)} (${p(pc(g))})</small><small style="color:#991b1b;font-weight:700">Unbill ${n(ub(g))} (${p(up(g))})</small></div></div>`).join('')}</div>`:''}
+${showDRList?`<div class=rlist style="margin-top:6px"><b>রিডার ধরে</b>${B.map((g,i)=>`<div class=rl><div class=li><b>${E(g.nm)}</b><small>${n(g.a)}</small></div><div class="pb s"><i style="width:${Math.min(100,pc(g))}%"></i></div><div class=li><small style="color:#14532d;font-weight:700">Complete ${n(g.dn)} (${p(pc(g))})</small><small style="color:#991b1b;font-weight:700">Unbill ${n(ub(g))} (${p(up(g))})</small></div><div class="noprint" style="margin-top:6px"><button type=button onclick="sendReaderWa(${i})" style="width:100%;margin:0;padding:7px 10px;border:0;border-radius:10px;background:#25D366;color:#fff;font-size:12.5px;font-weight:700">📲 Send Message (WhatsApp)</button></div></div>`).join('')}</div>`:''}
 <div class=noprint style="margin-top:8px"><button class=p onclick=pd()>⬇️ PDF সেভ</button><button onclick=sd()>↗️ শেয়ার</button></div></div>`:'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
-const t0=new Date(td.getFullYear(),td.getMonth(),td.getDate()),
-SLB=[[new Date(DYr,DMo-1,20),new Date(DYr,DMo-1,26),25],[new Date(DYr,DMo-1,27),new Date(DYr,DMo,3),50],[new Date(DYr,DMo,4),new Date(DYr,DMo,10),75],[new Date(DYr,DMo,11),new Date(DYr,DMo,17),100]],
-cm=(g,e)=>ds.reduce((s,d)=>d<=e?s+(g.d[dk(d)]||0):s,0),
-SR=SLB.map(([a,e,q])=>({a,e,q,op:e>=t0,x:G.map(g=>{const tg=Math.ceil(g.a*q/100),dn=cm(g,e);return{tg,dn,pc:g.a?dn/g.a*100:0,sh:Math.max(0,tg-dn)}})})),
+const 
 sch=G.length?`<tr class=sh><th class=sc>Schedule</th>${G.map(()=>'<th>Target</th><th>Achieved</th><th>Status</th>').join('')}</tr>`+SR.map(s=>`<tr class=sl><td class=sc>${lab(s.e)}<br>${s.q}%</td>${s.x.map(x=>`<td>${n(x.tg)}</td><td>${n(x.dn)}<br>${p(x.pc)}</td><td>${s.op?'<span class=ip>In progress</span>':x.sh?`<span class=shc>Short ${n(x.sh)}</span>`:'<span class=okc>✓ Met</span>'}</td>`).join('')}</tr>`).join(''):'',
 lg=SLB.map(([a,e,q])=>lab(a)+' – '+lab(e)+' → '+q+'%').join('  ·  '),
 wi=wsl>=0?wsl:Math.max(0,SR.map(s=>s.op).lastIndexOf(false)),ws=SR[wi],
@@ -1340,7 +1357,7 @@ function vManage(){
     <input id=nucc placeholder="CCC Name (CAPS)" autocapitalize="characters" style="text-transform:uppercase" oninput="capUp(this)" onchange="capUp(this)" onblur="capUp(this)" value="${E(eu?(eu.officeName||(eOff&&eOff.officeName)||''):'')}">
     <div class=g2 style="margin-top:4px">
       <label>Office Code (7 Digits)<input id=nuoffc type=text inputmode=numeric maxlength=7 placeholder="e.g. 3212507" oninput="this.value=this.value.replace(/\D/g,'').slice(0,7)" value="${E(eu?(eu.officeCode||(eOff&&eOff.officeCode)||''):'')}"></label>
-      <label>SAP Code (2 Chars CAPS)<input id=nusapc type=text maxlength=2 autocapitalize="characters" style="text-transform:uppercase" placeholder="e.g. A1" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,2)" value="${E(eu?(eu.sapCode||(eOff&&eOff.sapCode)||''):'')}"></label>
+      <label>SAP Code (2 Chars, CAPS/Number)<input id=nusapc type=text maxlength=2 autocapitalize="characters" style="text-transform:uppercase" placeholder="e.g. A1 / AB / 12" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,2)" onchange="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,2)" onblur="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,2)" value="${E(eu?(eu.sapCode||(eOff&&eOff.sapCode)||''):'')}"></label>
     </div>
     ${pmDrop}
     ${eu?`<button class=p id=cubtn onclick=saveCCCAdmin()>Update CCC Admin</button> <button onclick=cancelEditCCC()>Cancel</button>`:`<button class=p id=cubtn onclick=createCCCAdmin()>Create CCC Admin</button>${!isOwn?' <button onclick=cancelEditCCC()>Cancel</button>':''}`}
@@ -1885,7 +1902,10 @@ function mrwGetActive(){
 }
 
 function mrwBuildTable(rep){
-  const rCols=rep.remarkCols||[];
+  const rawCols=rep.remarkCols||[];
+  const spotKey=rawCols.find(c=>/^spot\b/i.test(c))||'Spot Bill';
+  const otherCols=rawCols.filter(c=>!/^spot\b/i.test(c)&&!/^normal$/i.test(c));
+  const rCols=[spotKey,...otherCols,'Total'];
   const rows=(rep.rows||[]).filter(r=>(!mrwFiltDt||r.date===mrwFiltDt)&&(!mrwFiltMr||r.mrId===mrwFiltMr));
   const head=['Date','Reader / MR ID','Start Time','End Time','Duration','Total Bills','AVG Reading/Hrs','Total Units',...rCols];
   const miss=new Set(), dup=new Set();
@@ -1896,6 +1916,12 @@ function mrwBuildTable(rep){
     const durMin=Math.max(0,(r.endMin??0)-(r.startMin??0));
     const bills=r.totalBills||0;
     const avgHr=durMin>0?Number((bills/(durMin/60)).toFixed(1)):null;
+    const remMap=r.remarks||{};
+    const normalVal=Object.entries(remMap).reduce((s,[k,v])=>s+(/^normal$/i.test(k)?(+v||0):0),0);
+    const spotRaw=Object.entries(remMap).reduce((s,[k,v])=>s+(/^spot\b/i.test(k)?(+v||0):0),0);
+    const mergedSpot=spotRaw+normalVal;
+    const otherVals=otherCols.map(c=>(+remMap[c])||0);
+    const dayTotal=mergedSpot+otherVals.reduce((s,v)=>s+v,0);
     return{
       date:r.date,
       mrId:r.mrId,
@@ -1909,7 +1935,7 @@ function mrwBuildTable(rep){
       avgHr:avgHr!=null?avgHr.toFixed(1):'-',
       avgHrNum:avgHr,
       units:r.totalUnits||0,
-      remVals:rCols.map(c=>(r.remarks&&r.remarks[c])||0)
+      remVals:[mergedSpot,...otherVals,dayTotal]
     };
   });
   const totBills=body.reduce((s,r)=>s+r.bills,0);
