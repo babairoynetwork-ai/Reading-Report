@@ -445,6 +445,89 @@ body.dark .hf{background:rgba(12,24,20,0.92);border-top-color:rgba(255,255,255,0
 body{padding-bottom:124px!important}
 @media print{.bnav,.hf{display:none!important}}
 
+
+/* ===== Shutdown Report (T=17, Option A Red Power Off Bolt) ===== */
+.tile-ico{position:relative}
+.sd-tile-badge{
+  position:absolute;top:-5px;right:-6px;background:#ef4444;color:#fff;
+  font-size:9.5px;font-weight:800;padding:2px 5px;border-radius:999px;
+  border:2px solid #fff;line-height:1;box-shadow:0 2px 6px rgba(239,68,68,.4)
+}
+body.dark .sd-tile-badge{border-color:#0c1814}
+.sd-hdr{
+  background:linear-gradient(135deg,#b91c1c,#ef4444);color:#fff;
+  border-radius:14px;padding:12px 14px;display:flex;align-items:center;
+  justify-content:space-between;gap:10px;margin-bottom:10px;
+  box-shadow:0 4px 14px rgba(185,28,28,.24)
+}
+.sd-hdr-l{display:flex;align-items:center;gap:10px}
+.sd-hdr-ico{
+  width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.22);
+  display:grid;place-items:center;flex-shrink:0
+}
+.sd-hdr-ico svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sd-hdr h3{margin:0;font-size:15px;font-weight:800;color:#fff;line-height:1.2}
+.sd-hdr p{margin:2px 0 0;font-size:11.5px;opacity:.92;color:#fff}
+.sd-live-pill{
+  background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);
+  border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800;white-space:nowrap
+}
+.sd-tabs{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:5px;
+  background:rgba(15,23,42,.06);padding:4px;border-radius:12px;margin-bottom:12px
+}
+body.dark .sd-tabs{background:rgba(255,255,255,.08)}
+.sd-tab{
+  border:0!important;background:transparent!important;color:var(--m)!important;
+  padding:8px 4px!important;border-radius:9px!important;font-size:11.5px!important;
+  font-weight:700!important;cursor:pointer;margin:0!important;width:100%!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important;
+  box-shadow:none!important
+}
+.sd-tab.on{background:var(--card,#fff)!important;color:#b91c1c!important;box-shadow:0 2px 8px rgba(0,0,0,.1)!important}
+body.dark .sd-tab.on{background:rgba(255,255,255,.14)!important;color:#fca5a5!important}
+.sd-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.sd-kpi{
+  border:1px solid var(--b,#e2e8f0);border-radius:12px;padding:9px 8px;text-align:center;
+  background:var(--card,#fff)
+}
+.sd-kpi b{display:block;font-size:17px;line-height:1.15}
+.sd-kpi small{font-size:10.5px;color:var(--m)}
+.sd-card{
+  border:1.5px solid #e2e8f0;border-left:4px solid #dc2626;border-radius:12px;
+  padding:10px 11px;margin-bottom:8px;background:var(--card,#fff)
+}
+.sd-card.restored{border-left-color:#15803d;opacity:.95}
+.sd-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.sd-chip{
+  display:inline-block;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700;
+  border:1px solid #cbd5e1;background:transparent;color:var(--t,#0f172a);margin:2px 4px 2px 0;cursor:pointer
+}
+.sd-chip:hover{border-color:#dc2626;color:#dc2626}
+.sd-row-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border:1px solid var(--b,#e2e8f0);border-radius:10px;padding:8px 10px;margin-bottom:6px;
+  cursor:pointer;background:var(--card,#fff)
+}
+.sd-row-item.sel{border:2px solid #b91c1c;background:rgba(220,38,38,.06)}
+.sd-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.sd-tbl th,.sd-tbl td{border:1px solid #000!important;padding:6px 7px;text-align:left;vertical-align:top}
+.sd-tbl th{background:#fee2e2;color:#7f1d1d;font-weight:800;white-space:nowrap}
+body.dark .sd-tbl th{background:#450a0a;color:#fecaca}
+body.dark .sd-tbl td,body.dark .sd-tbl th{border-color:#94a3b8!important}
+.sd-bar-row{display:grid;grid-template-columns:110px 1fr 62px;gap:8px;align-items:center;margin-bottom:6px;font-size:11.5px}
+.sd-bar-bg{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+body.dark .sd-bar-bg{background:rgba(255,255,255,.12)}
+.sd-bar-fill{height:100%;background:linear-gradient(90deg,#b91c1c,#f87171);border-radius:999px}
+.sd-btn-wa{background:#16a34a!important;color:#fff!important;border:0!important}
+.sd-btn-red{background:#dc2626!important;color:#fff!important;border:0!important}
+.sd-btn-xl{background:#0f766e!important;color:#fff!important;border:0!important}
+.sd-lbl{display:block;font-size:12px;font-weight:800;margin:9px 0 4px}
+.sd-step{
+  display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;
+  background:#b91c1c;color:#fff;font-size:10.5px;font-weight:800;margin-right:5px
+}
+
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
@@ -589,11 +672,11 @@ async function loadOffice(id,name,pmUid){
   const doc=await db.collection('offices').doc(OID).get();
   if(doc.exists){
     const data=doc.data();
-    D={readers:data.readers||[],entries:data.entries||{},cyc:data.cyc||{},nwm:data.nwm||{},mrwm:data.mrwm||{},wa:data.wa||{},bk:data.bk||0,cv:data.cv||2};
+    D={readers:data.readers||[],entries:data.entries||{},cyc:data.cyc||{},nwm:data.nwm||{},mrwm:data.mrwm||{},wa:data.wa||{},sdAnchals:data.sdAnchals||[],sdLogs:data.sdLogs||[],bk:data.bk||0,cv:data.cv||2};
     if(data.officeName)ORG=data.officeName;
     if(data.pmUid)O_PM=data.pmUid;
   }else{
-    D={readers:[],entries:{},cyc:{},nwm:{},mrwm:{},wa:{},bk:0,cv:2};
+    D={readers:[],entries:{},cyc:{},nwm:{},mrwm:{},wa:{},sdAnchals:[],sdLogs:[],bk:0,cv:2};
   }
   mig();SYNC_ST='☁️ Synced';
 }
@@ -1541,6 +1624,7 @@ const TL=[['Reader Details',0,'#185fa5','<circle cx="9" cy="8" r="4"/><path d="M
 ['Special Note Wise',9,'#3c3489','<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>'],
 ['MR Wise Daily Report',13,'#00695c','<path d="M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 17h4"/>'],
 ['Consumer Dashboard',16,'#0284c7','<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>'],
+['Shutdown Report',17,'#dc2626','<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/><path d="M3 3l18 18"/>'],
 ['Backup',4,'#444441','<path d="M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6"/>']];
 let homeDiv='';
 function pickHomeDiv(d){homeDiv=d;R()}
@@ -1577,6 +1661,7 @@ function vH(){
   if(isPM){
     tiles=[
       ['Daily Report Div/CCC',10,'#0b5394','<path d="M3 3h18v18H3zM8 17V9M12 17V6M16 17v-5"/>'],
+      ['Shutdown Report',17,'#dc2626','<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/><path d="M3 3l18 18"/>'],
       ['CCC Admin Creation',11,'#5b2c6f','<path d="M12 2a5 5 0 015 5v2H7V7a5 5 0 015-5zM4 9h16v13H4z"/>']
     ];
   }else if(isOwn){
@@ -1585,7 +1670,7 @@ function vH(){
       ['PM &amp; CCC Creation',11,'#5b2c6f','<path d="M12 2a5 5 0 015 5v2H7V7a5 5 0 015-5zM4 9h16v13H4z"/>'],
       ['User Details',12,'#117a65','<path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/>']
     ];
-    tiles=OID?TL.filter(x=>![1,2,3,5,8,9,13,16].includes(x[1])).concat(admTiles):[['Daily Reading Report',6,'#993c1d','<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M12 14v3"/>'],...admTiles];
+    tiles=OID?TL.filter(x=>![1,2,3,5,8,9,13,16].includes(x[1])).concat(admTiles):[['Daily Reading Report',6,'#993c1d','<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M12 14v3"/>'],['Shutdown Report',17,'#dc2626','<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/><path d="M3 3l18 18"/>'],...admTiles];
   }else{
     tiles=TL.filter(x=>![1,2,3,5,8,9,13].includes(x[1]));
   }
@@ -1593,11 +1678,11 @@ function vH(){
   const sw=isOwn&&ALL_OFF.length?`<div class=card style="text-align:left;margin-top:8px">${divCCCBox(homeDiv,'pickHomeDiv',true,'switchOffice')}</div>`:'';
   const hdrHtml=isOwn?'Admin':isPM?'PM<br><small style="font-size:14px;font-weight:400">(Project Manager)</small>':E(ORG);
   const nwWarn=nwDue()?`<div class=mq><span>⚠️ Please Upload Image Verification Pending File</span></div>`:'';
-  const tileSub={0:'Device ID Match',1:'Spot & Manual',2:'Monthly Summary',3:'Visual Summary',4:'Cloud & Local',5:'Month / Reader',6:'Day-wise Tracker',8:'Excel Upload',9:'Admin Synced',10:'Division & CCC Wise',11:'Manage Users',12:'Admin List',13:'AVG Reading/Hrs সহ',16:'Upload Excel'};
-  const tileGrad={0:'#1565c0,#42a5f5',1:'#b45309,#f59e0b',2:'#4527a0,#9575cd',3:'#9d174d,#f472b6',4:'#475569,#94a3b8',5:'#0f766e,#2dd4bf',6:'#b91c1c,#f87171',8:'#2e7d32,#66bb6a',9:'#4527a0,#9575cd',10:'#0b5394,#2575c0',11:'#6d28d9,#a78bfa',12:'#0f766e,#2dd4bf',13:'#00796b,#26a69a',16:'#0284c7,#38bdf8'};
+  const tileSub={0:'Device ID Match',1:'Spot & Manual',2:'Monthly Summary',3:'Visual Summary',4:'Cloud & Local',5:'Month / Reader',6:'Day-wise Tracker',8:'Excel Upload',9:'Admin Synced',10:'Division & CCC Wise',11:'Manage Users',12:'Admin List',13:'AVG Reading/Hrs সহ',16:'Upload Excel',17:'Power Off Log'};
+  const tileGrad={0:'#1565c0,#42a5f5',1:'#b45309,#f59e0b',2:'#4527a0,#9575cd',3:'#9d174d,#f472b6',4:'#475569,#94a3b8',5:'#0f766e,#2dd4bf',6:'#b91c1c,#f87171',8:'#2e7d32,#66bb6a',9:'#4527a0,#9575cd',10:'#0b5394,#2575c0',11:'#6d28d9,#a78bfa',12:'#0f766e,#2dd4bf',13:'#00796b,#26a69a',16:'#0284c7,#38bdf8',17:'#b91c1c,#ef4444'};
   return `<div class=ubadge><span style="display:inline-flex;align-items:center;font-weight:700"><span class=dot-live></span>${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center;gap:4px">${thmBtnHtml()}${CS_BTN}<span id=syncst style="margin-right:4px;font-size:12px;color:var(--m)">${SYNC_ST}</span><button class=pill-logout onclick="doLogout()">Logout</button></span></div>${nwWarn}
   <div class="hero hero-logo"><div class=pace-logo-wrap><img src="${PACE_LOGO}" alt="PACE Logo"></div><div class=hero-txt><div class=org>${hdrHtml}</div><h2>Reader Bill Tracker</h2></div><div aria-hidden="true"></div></div>${!isOwn&&!isPM?homeDonutCard():''}${sw}
-  <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;showDRList=false;drTab='div';drDiv='';drCDiv='';drCId='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${tileSub[i]||''}</small></button>`).join('')}</div>
+  <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;showDRList=false;drTab='div';drDiv='';drCDiv='';drCId='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})">${i===17&&sdActiveBadgeCount()>0?`<span class=sd-tile-badge>${sdActiveBadgeCount()} ON</span>`:''}<svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${tileSub[i]||''}</small></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
   <div class=hf><div class=hf-inner><span>Version 35 (Cloud)</span><span id=hdt>${fmtDT()}</span></div></div>`;
 }
@@ -2426,6 +2511,541 @@ function vAuth(){
   return `<div class="card auth-box"><h3>Connection Error</h3><p class=w>${E(AUTH_ERR)}</p><button class=p onclick="location.reload()">Retry</button> <button onclick=doLogout()>Logout</button></div>`;
 }
 
+
+/* ===== Shutdown Report (T=17) ===== */
+let sdTab='active', sdSelAnchal='', sdEditLogId='', sdEditAnchalId='', sdEditVilId='';
+let sdFiltCCC='', sdFiltAnchal='', sdFiltStatus='all', sdFiltFrom='', sdFiltTo='';
+let sdForm={anchalId:'',villageId:'',reader:'',reason:'',offTime:'',onTime:'',date:''};
+const SD_ICON='<svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/><path d="M3 3l18 18"/></svg>';
+const SD_REASONS=['Line Fault','Scheduled Shutdown','Transformer Issue','Tree Branch / Storm','Load Shedding','Maintenance'];
+
+function sdToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function sdNowTime(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function sdUid(p){return p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6)}
+function sdIsSup(){return !!(UP&&(UP.role==='owner'||UP.role==='pm'))}
+function sdVisibleOffices(){
+  if(!UP)return [];
+  if(UP.role==='owner')return ALL_OFF||[];
+  if(UP.role==='pm')return (ALL_OFF||[]).filter(o=>o.pmUid===CU.uid);
+  return [];
+}
+function sdDurMins(offT,onT,dateStr){
+  if(!offT)return 0;
+  const [oh,om]=offT.split(':').map(Number);
+  if(isNaN(oh)||isNaN(om))return 0;
+  let endH,endM;
+  if(onT){
+    const p=onT.split(':').map(Number);
+    if(isNaN(p[0])||isNaN(p[1]))return 0;
+    endH=p[0];endM=p[1];
+  }else{
+    if(dateStr&&dateStr!==sdToday())return 0;
+    const n=new Date();endH=n.getHours();endM=n.getMinutes();
+  }
+  let diff=(endH*60+endM)-(oh*60+om);
+  if(diff<0)diff+=1440;
+  return diff;
+}
+function sdFmtDur(m){
+  if(!m||m<=0)return '0m';
+  const h=Math.floor(m/60),r=m%60;
+  return h>0?(r>0?`${h}h ${r}m`:`${h}h`):`${r}m`;
+}
+function sdEnsure(){
+  if(!Array.isArray(D.sdAnchals))D.sdAnchals=[];
+  if(!Array.isArray(D.sdLogs))D.sdLogs=[];
+}
+function sdActiveBadgeCount(){
+  try{
+    if(sdIsSup()){
+      return sdVisibleOffices().reduce((s,o)=>s+((o.sdLogs||[]).filter(l=>!l.onTime).length),0);
+    }
+    return ((D&&D.sdLogs)||[]).filter(l=>!l.onTime).length;
+  }catch{return 0}
+}
+function sdGetNames(anchals,log){
+  const a=(anchals||[]).find(x=>x.id===log.anchalId);
+  const v=a?(a.villages||[]).find(x=>x.id===log.villageId):null;
+  return {anchal:(a&&a.name)||log.anchalName||'—',village:(v&&v.name)||log.villageName||'—'};
+}
+function sdSetTab(t){
+  sdTab=t;
+  if(t==='entry'&&!sdEditLogId){
+    sdForm={anchalId:sdForm.anchalId||'',villageId:sdForm.villageId||'',reader:'',reason:'',offTime:sdNowTime(),onTime:'',date:sdToday()};
+  }
+  R();
+}
+function sdSyncFormFromDom(){
+  const g=id=>{const el=document.getElementById(id);return el?el.value:''};
+  sdForm.anchalId=g('sdFAnchal');
+  sdForm.villageId=g('sdFVil');
+  sdForm.reader=g('sdFReader');
+  sdForm.reason=g('sdFReason');
+  sdForm.offTime=g('sdFOff');
+  sdForm.onTime=g('sdFOn');
+  sdForm.date=g('sdFDate');
+}
+function sdPickFormAnchal(){
+  sdSyncFormFromDom();
+  sdForm.villageId='';
+  R();
+}
+function sdSetReason(r){
+  sdSyncFormFromDom();
+  sdForm.reason=r;
+  const el=document.getElementById('sdFReason');if(el)el.value=r;
+}
+function sdUpdLiveDur(){
+  const offEl=document.getElementById('sdFOff'),onEl=document.getElementById('sdFOn'),dtEl=document.getElementById('sdFDate'),out=document.getElementById('sdDurBox');
+  if(!out||!offEl)return;
+  const off=offEl.value,on=onEl?onEl.value:'',dt=dtEl?dtEl.value:sdToday();
+  if(!off){out.textContent='—';return}
+  const m=sdDurMins(off,on,dt);
+  out.textContent=on?`${sdFmtDur(m)} (Restored)`:`${sdFmtDur(m)} (Running now)`;
+}
+function sdSaveLog(){
+  sdEnsure();
+  sdSyncFormFromDom();
+  if(!sdForm.anchalId)return appAlert('Please select an Anchal (অঞ্চল).');
+  if(!sdForm.villageId)return appAlert('Please select a Village (গ্রাম).');
+  if(!sdForm.reader.trim())return appAlert('Please select or enter a Reader name.');
+  if(!sdForm.offTime)return appAlert('Please enter Power Off Time.');
+  if(!sdForm.date)return appAlert('Please select Date.');
+  const nm=sdGetNames(D.sdAnchals,sdForm);
+  if(sdEditLogId){
+    const idx=D.sdLogs.findIndex(x=>x.id===sdEditLogId);
+    if(idx>=0){
+      D.sdLogs[idx]={...D.sdLogs[idx],...sdForm,reader:sdForm.reader.trim(),reason:sdForm.reason.trim()||'Unspecified',anchalName:nm.anchal,villageName:nm.village,updatedAt:new Date().toISOString()};
+    }
+    sdEditLogId='';
+  }else{
+    D.sdLogs.unshift({
+      id:sdUid('sd'),
+      anchalId:sdForm.anchalId,villageId:sdForm.villageId,
+      anchalName:nm.anchal,villageName:nm.village,
+      reader:sdForm.reader.trim(),
+      reason:sdForm.reason.trim()||'Unspecified',
+      offTime:sdForm.offTime,onTime:sdForm.onTime||'',
+      date:sdForm.date,createdAt:new Date().toISOString()
+    });
+  }
+  save();
+  sdForm={anchalId:'',villageId:'',reader:'',reason:'',offTime:'',onTime:'',date:sdToday()};
+  sdTab='active';
+  R();
+}
+function sdStartEditLog(id){
+  sdEnsure();
+  const l=D.sdLogs.find(x=>x.id===id);if(!l)return;
+  sdEditLogId=id;
+  sdForm={anchalId:l.anchalId||'',villageId:l.villageId||'',reader:l.reader||'',reason:l.reason||'',offTime:l.offTime||'',onTime:l.onTime||'',date:l.date||sdToday()};
+  sdTab='entry';
+  R();
+}
+function sdCancelEditLog(){
+  sdEditLogId='';
+  sdForm={anchalId:'',villageId:'',reader:'',reason:'',offTime:'',onTime:'',date:sdToday()};
+  sdTab='active';
+  R();
+}
+function sdPowerOnNow(id){
+  sdEnsure();
+  const l=D.sdLogs.find(x=>x.id===id);if(!l)return;
+  l.onTime=sdNowTime();
+  l.updatedAt=new Date().toISOString();
+  save();R();
+}
+function sdDeleteLog(id){
+  sdEnsure();
+  appConfirm('Delete this Shutdown Report entry?',()=>{
+    D.sdLogs=D.sdLogs.filter(x=>x.id!==id);
+    save();R();
+  });
+}
+
+/* Anchal & Village CRUD */
+function sdAddAnchal(){
+  sdEnsure();
+  const el=document.getElementById('sdNewAnchal');
+  const nm=(el?el.value:'').trim();
+  if(!nm)return appAlert('Please enter Anchal name.');
+  const a={id:sdUid('a'),name:nm,villages:[]};
+  D.sdAnchals.push(a);
+  sdSelAnchal=a.id;
+  save();R();
+}
+function sdSaveAnchalEdit(id){
+  sdEnsure();
+  const el=document.getElementById('sdEditAnchalInp');
+  const nm=(el?el.value:'').trim();
+  if(!nm)return appAlert('Anchal name cannot be empty.');
+  const a=D.sdAnchals.find(x=>x.id===id);
+  if(a){a.name=nm;D.sdLogs.forEach(l=>{if(l.anchalId===id)l.anchalName=nm});}
+  sdEditAnchalId='';
+  save();R();
+}
+function sdDeleteAnchal(id){
+  sdEnsure();
+  const a=D.sdAnchals.find(x=>x.id===id);if(!a)return;
+  appConfirm(`Delete Anchal "${a.name}" and its ${(a.villages||[]).length} village(s)? Existing report history stays intact.`,()=>{
+    D.sdAnchals=D.sdAnchals.filter(x=>x.id!==id);
+    if(sdSelAnchal===id)sdSelAnchal=(D.sdAnchals[0]&&D.sdAnchals[0].id)||'';
+    save();R();
+  });
+}
+function sdAddVillage(){
+  sdEnsure();
+  if(!sdSelAnchal)return appAlert('Select an Anchal first.');
+  const a=D.sdAnchals.find(x=>x.id===sdSelAnchal);if(!a)return;
+  const el=document.getElementById('sdNewVil');
+  const nm=(el?el.value:'').trim();
+  if(!nm)return appAlert('Please enter Village name.');
+  if(!Array.isArray(a.villages))a.villages=[];
+  a.villages.push({id:sdUid('v'),name:nm});
+  save();R();
+}
+function sdSaveVilEdit(aid,vid){
+  sdEnsure();
+  const el=document.getElementById('sdEditVilInp');
+  const nm=(el?el.value:'').trim();
+  if(!nm)return appAlert('Village name cannot be empty.');
+  const a=D.sdAnchals.find(x=>x.id===aid);
+  const v=a&&(a.villages||[]).find(x=>x.id===vid);
+  if(v){v.name=nm;D.sdLogs.forEach(l=>{if(l.villageId===vid)l.villageName=nm});}
+  sdEditVilId='';
+  save();R();
+}
+function sdDeleteVil(aid,vid){
+  sdEnsure();
+  const a=D.sdAnchals.find(x=>x.id===aid);if(!a)return;
+  const v=(a.villages||[]).find(x=>x.id===vid);if(!v)return;
+  appConfirm(`Delete Village "${v.name}"? Existing report history stays intact.`,()=>{
+    a.villages=(a.villages||[]).filter(x=>x.id!==vid);
+    save();R();
+  });
+}
+
+/* Report Aggregation (CCC vs PM/Admin Read-Only) */
+function sdGetDataset(){
+  if(sdIsSup()){
+    const offs=sdVisibleOffices();
+    const selOffs=sdFiltCCC?offs.filter(o=>o.id===sdFiltCCC):offs;
+    const rows=[],anchalMap={};
+    selOffs.forEach(o=>{
+      const oName=o.officeName||o.id;
+      const anchs=o.sdAnchals||[];
+      anchs.forEach(a=>{anchalMap[a.name]=(anchalMap[a.name]||0)+1});
+      (o.sdLogs||[]).forEach(l=>{
+        const nm=sdGetNames(anchs,l);
+        rows.push({...l,cccId:o.id,cccName:oName,anchalName:nm.anchal,villageName:nm.village});
+      });
+    });
+    rows.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.offTime||'').localeCompare(a.offTime||''));
+    return {offs,rows,anchalNames:Object.keys(anchalMap).sort(),readOnly:true};
+  }
+  sdEnsure();
+  const rows=D.sdLogs.map(l=>{
+    const nm=sdGetNames(D.sdAnchals,l);
+    return {...l,cccId:OID,cccName:ORG,anchalName:nm.anchal,villageName:nm.village};
+  });
+  rows.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.offTime||'').localeCompare(a.offTime||''));
+  return {offs:[],rows,anchalNames:D.sdAnchals.map(a=>a.name).sort(),readOnly:false};
+}
+function sdFilteredRows(allRows){
+  return allRows.filter(l=>{
+    if(sdFiltAnchal&&l.anchalName!==sdFiltAnchal)return false;
+    if(sdFiltStatus==='active'&&l.onTime)return false;
+    if(sdFiltStatus==='restored'&&!l.onTime)return false;
+    if(sdFiltFrom&&(l.date||'')<sdFiltFrom)return false;
+    if(sdFiltTo&&(l.date||'')>sdFiltTo)return false;
+    return true;
+  });
+}
+function sdShareWaSingle(log){
+  const dur=sdFmtDur(sdDurMins(log.offTime,log.onTime,log.date));
+  const st=log.onTime?`Restored (${log.onTime})`:'POWER OFF (Ongoing)';
+  const msg=`*Power Off / Shutdown Alert*\nCCC: ${log.cccName||ORG}\nDate: ${log.date}\nAnchal: ${log.anchalName}\nVillage: ${log.villageName}\nReader: ${log.reader}\nOff Time: ${log.offTime}\nOn Time: ${log.onTime||'Pending'}\nDuration: ${dur}\nStatus: ${st}\nReason: ${log.reason}`;
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+function sdShareWaById(id){
+  const ds=sdGetDataset();
+  const l=ds.rows.find(x=>x.id===id);
+  if(l)sdShareWaSingle(l);
+}
+function sdShareWaReport(){
+  const ds=sdGetDataset();
+  const rows=sdFilteredRows(ds.rows);
+  if(!rows.length)return appAlert('No shutdown entries to share.');
+  const act=rows.filter(r=>!r.onTime).length;
+  const totM=rows.reduce((s,r)=>s+sdDurMins(r.offTime,r.onTime,r.date),0);
+  const title=ds.readOnly?(sdFiltCCC?((ds.offs.find(o=>o.id===sdFiltCCC)||{}).officeName||'Selected CCC'):'All CCCs'):ORG;
+  const lines=rows.slice(0,25).map((r,i)=>`${i+1}. ${r.date} | ${r.anchalName} - ${r.villageName} | ${r.offTime}→${r.onTime||'ONGOING'} (${sdFmtDur(sdDurMins(r.offTime,r.onTime,r.date))}) | ${r.reader} | ${r.reason}`);
+  const msg=`*Shutdown Report (${title})*\nTotal: ${rows.length} | Active: ${act} | Downtime: ${sdFmtDur(totM)}\n\n`+lines.join('\n')+(rows.length>25?`\n...and ${rows.length-25} more`:'');
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+function sdExportExcel(){
+  const ds=sdGetDataset();
+  const rows=sdFilteredRows(ds.rows);
+  if(!rows.length)return appAlert('No shutdown entries to export.');
+  const hdr=ds.readOnly
+    ?['Sl','CCC','Date','Anchal','Village','Reader','Off Time','On Time','Duration','Status','Reason']
+    :['Sl','Date','Anchal','Village','Reader','Off Time','On Time','Duration','Status','Reason'];
+  const aoa=[
+    ['Shutdown Report - '+(ds.readOnly?'PM/Admin View':ORG)],
+    ['Generated: '+new Date().toLocaleString('en-IN')],
+    hdr
+  ];
+  rows.forEach((r,i)=>{
+    const dur=sdFmtDur(sdDurMins(r.offTime,r.onTime,r.date));
+    const st=r.onTime?'Restored':'Active';
+    aoa.push(ds.readOnly
+      ?[i+1,r.cccName,r.date,r.anchalName,r.villageName,r.reader,r.offTime,r.onTime||'',dur,st,r.reason]
+      :[i+1,r.date,r.anchalName,r.villageName,r.reader,r.offTime,r.onTime||'',dur,st,r.reason]);
+  });
+  const ws=ds.readOnly?[6,20,12,16,18,16,10,10,11,10,24]:[6,12,16,18,16,10,10,11,10,24];
+  try{
+    const f=xbook('Shutdown Report',aoa,ws,2);
+    const nm=`Shutdown-Report-${sdToday()}.xlsx`;
+    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nm;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),9e3);
+  }catch(e){
+    const csv='\uFEFF'+aoa.map(row=>row.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+    const b=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`Shutdown-Report-${sdToday()}.csv`;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),9e3);
+  }
+}
+function sdPrintReport(){
+  const ds=sdGetDataset();
+  const rows=sdFilteredRows(ds.rows);
+  if(!rows.length)return appAlert('No shutdown entries to print.');
+  const title=ds.readOnly?(sdFiltCCC?((ds.offs.find(o=>o.id===sdFiltCCC)||{}).officeName||'Selected CCC'):'All CCCs'):ORG;
+  const act=rows.filter(r=>!r.onTime).length;
+  const totM=rows.reduce((s,r)=>s+sdDurMins(r.offTime,r.onTime,r.date),0);
+  const w=window.open('','_blank');
+  if(!w)return window.print();
+  const trs=rows.map((r,i)=>`<tr><td>${i+1}</td>${ds.readOnly?`<td>${E(r.cccName)}</td>`:''}<td>${E(r.date)}</td><td>${E(r.anchalName)}</td><td>${E(r.villageName)}</td><td>${E(r.reader)}</td><td>${E(r.offTime)}</td><td>${E(r.onTime||'—')}</td><td>${sdFmtDur(sdDurMins(r.offTime,r.onTime,r.date))}</td><td>${r.onTime?'Restored':'ACTIVE'}</td><td>${E(r.reason)}</td></tr>`).join('');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Shutdown Report - ${E(title)}</title><style>body{font-family:system-ui,Arial,sans-serif;padding:16px;color:#000}h2{margin:0 0 4px}p{margin:0 0 12px;font-size:12px}table{width:100%;border-collapse:collapse;font-size:11.5px}th,td{border:1px solid #000;padding:6px 7px;text-align:left}th{background:#fee2e2;color:#7f1d1d}</style></head><body><h2>Power Off / Shutdown Report — ${E(title)}</h2><p>Total: ${rows.length} | Active Now: ${act} | Total Downtime: ${sdFmtDur(totM)} | Printed: ${new Date().toLocaleString('en-IN')}</p><table><thead><tr><th>Sl</th>${ds.readOnly?'<th>CCC</th>':''}<th>Date</th><th>Anchal</th><th>Village</th><th>Reader</th><th>Off</th><th>On</th><th>Duration</th><th>Status</th><th>Reason</th></tr></thead><tbody>${trs}</tbody></table></body></html>`);
+  w.document.close();w.focus();setTimeout(()=>w.print(),300);
+}
+
+function sdRenderReportSection(ds){
+  const rows=sdFilteredRows(ds.rows);
+  const activeCount=rows.filter(r=>!r.onTime).length;
+  const totalMins=rows.reduce((s,r)=>s+sdDurMins(r.offTime,r.onTime,r.date),0);
+  const byAnchal={};
+  rows.forEach(r=>{byAnchal[r.anchalName]=(byAnchal[r.anchalName]||0)+sdDurMins(r.offTime,r.onTime,r.date)});
+  const aPairs=Object.entries(byAnchal).sort((a,b)=>b[1]-a[1]);
+  const maxM=aPairs.length?Math.max(...aPairs.map(x=>x[1]),1):1;
+
+  const cccFilter=ds.readOnly?`<div><label class=sd-lbl style="margin-top:0">CCC Office</label><select onchange="sdFiltCCC=this.value;sdFiltAnchal='';R()"><option value="">All CCCs (${ds.offs.length})</option>${ds.offs.map(o=>`<option value="${E(o.id)}" ${sdFiltCCC===o.id?'selected':''}>${E(o.officeName||o.id)}</option>`).join('')}</select></div>`:'';
+  return `
+  <div class=sd-kpis>
+    <div class=sd-kpi><b style="color:#0f172a">${rows.length}</b><small>Total Logs</small></div>
+    <div class=sd-kpi><b style="color:#dc2626">${activeCount}</b><small>Active Now</small></div>
+    <div class=sd-kpi><b style="color:#b45309">${sdFmtDur(totalMins)}</b><small>Total Downtime</small></div>
+  </div>
+  <div class=card style="margin-top:0">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px">
+      ${cccFilter}
+      <div><label class=sd-lbl style="margin-top:0">Anchal</label><select onchange="sdFiltAnchal=this.value;R()"><option value="">All Anchals</option>${ds.anchalNames.map(n=>`<option value="${E(n)}" ${sdFiltAnchal===n?'selected':''}>${E(n)}</option>`).join('')}</select></div>
+      <div><label class=sd-lbl style="margin-top:0">Status</label><select onchange="sdFiltStatus=this.value;R()"><option value="all" ${sdFiltStatus==='all'?'selected':''}>All</option><option value="active" ${sdFiltStatus==='active'?'selected':''}>Active Only</option><option value="restored" ${sdFiltStatus==='restored'?'selected':''}>Restored Only</option></select></div>
+      <div><label class=sd-lbl style="margin-top:0">From Date</label><input type=date value="${E(sdFiltFrom)}" onchange="sdFiltFrom=this.value;R()"></div>
+      <div><label class=sd-lbl style="margin-top:0">To Date</label><input type=date value="${E(sdFiltTo)}" onchange="sdFiltTo=this.value;R()"></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+      <button type=button onclick="sdPrintReport()">🖨️ PDF / Print</button>
+      <button type=button class=sd-btn-xl onclick="sdExportExcel()">📊 Excel / CSV</button>
+      <button type=button class=sd-btn-wa onclick="sdShareWaReport()">📲 WhatsApp</button>
+      ${(sdFiltCCC||sdFiltAnchal||sdFiltStatus!=='all'||sdFiltFrom||sdFiltTo)?`<button type=button onclick="sdFiltCCC='';sdFiltAnchal='';sdFiltStatus='all';sdFiltFrom='';sdFiltTo='';R()">Reset</button>`:''}
+    </div>
+  </div>
+  ${aPairs.length?`<div class=card><b>Anchal Wise Downtime</b><div style="margin-top:8px">${aPairs.map(([nm,m])=>`<div class=sd-bar-row><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${E(nm)}</span><div class=sd-bar-bg><div class=sd-bar-fill style="width:${Math.round(m/maxM*100)}%"></div></div><b style="text-align:right">${sdFmtDur(m)}</b></div>`).join('')}</div></div>`:''}
+  <div class=card>
+    <b>Shutdown Report Table (${rows.length})</b>
+    ${rows.length?`<div class=tw style="margin-top:8px"><table class=sd-tbl><thead><tr><th>Sl</th>${ds.readOnly?'<th>CCC</th>':''}<th>Date</th><th>Anchal</th><th>Village</th><th>Reader</th><th>Off</th><th>On</th><th>Duration</th><th>Status</th><th>Reason</th>${!ds.readOnly?'<th>Action</th>':''}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td>${ds.readOnly?`<td>${E(r.cccName)}</td>`:''}<td style="white-space:nowrap">${E(r.date)}</td><td>${E(r.anchalName)}</td><td>${E(r.villageName)}</td><td>${E(r.reader)}</td><td>${E(r.offTime)}</td><td>${E(r.onTime||'—')}</td><td style="white-space:nowrap">${sdFmtDur(sdDurMins(r.offTime,r.onTime,r.date))}</td><td>${r.onTime?'<b style="color:#15803d">Restored</b>':'<b style="color:#dc2626">ACTIVE</b>'}</td><td>${E(r.reason)}</td>${!ds.readOnly?`<td style="white-space:nowrap"><button type=button style="padding:3px 7px;font-size:11px;margin:0 2px 0 0" onclick="sdStartEditLog('${E(r.id)}')">Edit</button><button type=button class=sd-btn-wa style="padding:3px 7px;font-size:11px;margin:0" onclick="sdShareWaById('${E(r.id)}')">WA</button></td>`:''}</tr>`).join('')}</tbody></table></div>`:`<p style="color:var(--m);font-size:13px;margin:8px 0 0">No shutdown entries match the selected filter.</p>`}
+  </div>`;
+}
+
+function vShutdown(){
+  const ds=sdGetDataset();
+  const activeAll=ds.rows.filter(r=>!r.onTime);
+
+  // PM / Admin -> Strictly Read-Only Report View
+  if(ds.readOnly){
+    return `
+    <div class=sd-hdr>
+      <div class=sd-hdr-l><div class=sd-hdr-ico>${SD_ICON}</div><div><h3>Shutdown Report</h3><p>👁️ View Only — ${UP.role==='owner'?'Admin':'Project Manager'}</p></div></div>
+      <span class=sd-live-pill>● ${activeAll.length} Active</span>
+    </div>
+    ${activeAll.length?`<div class=card><b style="color:#b91c1c">🔴 Currently Power Off (${activeAll.length})</b><div style="margin-top:8px">${activeAll.map(r=>`<div class=sd-card><div class=sd-card-top><div><b>${E(r.villageName)}</b> <small style="color:var(--m)">(${E(r.anchalName)} • ${E(r.cccName)})</small><div style="font-size:12px;margin-top:3px">Off: <b>${E(r.offTime)}</b> (${E(r.date)}) • Reader: ${E(r.reader)}<br>Reason: ${E(r.reason)}</div></div><b style="color:#dc2626;white-space:nowrap">${sdFmtDur(sdDurMins(r.offTime,r.onTime,r.date))}</b></div></div>`).join('')}</div></div>`:''}
+    ${sdRenderReportSection(ds)}`;
+  }
+
+  // CCC Admin -> Full 4-Tab Interactive Module
+  sdEnsure();
+  if(!sdSelAnchal&&D.sdAnchals.length)sdSelAnchal=D.sdAnchals[0].id;
+  const activeRows=D.sdLogs.filter(l=>!l.onTime).map(l=>({...l,...sdGetNames(D.sdAnchals,l),cccName:ORG}));
+  const todayRestored=D.sdLogs.filter(l=>l.onTime&&l.date===sdToday()).map(l=>({...l,...sdGetNames(D.sdAnchals,l),cccName:ORG}));
+
+  let body='';
+  if(sdTab==='active'){
+    body=`
+    <div class=card>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+        <b style="color:#b91c1c">🔴 Active Power Off (${activeRows.length})</b>
+        <button type=button class=sd-btn-red style="padding:6px 11px;font-size:12px;margin:0" onclick="sdEditLogId='';sdSetTab('entry')">+ Log Power Off</button>
+      </div>
+      ${activeRows.length?activeRows.map(r=>`
+        <div class=sd-card>
+          <div class=sd-card-top>
+            <div>
+              <b>${E(r.villageName)}</b> <small style="color:var(--m)">(${E(r.anchalName)})</small>
+              <div style="font-size:12px;margin-top:3px">Reader: <b>${E(r.reader)}</b> • Date: ${E(r.date)}<br>Off Time: <b>${E(r.offTime)}</b> • Reason: ${E(r.reason)}</div>
+            </div>
+            <b style="color:#dc2626;white-space:nowrap">${sdFmtDur(sdDurMins(r.offTime,r.onTime,r.date))}</b>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+            <button type=button class=p style="padding:5px 10px;font-size:11.5px;margin:0" onclick="sdPowerOnNow('${E(r.id)}')">⚡ Power On (Now)</button>
+            <button type=button style="padding:5px 10px;font-size:11.5px;margin:0" onclick="sdStartEditLog('${E(r.id)}')">✏️ Edit / Time</button>
+            <button type=button class=sd-btn-wa style="padding:5px 10px;font-size:11.5px;margin:0" onclick="sdShareWaById('${E(r.id)}')">📲 WA</button>
+            <button type=button style="padding:5px 10px;font-size:11.5px;margin:0;color:#dc2626" onclick="sdDeleteLog('${E(r.id)}')">Delete</button>
+          </div>
+        </div>`).join(''):`<p style="color:var(--m);font-size:13px;margin:6px 0">No active power off right now. ✅</p>`}
+    </div>
+    <div class=card>
+      <b style="color:#15803d">✅ Restored Today (${todayRestored.length})</b>
+      ${todayRestored.length?`<div style="margin-top:8px">${todayRestored.map(r=>`
+        <div class="sd-card restored">
+          <div class=sd-card-top>
+            <div><b>${E(r.villageName)}</b> <small style="color:var(--m)">(${E(r.anchalName)})</small><div style="font-size:12px;margin-top:2px">${E(r.offTime)} → <b>${E(r.onTime)}</b> • ${E(r.reader)} • ${E(r.reason)}</div></div>
+            <b style="color:#15803d;white-space:nowrap">${sdFmtDur(sdDurMins(r.offTime,r.onTime,r.date))}</b>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:6px">
+            <button type=button style="padding:4px 9px;font-size:11px;margin:0" onclick="sdStartEditLog('${E(r.id)}')">✏️ Edit</button>
+            <button type=button class=sd-btn-wa style="padding:4px 9px;font-size:11px;margin:0" onclick="sdShareWaById('${E(r.id)}')">📲 WA</button>
+          </div>
+        </div>`).join('')}</div>`:`<p style="color:var(--m);font-size:12.5px;margin:6px 0 0">No restored logs recorded for today yet.</p>`}
+    </div>`;
+  }else if(sdTab==='entry'){
+    const selA=D.sdAnchals.find(x=>x.id===sdForm.anchalId);
+    const vils=selA?(selA.villages||[]):[];
+    const readers=(D.readers||[]).map(r=>typeof r==='string'?r:(r.name||'')).filter(Boolean);
+    const dPrev=sdForm.offTime?`${sdFmtDur(sdDurMins(sdForm.offTime,sdForm.onTime,sdForm.date||sdToday()))} (${sdForm.onTime?'Restored':'Running now'})`:'—';
+    body=`
+    <div class=card>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <b>${sdEditLogId?'✏️ Edit Power Off Entry':'➕ Manual Power Off Entry'}</b>
+        ${sdEditLogId?`<button type=button style="padding:4px 9px;font-size:11px;margin:0" onclick="sdCancelEditLog()">Cancel</button>`:''}
+      </div>
+      ${!D.sdAnchals.length?`<div style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:10px;padding:8px 10px;font-size:12px;margin:8px 0">আগে <b>Anchal</b> ট্যাবে গিয়ে আপনার অঞ্চল ও গ্রামগুলো যোগ করুন। <button type=button style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="sdSetTab('anchal')">Go to Anchal</button></div>`:''}
+
+      <label class=sd-lbl><span class=sd-step>1</span>অঞ্চল (Anchal)</label>
+      <select id=sdFAnchal onchange="sdPickFormAnchal()">
+        <option value="">-- Select Anchal --</option>
+        ${D.sdAnchals.map(a=>`<option value="${E(a.id)}" ${sdForm.anchalId===a.id?'selected':''}>${E(a.name)}</option>`).join('')}
+      </select>
+
+      <label class=sd-lbl><span class=sd-step>2</span>গ্রাম (Village)</label>
+      <select id=sdFVil onchange="sdSyncFormFromDom()">
+        <option value="">-- Select Village --</option>
+        ${vils.map(v=>`<option value="${E(v.id)}" ${sdForm.villageId===v.id?'selected':''}>${E(v.name)}</option>`).join('')}
+      </select>
+
+      <label class=sd-lbl><span class=sd-step>3</span>রিডার (Reader)</label>
+      <input id=sdFReader list=sdReaderList value="${E(sdForm.reader)}" placeholder="Select or type reader name" oninput="sdSyncFormFromDom()">
+      <datalist id=sdReaderList>${readers.map(n=>`<option value="${E(n)}">`).join('')}</datalist>
+
+      <label class=sd-lbl><span class=sd-step>4</span>কারণ / ছোট ডেসক্রিপশন (Reason)</label>
+      <input id=sdFReason value="${E(sdForm.reason)}" placeholder="e.g. Line fault, transformer trip..." oninput="sdSyncFormFromDom()">
+      <div style="margin-top:5px">${SD_REASONS.map(r=>`<button type=button class=sd-chip onclick="sdSetReason('${r}')">${r}</button>`).join('')}</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <label class=sd-lbl><span class=sd-step>5</span>পাওয়ার বন্ধের সময় (Off Time)</label>
+          <input id=sdFOff type=time value="${E(sdForm.offTime)}" oninput="sdUpdLiveDur()" onchange="sdUpdLiveDur()">
+        </div>
+        <div>
+          <label class=sd-lbl><span class=sd-step>6</span>পাওয়ার চালুর সময় (On Time)</label>
+          <input id=sdFOn type=time value="${E(sdForm.onTime)}" oninput="sdUpdLiveDur()" onchange="sdUpdLiveDur()">
+          <small style="color:var(--m);font-size:10.5px">ফাঁকা রাখলে Active দেখাবে</small>
+        </div>
+      </div>
+
+      <label class=sd-lbl><span class=sd-step>7</span>তারিখ (Date)</label>
+      <input id=sdFDate type=date value="${E(sdForm.date||sdToday())}" onchange="sdUpdLiveDur()">
+
+      <div style="margin-top:10px;padding:9px 11px;border-radius:10px;background:rgba(185,28,28,.07);border:1px solid rgba(220,38,38,.25);font-size:12.5px">
+        ⏱️ Duration: <b id=sdDurBox>${dPrev}</b>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button type=button class=sd-btn-red style="flex:1" onclick="sdSaveLog()">${sdEditLogId?'💾 Update Entry':'💾 Save Power Off Entry'}</button>
+      </div>
+    </div>`;
+  }else if(sdTab==='anchal'){
+    const curA=D.sdAnchals.find(x=>x.id===sdSelAnchal)||null;
+    body=`
+    <div class=card>
+      <b>১. অঞ্চল (Anchal) তালিকা (${D.sdAnchals.length})</b>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <input id=sdNewAnchal placeholder="New Anchal name..." style="flex:1">
+        <button type=button class=p style="margin:0;white-space:nowrap" onclick="sdAddAnchal()">+ Add</button>
+      </div>
+      <div style="margin-top:10px">
+        ${D.sdAnchals.length?D.sdAnchals.map(a=>{
+          if(sdEditAnchalId===a.id){
+            return `<div class="sd-row-item sel" style="cursor:default"><input id=sdEditAnchalInp value="${E(a.name)}" style="flex:1"><button type=button class=p style="padding:5px 9px;font-size:11.5px;margin:0" onclick="sdSaveAnchalEdit('${E(a.id)}')">Save</button><button type=button style="padding:5px 8px;font-size:11.5px;margin:0" onclick="sdEditAnchalId='';R()">✕</button></div>`;
+          }
+          return `<div class="sd-row-item ${sdSelAnchal===a.id?'sel':''}" onclick="sdSelAnchal='${E(a.id)}';R()">
+            <div><b>${E(a.name)}</b> <small style="color:var(--m)">(${(a.villages||[]).length} villages)</small></div>
+            <div style="display:flex;gap:4px" onclick="event.stopPropagation()">
+              <button type=button style="padding:4px 8px;font-size:11px;margin:0" onclick="sdEditAnchalId='${E(a.id)}';R()">Edit</button>
+              <button type=button style="padding:4px 8px;font-size:11px;margin:0;color:#dc2626" onclick="sdDeleteAnchal('${E(a.id)}')">Del</button>
+            </div>
+          </div>`;
+        }).join(''):`<p style="color:var(--m);font-size:12.5px;margin:6px 0 0">এখনো কোনো অঞ্চল যোগ করা হয়নি। উপরের ঘরে নাম লিখে <b>+ Add</b> চাপুন।</p>`}
+      </div>
+    </div>
+    <div class=card>
+      <b>২. গ্রাম (Village) তালিকা ${curA?`— ${E(curA.name)} (${(curA.villages||[]).length})`:''}</b>
+      ${curA?`
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <input id=sdNewVil placeholder="New Village under ${E(curA.name)}..." style="flex:1">
+          <button type=button class=p style="margin:0;white-space:nowrap" onclick="sdAddVillage()">+ Add</button>
+        </div>
+        <div style="margin-top:10px">
+          ${(curA.villages||[]).length?(curA.villages||[]).map(v=>{
+            if(sdEditVilId===v.id){
+              return `<div class="sd-row-item sel" style="cursor:default"><input id=sdEditVilInp value="${E(v.name)}" style="flex:1"><button type=button class=p style="padding:5px 9px;font-size:11.5px;margin:0" onclick="sdSaveVilEdit('${E(curA.id)}','${E(v.id)}')">Save</button><button type=button style="padding:5px 8px;font-size:11.5px;margin:0" onclick="sdEditVilId='';R()">✕</button></div>`;
+            }
+            return `<div class=sd-row-item style="cursor:default">
+              <span>${E(v.name)}</span>
+              <div style="display:flex;gap:4px">
+                <button type=button style="padding:4px 8px;font-size:11px;margin:0" onclick="sdEditVilId='${E(v.id)}';R()">Edit</button>
+                <button type=button style="padding:4px 8px;font-size:11px;margin:0;color:#dc2626" onclick="sdDeleteVil('${E(curA.id)}','${E(v.id)}')">Del</button>
+              </div>
+            </div>`;
+          }).join(''):`<p style="color:var(--m);font-size:12.5px;margin:6px 0 0">এই অঞ্চলে এখনো কোনো গ্রাম নেই।</p>`}
+        </div>`:`<p style="color:var(--m);font-size:12.5px;margin:6px 0 0">আগে উপরের তালিকা থেকে একটি অঞ্চল সিলেক্ট করুন।</p>`}
+    </div>`;
+  }else{
+    body=sdRenderReportSection(ds);
+  }
+
+  return `
+  <div class=sd-hdr>
+    <div class=sd-hdr-l><div class=sd-hdr-ico>${SD_ICON}</div><div><h3>Shutdown Report</h3><p>${E(ORG)} • অঞ্চল ও গ্রামভিত্তিক পাওয়ার অফ লগ</p></div></div>
+    <span class=sd-live-pill>● ${activeRows.length} Active</span>
+  </div>
+  <div class=sd-tabs>
+    <button type=button class="sd-tab ${sdTab==='active'?'on':''}" onclick="sdSetTab('active')">⏱️<span>Active</span></button>
+    <button type=button class="sd-tab ${sdTab==='entry'?'on':''}" onclick="sdSetTab('entry')">➕<span>Entry</span></button>
+    <button type=button class="sd-tab ${sdTab==='anchal'?'on':''}" onclick="sdSetTab('anchal')">🗂️<span>Anchal</span></button>
+    <button type=button class="sd-tab ${sdTab==='report'?'on':''}" onclick="sdSetTab('report')">📊<span>Report</span></button>
+  </div>
+  ${body}`;
+}
+
 function R(){
   if(AUTH_STATE!=='ready'){$('#v').innerHTML='<div class=auth-wrap>'+vAuth()+'</div>';return}
   if(T>=0&&lastT<0){try{history.pushState({p:1},'')}catch{}}lastT=T;try{sessionStorage.setItem('rbtT',T)}catch{}
@@ -2433,7 +3053,7 @@ function R(){
   b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
   const top=T>=0?`<div class="top noprint"><button class=hb onclick="goH()" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><span style="display:inline-flex;align-items:center">${CS_BTN}<small id=syncst>${SYNC_ST}</small></span></div>`:'';
   const foot=T<0?'':`<div class="hf noprint"><div class=hf-inner><span>Version 35 (Cloud)</span><span id=hdt>${fmtDT()}</span></div></div>`;
-  $('#v').innerHTML=top+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR,vProfile,vReportHub,vConsumerDash][T])()+foot+bnavHtml();
+  $('#v').innerHTML=top+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR,vProfile,vReportHub,vConsumerDash,vShutdown][T])()+foot+bnavHtml();
   if(T==1)pv(1);if(T==6&&$('#dcv'))dc();
 }
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(T<0)R()});
