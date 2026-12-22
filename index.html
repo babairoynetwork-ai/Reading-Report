@@ -444,6 +444,8 @@ body.dark .bnav button.on{color:#45d19e!important;background:rgba(69,209,158,0.1
 body.dark .hf{background:rgba(12,24,20,0.92);border-top-color:rgba(255,255,255,0.12)}
 body{padding-bottom:124px!important}
 @media print{.bnav,.hf{display:none!important}}
+tr.dr-fut{display:none}
+@media print{tr.dr-fut{display:table-row!important}}
 
 
 /* ===== Shutdown Report (T=17, Option A Red Power Off Bolt) ===== */
@@ -1025,12 +1027,14 @@ ${wl.map((o,i)=>{const sd=(D.wa||{})[wk(o.g.emp)];return `<div class="wr${o.g.em
 ${wnow?`<div style="margin-top:10px"><b>বার্তার প্রিভিউ</b><br><small>রিডার: ${E(wnow.g.nm)} · WhatsApp-এ গিয়ে নিজের মতন রিডার বা গ্রুপ সিলেক্ট করে পাঠাতে পারবেন</small><div class=bub id=wb>${E(wmsg(wnow.g,wnow.x,wnow.s))}</div>
 <details style="margin-top:8px"><summary>বার্তা বদলাতে চান?</summary><textarea id=wta rows=6 oninput="$('#wb').textContent=this.value" style="width:100%;margin:4px 0;padding:9px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t)">${E(wmsg(wnow.g,wnow.x,wnow.s))}</textarea><small>নাম, সংখ্যা আর তারিখ নিজে বসে যায়। শুধু ভাষা বদলাতে পারবেন।</small></details>
 <button class=p style="margin-top:10px" onclick=wsend()>WhatsApp-এ পাঠান</button>${(D.wa||{})[wnow.key]?'<button onclick=wun()>পাঠানো চিহ্ন মুছুন</button>':''}<p id=wst class=pv></p></div>`:''}</div>`:'';
-const fs=Math.max(4,Math.min(8,(1050/(3*G.length+2)-3)/3.2)).toFixed(1),
+const drLastIdx=ds.reduce((mx,d,di)=>{const k=dk(d);return B.some(g=>g.d[k]!=null&&g.d[k]!=='')?di:mx},-1),
+drNote=drLastIdx>=0&&drLastIdx<ds.length-1?`<div class=noprint style="font-size:11.5px;color:var(--m);margin-top:6px">প্রিভিউতে শেষ আপডেট হওয়া তারিখ (<b>${lab(ds[drLastIdx])}</b>) পর্যন্ত দেখানো হয়েছে। PDF সেভে সব তারিখ (<b>${lab(ds[0])} – ${lab(end)}</b>) থাকবে।</div>`:'',
+fs=Math.max(4,Math.min(8,(1050/(3*G.length+2)-3)/3.2)).toFixed(1),
 gc=g=>`<td>${n(g.a)}</td><td>${n(g.dn)}<br>${p(pc(g))}</td><td>${n(ub(g))}<br>${p(up(g))}</td>`,
 tb=G.length?`<table class=dt style="--pfs:${fs}px"><tr><th class="sc dc" rowspan=2>Date</th>${G.map(g=>`<th class=nm colspan=3>${E(g.nm).toUpperCase()}</th>`).join('')}</tr>
 <tr>${G.map(()=>'<th>Total<br>Allocation</th><th>Complete</th><th>Unbill</th>').join('')}</tr>
 <tr class=sm><th class=sc>Summary</th>${G.map(gc).join('')}</tr>`+sch+
-ds.map(d=>{const k=dk(d);return `<tr><td class=sc>${dlb(d)}</td>${G.map(g=>`<td colspan=3>${g.d[k]!=null?n(g.d[k]):''}</td>`).join('')}</tr>`}).join('')+`</table>`:'';
+ds.map((d,di)=>{const k=dk(d),isFut=di>drLastIdx;return `<tr${isFut?' class=dr-fut':''}><td class=sc>${dlb(d)}</td>${G.map(g=>`<td colspan=3>${g.d[k]!=null?n(g.d[k]):''}</td>`).join('')}</tr>`}).join('')+`</table>`:'';
 return H+admBox+pickD()+`<div class=dprint><div class="pt org">${E(ORG)}</div><div class=pt>Daily Reading Report</div>${sc}${wp}
 <div class="card noprint"><h3 style="margin:0 0 6px">রোজকার রিডিং এন্ট্রি</h3><select id=dr onchange="dsel=this.value;R()">${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==dsel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
 <label>Allocate Reading<input id=da type=number inputmode=numeric min=0 value="${e.a??''}" oninput=dc()></label>
@@ -1038,7 +1042,7 @@ return H+admBox+pickD()+`<div class=dprint><div class="pt org">${E(ORG)}</div><d
 ${ds.map((d,i)=>`<label class=dl style="display:${i==si?'block':'none'}">Reading — ${lab(d)}<input class=dn data-d="${dk(d)}" type=number inputmode=numeric min=0 value="${(e.d||{})[dk(d)]??''}" oninput=dc()></label>`).join('')}
 <button onclick=dpv()>◀ Previous date</button><button onclick=dnx()>Next date ▶</button>
 <div id=dcv class=pv></div><button class=p onclick=sD()>Save</button></div>
-${B.length?`<div class=lg>Completion Schedule (cumulative % of total allocation): ${lg}</div><div class=tw style="margin-top:10px">${tb}</div>`:''}
+${B.length?`<div class=lg>Completion Schedule (cumulative % of total allocation): ${lg}</div>${drNote}<div class=tw style="margin-top:10px">${tb}</div>`:''}
 <div class="card noprint" style="margin-top:12px">
 <h3 style="margin:0 0 8px">Saved Report History</h3>
 <small>আগে Save করা রিপোর্ট খুলে তথ্য Edit করে আবার Save করতে পারবে।</small>
