@@ -530,6 +530,53 @@ body.dark .sd-bar-bg{background:rgba(255,255,255,.12)}
   background:#b91c1c;color:#fff;font-size:10.5px;font-weight:800;margin-right:5px
 }
 
+
+/* ===== Billing Monitor Login + Fingerprint Unlock ===== */
+.bm-auth-card{
+  border-radius:24px!important;padding:24px 18px 20px!important;
+  box-shadow:0 12px 32px rgba(15,23,42,.11)!important;max-width:420px;margin:0 auto
+}
+.bm-logo-wrap{text-align:center;margin-bottom:16px}
+.bm-logo-ring{
+  width:68px;height:68px;border-radius:50%;margin:0 auto 10px;padding:3px;
+  background:linear-gradient(135deg,#064e3b,#10b981);
+  box-shadow:0 6px 18px rgba(13,110,74,.28);display:grid;place-items:center
+}
+.bm-logo-ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff;display:block}
+.bm-title{font-size:21px;font-weight:800;letter-spacing:-.2px;color:var(--t);line-height:1.2}
+.bm-sub1{font-size:13px;font-weight:700;color:var(--g);margin-top:3px;line-height:1.25}
+.bm-sub2{font-size:11.5px;font-weight:700;letter-spacing:.9px;color:var(--m);margin-top:2px}
+.bm-or{display:flex;align-items:center;gap:8px;margin:13px 0 11px;color:var(--m);font-size:11.5px;font-weight:700}
+.bm-or::before,.bm-or::after{content:"";flex:1;height:1px;background:var(--b,#e2e8f0)}
+.bm-fp-btn{
+  width:100%!important;padding:11px 12px!important;border:1.5px solid #0d6e4a!important;
+  border-radius:12px!important;background:rgba(13,110,74,.07)!important;color:#0d6e4a!important;
+  font-size:13.5px!important;font-weight:800!important;margin:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;cursor:pointer
+}
+body.dark .bm-fp-btn{color:#34d399!important;border-color:#34d399!important;background:rgba(52,211,153,.11)!important}
+.bm-fp-btn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bm-fp-circle{
+  width:88px;height:88px;border-radius:50%;margin:16px auto 12px;
+  border:2.5px solid #0d6e4a;background:rgba(13,110,74,.07);color:#0d6e4a;
+  display:grid;place-items:center;cursor:pointer;transition:.2s
+}
+body.dark .bm-fp-circle{border-color:#34d399;color:#34d399;background:rgba(52,211,153,.11)}
+.bm-fp-circle svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bm-fp-circle.scan{animation:bmPulse 1s infinite}
+@keyframes bmPulse{
+  0%{box-shadow:0 0 0 0 rgba(13,110,74,.45)}
+  70%{box-shadow:0 0 0 18px rgba(13,110,74,0)}
+  100%{box-shadow:0 0 0 0 rgba(13,110,74,0)}
+}
+.bm-fp-st{font-size:12px;font-weight:700;text-align:center;margin-top:8px;min-height:16px}
+.bm-sw{position:relative;display:inline-block;width:46px;height:25px;flex-shrink:0}
+.bm-sw input{opacity:0;width:0;height:0}
+.bm-sw span{position:absolute;inset:0;background:#cbd5e1;border-radius:999px;cursor:pointer;transition:.2s}
+.bm-sw span::before{content:"";position:absolute;width:19px;height:19px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.bm-sw input:checked + span{background:#0d6e4a}
+.bm-sw input:checked + span::before{transform:translateX(21px)}
+
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
@@ -664,6 +711,7 @@ auth.onAuthStateChanged(async user=>{
   if(AUTH_STATE==='ready'&&justLoggedIn&&UP){
     justLoggedIn=false;
     const wName=(UP.name&&String(UP.name).trim())||(CU&&CU.email)||'User';
+    if(fpGetRec(CU.uid)&&!justLoggedIn){FP_LOCKED=true;FP_MSG=''}
     showWaterDropWelcome(wName);
   }
 });
@@ -2456,6 +2504,9 @@ function vProfile(){
     <div class=prow><span>Theme Mode</span>${thmBtnHtml()}</div>
     ${!isOwn?`<div class=prow><span>Change Password</span><button type=button class=thm-btn onclick="openChangePw()">Update</button></div>`:''}
     <div class=prow><span>Cloud Force Save</span><button type=button class=thm-btn onclick="cloudSave()">Save Now</button></div>
+    <div class=prow><span>Fingerprint Login</span><label class=bm-sw><input type=checkbox ${CU&&fpGetRec(CU.uid)?'checked':''} onchange="if(this.checked)fpEnable();else fpDisable()"><span></span></label></div>
+    ${CU&&fpGetRec(CU.uid)?`<div class=prow><span>Test / Remove Fingerprint</span><span style="display:flex;gap:6px"><button type=button class=thm-btn onclick="fpTest()">Test</button><button type=button class=thm-btn style="color:#dc2626" onclick="fpDisable()">Remove</button></span></div>`:''}
+    ${FP_MSG?`<div style="font-size:12px;font-weight:700;padding:4px 0 8px;color:${FP_MSG.startsWith('✅')?'#15803d':'var(--m)'}">${E(FP_MSG)}</div>`:''}
     <div class=prow><span>Account</span><button type=button class=thm-btn style="color:#dc2626" onclick="doLogout()">Logout</button></div>
   </div>`;
 }
@@ -2496,13 +2547,117 @@ function togglePw(){
     ?'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
     :'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
 }
+const FP_SVG='<svg viewBox="0 0 24 24"><path d="M12 11c0 3.5-1 6.5-2.5 9"/><path d="M8.5 11a3.5 3.5 0 017 0c0 2.5-.5 5-1.5 7.5"/><path d="M5.5 11a6.5 6.5 0 0113 0c0 2-.3 4-1 6"/><path d="M12 2a9 9 0 00-9 9c0 1.4.2 2.8.6 4.1"/><path d="M21 11a9 9 0 00-5.4-8.3"/></svg>';
+let FP_LOCKED=false, FP_MSG='', FP_SCANNING=false;
+const fpKey=uid=>'rbt_fp_'+uid;
+const fpB64=buf=>{let s='';new Uint8Array(buf).forEach(b=>s+=String.fromCharCode(b));return btoa(s)};
+const fpBuf=b64=>{const s=atob(b64),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a};
+function fpSupported(){return !!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext)}
+function fpGetRec(uid){try{return JSON.parse(localStorage.getItem(fpKey(uid))||'null')}catch{return null}}
+function fpHasAny(){try{const u=localStorage.getItem('rbt_fp_last')||'';return u&&fpGetRec(u)?u:''}catch{return ''}}
+async function fpEnable(){
+  if(!CU||!UP)return;
+  if(!fpSupported()){appAlert('আপনার ব্রাউজার বা HTTP লিঙ্কে ফিঙ্গারপ্রিন্ট সাপোর্ট করছে না। HTTPS সাইটে Android Chrome / iPhone Safari ব্যবহার করুন।');R();return}
+  try{
+    const ch=new Uint8Array(32);crypto.getRandomValues(ch);
+    const uidBytes=new TextEncoder().encode(CU.uid);
+    const cred=await navigator.credentials.create({publicKey:{
+      challenge:ch,
+      rp:{name:'Billing Monitor — WBSEDCL'},
+      user:{id:uidBytes,name:CU.email||CU.uid,displayName:UP.name||CU.email||'User'},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'preferred'},
+      timeout:60000
+    }});
+    if(!cred)throw Error('Cancelled');
+    localStorage.setItem(fpKey(CU.uid),JSON.stringify({credId:fpB64(cred.rawId),email:CU.email||'',name:UP.name||CU.email||'',at:Date.now()}));
+    localStorage.setItem('rbt_fp_last',CU.uid);
+    FP_MSG='✅ এই ডিভাইসে ফিঙ্গারপ্রিন্ট চালু হয়েছে।';
+  }catch(e){
+    FP_MSG='⚠️ ফিঙ্গারপ্রিন্ট চালু করা যায়নি ('+(e&&e.name==='NotAllowedError'?'Cancelled':'Not supported')+').';
+  }
+  R();
+}
+function fpDisable(){
+  if(!CU)return;
+  try{localStorage.removeItem(fpKey(CU.uid));if(localStorage.getItem('rbt_fp_last')===CU.uid)localStorage.removeItem('rbt_fp_last')}catch{}
+  FP_LOCKED=false;
+  FP_MSG='ℹ️ ফিঙ্গারপ্রিন্ট বন্ধ করা হয়েছে।';
+  R();
+}
+async function fpVerifyFor(uid){
+  const rec=fpGetRec(uid);
+  if(!rec||!rec.credId)return false;
+  const ch=new Uint8Array(32);crypto.getRandomValues(ch);
+  const assertion=await navigator.credentials.get({publicKey:{
+    challenge:ch,
+    allowCredentials:[{type:'public-key',id:fpBuf(rec.credId)}],
+    userVerification:'preferred',
+    timeout:60000
+  }});
+  return !!assertion;
+}
+async function fpTest(){
+  if(!CU)return;
+  try{
+    FP_MSG='🔄 ফোনের ফিঙ্গারপ্রিন্ট সেন্সরে আঙুল দিন...';R();
+    const ok=await fpVerifyFor(CU.uid);
+    FP_MSG=ok?'✅ ফিঙ্গারপ্রিন্ট মিলছে!':'⚠️ ভেরিফাই হয়নি।';
+  }catch(e){
+    FP_MSG='⚠️ ফিঙ্গারপ্রিন্ট বাতিল বা অসফল হয়েছে।';
+  }
+  R();
+}
+async function fpUnlock(){
+  if(!CU||FP_SCANNING)return;
+  FP_SCANNING=true;FP_MSG='🔄 ফোনের ফিঙ্গারপ্রিন্ট সেন্সরে আঙুল দিন...';R();
+  try{
+    const ok=await fpVerifyFor(CU.uid);
+    if(ok){FP_LOCKED=false;FP_MSG=''}
+    else FP_MSG='⚠️ ফিঙ্গারপ্রিন্ট মেলেনি, আবার চেষ্টা করুন।';
+  }catch(e){
+    FP_MSG='⚠️ স্ক্যান বাতিল হয়েছে — আবার ট্যাপ করুন বা Password দিন।';
+  }
+  FP_SCANNING=false;R();
+}
+async function fpLoginFromAuth(){
+  const lastUid=fpHasAny();
+  if(!lastUid){AUTH_ERR='আগে Email ও Password দিয়ে একবার লগইন করে Profile থেকে Fingerprint Login চালু করুন।';R();return}
+  if(!fpSupported()){AUTH_ERR='এই ব্রাউজার/ডিভাইসে ফিঙ্গারপ্রিন্ট সাপোর্ট করছে না।';R();return}
+  const rec=fpGetRec(lastUid);
+  AUTH_ERR='🔄 ফোনের সেন্সরে আঙুল দিন...';R();
+  try{
+    const ok=await fpVerifyFor(lastUid);
+    if(ok){
+      AUTH_ERR='';
+      const el=$('#le');if(el&&rec&&rec.email)el.value=rec.email;
+      appAlert('ফিঙ্গারপ্রিন্ট ভেরিফাই হয়েছে। নিরাপত্তার জন্য আপনার Firebase সেশন না থাকলে Password দিয়ে একবার লগইন করুন।');
+    }
+  }catch(e){
+    AUTH_ERR='ফিঙ্গারপ্রিন্ট বাতিল হয়েছে। Password দিয়ে লগইন করুন।';
+  }
+  R();
+}
+function bmBrandHtml(sub){
+  return `<div class=bm-logo-wrap><div class=bm-logo-ring><img src="${PACE_LOGO}" alt="PACE Logo"></div><div class=bm-title>Billing Monitor</div><div class=bm-sub1>PACE Computer Services</div><div class=bm-sub2>WBSEDCL</div>${sub?`<div style="font-size:11.5px;color:var(--m);margin-top:4px">${sub}</div>`:''}</div>`;
+}
+function vFpLock(){
+  return `<div class=auth-wrap><div class="card auth-box bm-auth-card">${bmBrandHtml(`${E((UP&&UP.name)||(CU&&CU.email)||'')} • App Locked`)}
+    <div class="bm-fp-circle${FP_SCANNING?' scan':''}" onclick="fpUnlock()" title="Tap to Unlock with Fingerprint">${FP_SVG}</div>
+    <div style="text-align:center;font-size:13px;font-weight:700">${FP_SCANNING?'স্ক্যান হচ্ছে...':'ফিঙ্গারপ্রিন্ট সেন্সরে ট্যাপ করুন'}</div>
+    <div class=bm-fp-st style="color:${FP_MSG.startsWith('✅')?'#15803d':'var(--m)'}">${E(FP_MSG)}</div>
+    <button type=button style="width:100%;margin-top:14px" onclick="FP_LOCKED=false;FP_MSG='';auth.signOut()">Password দিয়ে লগইন করুন</button>
+  </div></div>`;
+}
 function vAuth(){
-  if(AUTH_STATE==='loading')return `<div class="card auth-box" style="text-align:center"><h3>Reader Bill Tracker</h3><p>Loading…</p></div>`;
-  if(AUTH_STATE==='login')return `<div class="card auth-box"><div class=org style="font-size:20px;color:var(--g)">Reader Bill Tracker</div><h3 style="text-align:center">Login</h3>
-    <label>User Email<input id=le type=email placeholder="Enter Email"></label>
+  if(AUTH_STATE==='loading')return `<div class="card auth-box bm-auth-card" style="text-align:center">${bmBrandHtml('Loading…')}</div>`;
+  if(AUTH_STATE==='login')return `<div class="card auth-box bm-auth-card">${bmBrandHtml('')}
+    <label>Email / Username<input id=le type=email placeholder="Enter Email"></label>
     <label>Password<div class=pw-wrap><input id=lp type=password placeholder="Enter Password" onkeydown="if(event.key==='Enter')doLogin()"><button type=button id=lpeye class=pw-eye onclick=togglePw() aria-label="Show or hide password"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
-    <p id=lerr class=w style="font-size:13px">${E(AUTH_ERR)}</p>
-    <button class=p id=lbtn style="width:100%" onclick=doLogin()>Login</button></div>`;
+    <p id=lerr class=w style="font-size:12.5px;min-height:14px;margin:4px 0 8px">${E(AUTH_ERR)}</p>
+    <button class=p id=lbtn style="width:100%;padding:11px;border-radius:11px;font-size:14px;font-weight:800" onclick=doLogin()>Login with Password</button>
+    <div class=bm-or>অথবা</div>
+    <button type=button class=bm-fp-btn onclick="fpLoginFromAuth()">${FP_SVG}<span>Login with Fingerprint</span></button></div>`;
   if(AUTH_STATE==='setup_owner'){
     let hasLoc=false;try{hasLoc=!!localStorage.getItem('rbt')}catch{}
     return `<div class="card auth-box"><h3>First-Time Admin Setup</h3><small>Logged in as: <b>${E(CU.email)}</b></small>
@@ -3063,6 +3218,7 @@ function vShutdown(){
 
 function R(){
   if(AUTH_STATE!=='ready'){$('#v').innerHTML='<div class=auth-wrap>'+vAuth()+'</div>';return}
+  if(FP_LOCKED){$('#v').innerHTML=vFpLock();return}
   if(T>=0&&lastT<0){try{history.pushState({p:1},'')}catch{}}lastT=T;try{sessionStorage.setItem('rbtT',T)}catch{}
   const old=bdue(),
   b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
