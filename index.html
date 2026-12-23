@@ -600,7 +600,7 @@ body.dark .rl.dr-low{background:rgba(127,29,29,.25)!important;border-color:#f871
 .bm-off-hdr .bm-oh-s{font-size:10.5px;color:#000;line-height:1.35}
 .bm-off-hdr-r{text-align:right;font-size:10.5px;color:#000;line-height:1.4}
 .bm-sig-foot{display:none;margin-top:26px;padding-top:10px;justify-content:flex-start}
-.bm-sig-line{border-top:1.2px solid #000;padding-top:4px;font-size:11px;font-weight:700;min-width:190px;text-align:center;color:#000}
+.bm-sig-line{border-top:1.2px solid #000;padding-top:4px;font-size:11px;font-weight:700;min-width:190px;text-align:left;color:#000;margin-left:0;margin-right:auto}
 @media print{
   .bm-off-hdr{display:flex!important}
   .bm-sig-foot{display:flex!important}
@@ -807,6 +807,20 @@ async function refreshHierarchyLists(){
 }
 
 let justLoggedIn=false;
+async function doForgotPw(){
+  const el=$('#le'),em=(el?el.value:'').trim();
+  if(!em){AUTH_ERR='আগে উপরের Email / Username ঘরে আপনার ইমেইল লিখুন।';R();return}
+  appConfirm(`"${em}" ইমেইলে Password Reset Link পাঠাবো?`,async()=>{
+    try{
+      await auth.sendPasswordResetEmail(em);
+      AUTH_ERR='';
+      appAlert(`✅ Password Reset Link পাঠানো হয়েছে: ${em}\nআপনার ইমেইল ইনবক্স (বা Spam ফোল্ডার) চেক করে লিংকে ক্লিক করে নতুন পাসওয়ার্ড সেট করুন।`);
+    }catch(e){
+      AUTH_ERR='⚠️ রিসেট লিংক পাঠানো যায়নি: '+(e&&e.message?e.message:e);
+    }
+    R();
+  });
+}
 async function doLogin(){
   const em=$('#le').value.trim(),pw=$('#lp').value;
   if(!em||!pw)return appAlert('Please enter Email and Password');
@@ -1678,20 +1692,34 @@ async function switchOffice(id){
   await loadOffice(id,off?off.officeName:id,off?off.pmUid:'');
   T=-1;R();scrollTo(0,0);
 }
+function adminSendResetPw(email,name){
+  if(!UP||UP.role!=='owner')return appAlert('Admin access only.');
+  const em=String(email||'').trim();
+  if(!em||em==='-')return appAlert('Valid Email ID not found for this user.');
+  appConfirm(`Send Password Reset Link to ${name||em} (${em})?`,async()=>{
+    try{
+      await auth.sendPasswordResetEmail(em);
+      appAlert(`✅ Password Reset Link sent successfully to ${em}. User can click the email link to set a new password.`);
+    }catch(e){
+      appAlert('⚠️ Failed to send reset link: '+(e&&e.message?e.message:e));
+    }
+  });
+}
 function vUserDetails(){
   if(!UP||UP.role!=='owner')return '<div class=card>Admin access only.</div>';
   const pms=ALL_USR.filter(u=>u.role==='pm');
   const cccs=ALL_USR.filter(u=>u.role==='ccc');
   const resolvePM=u=>pms.find(x=>x.uid===u.pmUid)||(pms.length===1?pms[0]:null);
-  const pmRows=pms.length?pms.map((u,i)=>`<tr><td>${i+1}</td><td>${E(u.name||'-')}</td><td>${E(u.email||'-')}</td><td><b>${E(u.password||u.phone||'N/A')}</b></td><td>${cccs.filter(x=>{const rp=resolvePM(x);return rp&&rp.uid===u.uid}).length}</td></tr>`).join(''):'<tr><td colspan=5 style="text-align:center">No Project Managers created yet.</td></tr>';
-  const cccRows=cccs.length?cccs.map((u,i)=>{const pm=resolvePM(u);const off=ALL_OFF.find(o=>o.id===u.officeId);const dv=u.division||(off&&off.division)||'-';const oc=u.officeCode||(off&&off.officeCode)||'-';const sc=u.sapCode||(off&&off.sapCode)||'-';return `<tr><td>${i+1}</td><td>${E(u.name||'-')}</td><td>${E(dv)}</td><td>${E(u.officeName||u.officeId||'-')}</td><td>${E(oc)}</td><td>${E(sc)}</td><td>${E(pm?(pm.name||pm.email):'-')}</td><td>${E(u.email||'-')}</td><td><b>${E(u.password||u.phone||'N/A')}</b></td></tr>`}).join(''):'<tr><td colspan=9 style="text-align:center">No CCC Admins created yet.</td></tr>';
+  const rstBtn=u=>u.email?`<button type=button class=p style="margin:0;padding:4px 8px;font-size:11px;white-space:nowrap" data-em="${E(u.email)}" data-nm="${E(u.name||u.email)}" onclick="adminSendResetPw(this.dataset.em,this.dataset.nm)">🔑 Reset Password</button>`:'-';
+  const pmRows=pms.length?pms.map((u,i)=>`<tr><td>${i+1}</td><td>${E(u.name||'-')}</td><td>${E(u.email||'-')}</td><td><b>${E(u.password||u.phone||'N/A')}</b></td><td>${cccs.filter(x=>{const rp=resolvePM(x);return rp&&rp.uid===u.uid}).length}</td><td>${rstBtn(u)}</td></tr>`).join(''):'<tr><td colspan=6 style="text-align:center">No Project Managers created yet.</td></tr>';
+  const cccRows=cccs.length?cccs.map((u,i)=>{const pm=resolvePM(u);const off=ALL_OFF.find(o=>o.id===u.officeId);const dv=u.division||(off&&off.division)||'-';const oc=u.officeCode||(off&&off.officeCode)||'-';const sc=u.sapCode||(off&&off.sapCode)||'-';return `<tr><td>${i+1}</td><td>${E(u.name||'-')}</td><td>${E(dv)}</td><td>${E(u.officeName||u.officeId||'-')}</td><td>${E(oc)}</td><td>${E(sc)}</td><td>${E(pm?(pm.name||pm.email):'-')}</td><td>${E(u.email||'-')}</td><td><b>${E(u.password||u.phone||'N/A')}</b></td><td>${rstBtn(u)}</td></tr>`}).join(''):'<tr><td colspan=10 style="text-align:center">No CCC Admins created yet.</td></tr>';
   return `<div class=li><h2>User Details</h2><button onclick="refreshHierarchyLists().then(()=>R())">🔄 Refresh</button></div>
   <div class=sum><div>Project Managers<b>${pms.length}</b></div><div>CCC Admins<b>${cccs.length}</b></div></div>
   <div class=card><h3>Project Managers (${pms.length})</h3>
-    <div class=tw><table><tr><th>#</th><th>Name</th><th>Username (Email ID)</th><th>Password</th><th>CCCs</th></tr>${pmRows}</table></div>
+    <div class=tw><table><tr><th>#</th><th>Name</th><th>Username (Email ID)</th><th>Password</th><th>CCCs</th><th>Reset</th></tr>${pmRows}</table></div>
   </div>
   <div class=card><h3>CCC Admins (${cccs.length})</h3>
-    <div class=tw><table><tr><th>#</th><th>Admin Name</th><th>Division</th><th>CCC Name</th><th>Office Code</th><th>SAP Code</th><th>Project Manager</th><th>Username (Email ID)</th><th>Password</th></tr>${cccRows}</table></div>
+    <div class=tw><table><tr><th>#</th><th>Admin Name</th><th>Division</th><th>CCC Name</th><th>Office Code</th><th>SAP Code</th><th>Project Manager</th><th>Username (Email ID)</th><th>Password</th><th>Reset</th></tr>${cccRows}</table></div>
   </div>`;
 }
 
@@ -2288,7 +2316,7 @@ function mrwBuildPdfBlob(rep){
     },
     margin:{left:6,right:6,top:8,bottom:18}
   });
-  try{const fy=Math.min(doc.internal.pageSize.getHeight()-8,(doc.lastAutoTable?doc.lastAutoTable.finalY:170)+12);doc.setDrawColor(0,0,0);doc.line(14,fy,68,fy);doc.setFontSize(8.5);doc.setFont(undefined,'bold');doc.text('Prepared By (CCC Admin)',41,fy+4.5,{align:'center'});}catch{}
+  try{const fy=Math.min(doc.internal.pageSize.getHeight()-8,(doc.lastAutoTable?doc.lastAutoTable.finalY:170)+12);doc.setDrawColor(0,0,0);doc.line(14,fy,68,fy);doc.setFontSize(8.5);doc.setFont(undefined,'bold');doc.text('Prepared By (CCC Admin)',14,fy+4.5,{align:'left'});}catch{}
   return doc.output('blob');
 }
 
@@ -2752,7 +2780,8 @@ function vAuth(){
   if(AUTH_STATE==='login')return `<div class="card auth-box bm-auth-card">${bmBrandHtml('')}
     <label>Email / Username<input id=le type=email placeholder="Enter Email"></label>
     <label>Password<div class=pw-wrap><input id=lp type=password placeholder="Enter Password" onkeydown="if(event.key==='Enter')doLogin()"><button type=button id=lpeye class=pw-eye onclick=togglePw() aria-label="Show or hide password"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
-    <p id=lerr class=w style="font-size:12.5px;min-height:14px;margin:4px 0 8px">${E(AUTH_ERR)}</p>
+    <div style="display:flex;justify-content:flex-end;margin:2px 0 4px"><button type=button style="border:0!important;background:transparent!important;color:var(--g)!important;font-size:12px!important;font-weight:700!important;padding:2px 4px!important;margin:0!important;box-shadow:none!important;cursor:pointer;text-decoration:underline" onclick="doForgotPw()">Forgot Password?</button></div>
+    <p id=lerr class=w style="font-size:12.5px;min-height:14px;margin:2px 0 8px">${E(AUTH_ERR)}</p>
     <button class=p id=lbtn style="width:100%;padding:11px;border-radius:11px;font-size:14px;font-weight:800" onclick=doLogin()>Login with Password</button>
     <div class=bm-or>অথবা</div>
     <button type=button class=bm-fp-btn onclick="fpLoginFromAuth()">${FP_SVG}<span>Login with Fingerprint</span></button></div>`;
@@ -3082,7 +3111,7 @@ function sdPrintReport(){
   const w=window.open('','_blank');
   if(!w)return window.print();
   const trs=rows.map((r,i)=>`<tr><td>${i+1}</td>${ds.readOnly?`<td>${E(r.cccName)}</td>`:''}<td>${E(r.date)}</td><td>${E(r.anchalName)}</td><td>${E(r.villageName)}</td><td>${E(r.reader)}</td><td>${E(r.offTime)}</td><td>${E(r.onTime||'—')}</td><td>${sdFmtDur(sdDurMins(r.offTime,r.onTime,r.date))}</td><td>${r.onTime?'Restored':'ACTIVE'}</td><td>${E(r.reason)}</td></tr>`).join('');
-  const cc=bmOfficeCodes();w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Shutdown Report - ${E(title)}</title><style>body{font-family:system-ui,Arial,sans-serif;padding:16px;color:#000}.oh{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #064e3b;padding-bottom:8px;margin-bottom:10px}.ohl{display:flex;align-items:center;gap:10px}.ohl img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1.5px solid #064e3b}h2{margin:0;font-size:16px;color:#064e3b}p{margin:2px 0 0;font-size:11px}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}th,td{border:1px solid #000;padding:6px 7px;text-align:left}th{background:#fee2e2;color:#7f1d1d}.sig{margin-top:34px;border-top:1.2px solid #000;width:190px;padding-top:4px;text-align:center;font-size:11.5px;font-weight:700}</style></head><body><div class=oh><div class=ohl><img src="${PACE_LOGO}"><div><h2>Billing Monitor · Shutdown Report</h2><p><b>PACE Computer Services</b> · WBSEDCL<br>CCC: <b>${E(title)}</b> · Office Code: <b>${E(cc.off)}</b> · SAP Code: <b>${E(cc.sap)}</b></p></div></div><div style="text-align:right;font-size:11px">Total: <b>${rows.length}</b> | Active: <b>${act}</b><br>Downtime: <b>${sdFmtDur(totM)}</b><br>${new Date().toLocaleDateString('en-GB')}</div></div><table><thead><tr><th>Sl</th>${ds.readOnly?'<th>CCC</th>':''}<th>Date</th><th>Anchal</th><th>Village</th><th>Reader</th><th>Off</th><th>On</th><th>Duration</th><th>Status</th><th>Reason</th></tr></thead><tbody>${trs}</tbody></table><div class=sig>Prepared By (CCC Admin)</div></body></html>`);
+  const cc=bmOfficeCodes();w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Shutdown Report - ${E(title)}</title><style>body{font-family:system-ui,Arial,sans-serif;padding:16px;color:#000}.oh{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #064e3b;padding-bottom:8px;margin-bottom:10px}.ohl{display:flex;align-items:center;gap:10px}.ohl img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1.5px solid #064e3b}h2{margin:0;font-size:16px;color:#064e3b}p{margin:2px 0 0;font-size:11px}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}th,td{border:1px solid #000;padding:6px 7px;text-align:left}th{background:#fee2e2;color:#7f1d1d}.sig{margin-top:34px;margin-left:0;margin-right:auto;border-top:1.2px solid #000;width:190px;padding-top:4px;text-align:left;font-size:11.5px;font-weight:700}</style></head><body><div class=oh><div class=ohl><img src="${PACE_LOGO}"><div><h2>Billing Monitor · Shutdown Report</h2><p><b>PACE Computer Services</b> · WBSEDCL<br>CCC: <b>${E(title)}</b> · Office Code: <b>${E(cc.off)}</b> · SAP Code: <b>${E(cc.sap)}</b></p></div></div><div style="text-align:right;font-size:11px">Total: <b>${rows.length}</b> | Active: <b>${act}</b><br>Downtime: <b>${sdFmtDur(totM)}</b><br>${new Date().toLocaleDateString('en-GB')}</div></div><table><thead><tr><th>Sl</th>${ds.readOnly?'<th>CCC</th>':''}<th>Date</th><th>Anchal</th><th>Village</th><th>Reader</th><th>Off</th><th>On</th><th>Duration</th><th>Status</th><th>Reason</th></tr></thead><tbody>${trs}</tbody></table><div class=sig>Prepared By (CCC Admin)</div></body></html>`);
   w.document.close();w.focus();setTimeout(()=>w.print(),300);
 }
 
@@ -3191,12 +3220,17 @@ function vShutdown(){
     (D.readers||[]).forEach(r=>{
       const nm=(typeof r==='string'?r:(r&&(r.name||r.nm||r.rname)||'')).trim();
       const emp=(r&&typeof r==='object'&&r.emp)?String(r.emp).trim():'';
-      if(nm&&!rMap.has(nm))rMap.set(nm,emp?`${nm} (${emp})`:nm);
+      if(nm&&!rMap.has(nm))rMap.set(nm,{emp,lbl:emp?`${emp} — ${nm}`:nm});
     });
     if(sdForm.reader&&sdForm.reader.trim()&&!rMap.has(sdForm.reader.trim())){
-      const v=sdForm.reader.trim();rMap.set(v,v);
+      const v=sdForm.reader.trim();rMap.set(v,{emp:'',lbl:v});
     }
-    const readerOpts=Array.from(rMap.entries()).sort((a,b)=>a[0].localeCompare(b[0]));
+    const readerOpts=Array.from(rMap.entries()).sort((a,b)=>{
+      const ea=a[1].emp,eb=b[1].emp;
+      if(ea&&eb){const c=ea.localeCompare(eb,undefined,{numeric:true,sensitivity:'base'});if(c!==0)return c}
+      if(ea&&!eb)return -1;if(!ea&&eb)return 1;
+      return a[0].localeCompare(b[0]);
+    }).map(([val,obj])=>[val,obj.lbl]);
     const dPrev=sdForm.offTime?`${sdFmtDur(sdDurMins(sdForm.offTime,sdForm.onTime,sdForm.date||sdToday()))} (${sdForm.onTime?'Restored':'Running now'})`:'—';
     body=`
     <div class=card>
