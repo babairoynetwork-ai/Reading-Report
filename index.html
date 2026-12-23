@@ -626,6 +626,18 @@ body.dark .rl.dr-low{background:rgba(127,29,29,.25)!important;border-color:#f871
 }
 #bmExitToast.show{opacity:1}
 
+
+/* ===== v11: Summary color/bar + Schedule Status/গতি ===== */
+.dr-sum-bar{height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:4px;min-width:44px}
+.dr-sum-bar i{display:block;height:100%;background:linear-gradient(90deg,#15803d,#22c55e);border-radius:999px}
+body.dark .dr-sum-bar{background:rgba(255,255,255,.15)}
+.dr-st-wrap{display:flex;flex-direction:column;align-items:center;gap:2px}
+.dr-rate{font-size:9.2px;color:var(--m);font-weight:700;white-space:nowrap}
+@media print{
+  .dr-sum-bar{border:0.5px solid #15803d!important;background:#f1f5f9!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .dr-sum-bar i{background:#15803d!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
@@ -1143,7 +1155,7 @@ ${showDRList?`<div class=rlist style="margin-top:6px"><b>রিডার ধর�
 }).join('')}</div>`:''}
 <div class=noprint style="margin-top:8px;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap"><button class=p style="margin:0" onclick=pd()>⬇️ PDF সেভ</button><button style="margin:0" onclick=sd()>↗️ শেয়ার</button></div></div>`:'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
 const 
-sch=G.length?`<tr class=sh><th class=sc>Schedule</th>${G.map(()=>'<th>Target</th><th>Achieved</th><th>Status</th>').join('')}</tr>`+SR.map(s=>`<tr class=sl><td class=sc>${lab(s.e)}<br>${s.q}%</td>${s.x.map(x=>`<td>${n(x.tg)}</td><td>${n(x.dn)}<br>${p(x.pc)}</td><td>${drArrowHtml(x,s.op)}</td>`).join('')}</tr>`).join(''):'',
+sch=G.length?`<tr class=sh><th class=sc>Schedule</th>${G.map(()=>'<th>Target</th><th>Achieved</th><th>Status / গতি</th>').join('')}</tr>`+SR.map(s=>{const dLeft=Math.max(1,Math.round((s.e-t0)/864e5));return `<tr class=sl><td class=sc>${lab(s.e)}<br><small style="color:var(--m)">${s.q}%</small></td>${s.x.map(x=>`<td><b>${n(x.tg)}</b></td><td><b>${n(x.dn)}</b><br><small style="color:#15803d;font-weight:700">${p(x.pc)}</small></td><td>${drArrowHtml(x,s.op,dLeft)}</td>`).join('')}</tr>`}).join(''):'',
 lg=SLB.map(([a,e,q])=>lab(a)+' – '+lab(e)+' → '+q+'%').join('  ·  '),
 wi=wsl>=0?wsl:Math.max(0,SR.map(s=>s.op).lastIndexOf(false)),ws=SR[wi],
 wl=B.map((g,i)=>({g,x:ws.x[i]})).filter(o=>!ws.op&&o.x.sh>0),
@@ -1163,7 +1175,7 @@ ${wnow?`<div style="margin-top:10px"><b>বার্তার প্রিভি
 const drLastIdx=ds.reduce((mx,d,di)=>{const k=dk(d);return B.some(g=>g.d[k]!=null&&g.d[k]!=='')?di:mx},-1),
 drNote=drLastIdx>=0&&drLastIdx<ds.length-1?`<div class=noprint style="font-size:11.5px;color:var(--m);margin-top:6px">প্রিভিউতে শেষ আপডেট হওয়া তারিখ (<b>${lab(ds[drLastIdx])}</b>) পর্যন্ত দেখানো হয়েছে। PDF সেভে সব তারিখ (<b>${lab(ds[0])} – ${lab(end)}</b>) থাকবে।</div>`:'',
 fs=Math.max(4,Math.min(8,(1050/(3*G.length+2)-3)/3.2)).toFixed(1),
-gc=g=>`<td>${n(g.a)}</td><td>${n(g.dn)}<br>${p(pc(g))}</td><td>${n(ub(g))}<br>${p(up(g))}</td>`,
+gc=g=>`<td><b style="color:#ea580c;font-size:1.05em">${n(g.a)}</b></td><td><b style="color:#14532d;font-size:1.05em">${n(g.dn)}</b><br><small style="color:#14532d;font-weight:700">${p(pc(g))}</small><div class=dr-sum-bar><i style="width:${Math.min(100,Math.max(0,pc(g))).toFixed(1)}%"></i></div></td><td><b style="color:#991b1b;font-size:1.05em">${n(ub(g))}</b><br><small style="color:#991b1b;font-weight:700">${p(up(g))}</small></td>`,
 tb=G.length?`<table class=dt style="--pfs:${fs}px"><tr><th class="sc dc" rowspan=2>Date</th>${G.map(g=>`<th class=nm colspan=3>${E(g.nm).toUpperCase()}</th>`).join('')}</tr>
 <tr>${G.map(()=>'<th>Total<br>Allocation</th><th>Complete</th><th>Unbill</th>').join('')}</tr>
 <tr class=sm><th class=sc>Summary</th>${G.map(gc).join('')}</tr>`+sch+
@@ -1835,7 +1847,7 @@ function vH(){
   <div class="hero hero-logo"><div class=pace-logo-wrap><img src="${PACE_LOGO}" alt="PACE Logo"></div><div class=hero-txt><div class=org>${hdrHtml}</div><h2>Billing Monitor</h2></div><div aria-hidden="true"></div></div>${!isOwn&&!isPM?homeDonutCard():''}${sw}
   <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;showDRList=false;drTab='div';drDiv='';drCDiv='';drCId='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})">${i===17&&sdActiveBadgeCount()>0?`<span class=sd-tile-badge>${sdActiveBadgeCount()} ON</span>`:''}<svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${tileSub[i]||''}</small></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
-  <div class=hf><div class=hf-inner><span>Version 35 (Cloud)</span><span id=hdt>${fmtDT()}</span></div></div>`;
+  <div class=hf><div class=hf-inner><span>Version 1 (Cloud)</span><span id=hdt>${fmtDT()}</span></div></div>`;
 }
 setInterval(()=>{const el=$('#hdt');if(el)el.textContent=fmtDT()},1000);
 
@@ -2804,11 +2816,15 @@ function bmSdReaderMap(){
   });
   return {byRD,byR};
 }
-function drArrowHtml(x,isOpen){
+function drArrowHtml(x,isOpen,daysLeft){
   const diff=x.dn-x.tg;
   if(isOpen){
     if(diff>=0)return `<span class="dr-arw up">▲ ${diff>0?'+':''}${n(diff)} Met</span>`;
-    return `<span class="dr-arw eq">→ On Track</span>`;
+    const rem=Math.max(0,x.tg-x.dn);
+    const dl=Math.max(1,daysLeft||1);
+    const pd=Math.ceil(rem/dl);
+    const cls=pd>95?'dn':'eq';
+    return `<div class=dr-st-wrap><span class="dr-arw ${cls}">→ বাকি ${n(rem)}</span><span class=dr-rate>~${n(pd)}/দিন (${dl} দিন)</span></div>`;
   }
   if(diff>0)return `<span class="dr-arw up">▲ +${n(diff)} Met</span>`;
   if(diff===0)return `<span class="dr-arw eq">→ Equal</span>`;
@@ -3406,7 +3422,7 @@ function R(){
   const old=bdue(),
   b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
   const top=T>=0?`<div class="top noprint"><button class=hb onclick="goH()" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><span style="display:inline-flex;align-items:center">${CS_BTN}<small id=syncst>${SYNC_ST}</small></span></div>`:'';
-  const foot=T<0?'':`<div class="hf noprint"><div class=hf-inner><span>Version 35 (Cloud)</span><span id=hdt>${fmtDT()}</span></div></div>`;
+  const foot=T<0?'':`<div class="hf noprint"><div class=hf-inner><span>Version 1 (Cloud)</span><span id=hdt>${fmtDT()}</span></div></div>`;
   $('#v').innerHTML=top+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR,vProfile,vReportHub,vConsumerDash,vShutdown][T])()+foot+bnavHtml();
   if(T==1)pv(1);if(T==6&&$('#dcv'))dc();
 }
