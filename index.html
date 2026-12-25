@@ -666,8 +666,19 @@ body.dark .dr-sum-bar{background:rgba(255,255,255,.15)}
 .mc-diff-eq{color:var(--m);font-weight:700}
 .mc-tbl{width:100%;border-collapse:collapse;font-size:12px}
 .mc-tbl th,.mc-tbl td{border:1px solid var(--b);padding:6px 5px;text-align:center}
-.mc-tbl th{background:rgba(15,118,110,.08);font-weight:700;font-size:11px}
+.mc-tbl th{background:#0b6b53;color:#fff;font-weight:700;font-size:11px;border-color:#095945}
 .mc-tbl td:first-child{text-align:left;font-weight:600}
+
+/* === rbt-v14 additions === */
+#bmToast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(16px);background:#064e3b;color:#fff;padding:9px 16px;border-radius:99px;font-size:12.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:all .22s ease;z-index:9999;max-width:90vw;text-align:center}
+#bmToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.bm-offline-ban{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700;margin-bottom:8px;text-align:center}
+.bm-lu{display:inline-block;font-size:11px;color:var(--m);background:rgba(15,118,110,.07);border:1px solid var(--b);border-radius:99px;padding:2px 9px;margin-top:4px;font-weight:600}
+.mc-bars{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.mc-bar-row{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--m)}
+.mc-bar-bg{flex:1;height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.mc-bar-fill-a{height:100%;background:#94a3b8;border-radius:99px}
+.mc-bar-fill-b{height:100%;background:#0b6b53;border-radius:99px}
 @media print{.dr-off-tag{border:1px solid #666;color:#000!important;background:#f3f4f6!important}}
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
@@ -1171,16 +1182,31 @@ function saveBulkDaily(){
   });
   if(!saved)return appAlert('কমপক্ষে একজন রিডারের রিডিং বা Leave/Off দিন।');
   save();bulkDate=dt;
-  appAlert('✅ '+saved+' জন রিডারের '+dt+' তারিখের এন্ট্রি সেভ হয়েছে!');
+  bmToast('✅ '+saved+' জন রিডারের এন্ট্রি সেভ হয়েছে!');
   R();
 }
 let pmDailySumTxt='';
+function bmToast(msg){
+  let el=document.getElementById('bmToast');
+  if(!el){el=document.createElement('div');el.id='bmToast';document.body.appendChild(el)}
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2200);
+}
+function bmLastUpdFmt(cycObj){
+  let mx=0;
+  Object.values(cycObj||{}).forEach(r=>{const ts=r&&r.updatedAt?Date.parse(r.updatedAt):0;if(ts>mx)mx=ts});
+  if(!mx)return '';
+  const d=new Date(mx);
+  return d.getDate()+' '+M[d.getMonth()].slice(0,3)+' '+d.getFullYear()+', '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+}
+addEventListener('online',()=>{if(typeof R==='function')R();bmToast('🌐 Online — syncing...')});
+addEventListener('offline',()=>{if(typeof R==='function')R();bmToast('📴 অফলাইনে আছেন')});
 function sendPmDailySummaryWa(){
   if(!pmDailySumTxt)return appAlert('No daily summary available yet.');
   const u='https://wa.me/?text='+encodeURIComponent(pmDailySumTxt);
   if(!window.open(u,'_blank')){
-    navigator.clipboard&&navigator.clipboard.writeText(pmDailySumTxt).then(()=>appAlert('Daily Summary কপি হয়েছে!'));
-  }
+    navigator.clipboard&&navigator.clipboard.writeText(pmDailySumTxt).then(()=>bmToast('📋 Daily Summary কপি হয়েছে!'));
+  }else{bmToast('📲 WhatsApp-এ খোলা হচ্ছে...');}
 }
 function vD(){
 const isOwn=UP&&UP.role==='owner';
@@ -1225,7 +1251,7 @@ const drKpiStrip=`<div class=bm-kpi-strip>
   <div class=bm-kpi><b style="color:#991b1b">${n(ub(T0))}</b><small>Pending / Unbill</small></div>
   <div class=bm-kpi><b style="color:#b45309">${cycSdTotalM>0?sdFmtDur(cycSdTotalM):'0m'}</b><small>Total Power Off</small></div>
 </div>`;
-const sc=B.length?`<div class="card dr-summary-white">${drKpiStrip}<div class=li><b style="color:#0f7655;font-size:16px">Monthly Summary</b><small>${rg}</small></div><small>Generated: ${gen}</small>
+const sc=B.length?`<div class="card dr-summary-white">${drKpiStrip}<div class=li><b style="color:#0f7655;font-size:16px">Monthly Summary</b><small>${rg}</small></div><small>Generated: ${gen}</small>${isOwn&&bmLastUpdFmt(cy)?`<br><span class=bm-lu>🕒 Last Updated: ${E(bmLastUpdFmt(cy))}</span>`:''}
 <div class=dr-donut-wrap>
   <div class=dr-ring>
     <svg viewBox="0 0 120 120" width="126" height="126">
@@ -1252,7 +1278,7 @@ ${showDRList?`<div class=rlist style="margin-top:6px"><b>রিডার ধর�
   const rSdM=ds.reduce((s,d)=>s+(sdMap.byRD[rn+'|'+dk(d)]||0),0);
   return `<div class="rl${isLow?' dr-low':''}"><div class=li><b>${E(g.nm)}${isTop?'<span class=dr-top-star title="Top 3 Performer">⭐</span>':''}${isOffToday?`<span class="dr-off-tag ${g.d[tdDk]==='OFF'?'off':'leave'}" style="margin-left:5px">${drOffLbl(g.d[tdDk])}</span>`:pendToday?'<span class=dr-pend-badge>Pending Today</span>':''}</b><small>${n(g.a)}</small></div><div class="pb s"><i style="width:${Math.min(100,pc(g))}%"></i></div><div class=li><small style="color:#14532d;font-weight:700">Complete ${n(g.dn)} (${p(pc(g))})</small><small style="color:#991b1b;font-weight:700">Unbill ${n(ub(g))} (${p(up(g))})</small></div>${rSdM>0?`<span class=dr-sd-badge>⚡ ${sdFmtDur(rSdM)} Power Off (এই মাসে)</span>`:''}<div class="noprint" style="margin-top:6px"><button type=button onclick="sendReaderWa(${i})" style="width:100%;margin:0;padding:7px 10px;border:0;border-radius:10px;background:#25D366;color:#fff;font-size:12.5px;font-weight:700">📲 Send Message (WhatsApp)</button></div></div>`;
 }).join('')}</div>`:''}
-<div class=noprint style="margin-top:8px;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap"><button class=p style="margin:0" onclick=pd()>⬇️ PDF সেভ</button><button style="margin:0" onclick=sd()>↗️ শেয়ার</button><button type=button style="margin:0;background:#25D366;color:#fff;border:0;font-weight:700" onclick=sendPmDailySummaryWa()>📲 PM Daily Summary</button></div></div>`:'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
+<div class=noprint style="margin-top:8px;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap"><button class=p style="margin:0" onclick=pd()>⬇️ PDF সেভ</button><button style="margin:0" onclick=sd()>↗️ শেয়ার</button>${isOwn?'<button type=button style="margin:0;background:#25D366;color:#fff;border:0;font-weight:700" onclick=sendPmDailySummaryWa()>📲 PM Daily Summary</button>':''}</div></div>`:'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
 const 
 sch=G.length?`<tr class=sh><th class=sc>Schedule</th>${G.map(()=>'<th>Target</th><th>Achieved</th><th>Status / গতি</th>').join('')}</tr>`+SR.map(s=>{const dLeft=Math.max(1,Math.round((s.e-t0)/864e5));return `<tr class=sl><td class=sc>${lab(s.e)}<br><small style="color:var(--m)">${s.q}%</small></td>${s.x.map(x=>`<td><b>${n(x.tg)}</b></td><td><b>${n(x.dn)}</b><br><small style="color:#15803d;font-weight:700">${p(x.pc)}</small></td><td>${drArrowHtml(x,s.op,dLeft)}</td>`).join('')}</tr>`}).join(''):'',
 lg=SLB.map(([a,e,q])=>lab(a)+' – '+lab(e)+' → '+q+'%').join('  ·  '),
@@ -1315,7 +1341,7 @@ function dc(){const a=drNum(g('da')),s=[...document.querySelectorAll('.dn')].red
 $('#dcv').innerHTML=`Done <b>${n(s)}</b> / ${n(a)} · Complete <b>${p(cp)}</b> · Unbill <b>${p(Math.max(0,100-cp))}</b>`+(a&&s>a?' <span class=w>⚠️ Allocate-এর চেয়ে বেশি</span>':'')}
 function sD(){const a=g('da');if(!a)return alert('Allocate Reading লিখুন');const d={};
 document.querySelectorAll('.dn').forEach(i=>{if(i.dataset.off)d[i.dataset.d]=i.dataset.off;else if(i.value!==''&&Number.isFinite(Number(i.value)))d[i.dataset.d]=Number(i.value)});
-((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
+((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();bmToast('✅ Saved!');const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
 /* Admin / PM: Consolidated Report (T=10) & PM / CCC Admin Creation (T=11) */
 let admTab='m', pmFilt='', divFilt='';
@@ -1378,10 +1404,17 @@ function vPmDailyRep(){
   let activeSlab=SR.filter(s=>!s.op).pop()||SR[0];
   const isBehind=totA>0 && activeSlab.sh>0;
   const stBadge=!totA?'<span class="tg m">No Data</span>':isBehind?`<span class="tg" style="background:#fdecea;color:#c0392b;border:1px solid #c0392b">⚠️ Behind Target (Short: ${n(activeSlab.sh)})</span>`:`<span class="tg k">✓ On Track / Complete</span>`;
+  const pmTdDk=dkeyOf(new Date());
+  const pmOffArr=Object.entries(cy).filter(([_,v])=>isDrOff((v.d||{})[pmTdDk])).map(([emp,v])=>emp+' ('+drOffLbl((v.d||{})[pmTdDk])+')');
+  const pmSdLogs=(off.sdLogs||[]).filter(l=>l.date===pmTdDk);
+  const pmSdM=pmSdLogs.reduce((s,l)=>s+sdDurMins(l.offTime,l.onTime,l.date),0);
+  pmDailySumTxt=`📋 *Daily Summary — ${off.officeName||off.id} (${pmRDiv})*\nমাস: ${M[pmRMo]} ${pmRYr}\n\n📊 *কাজের অগ্রগতি:*\n• Total Allocation: ${n(totA)}\n• Complete: ${n(totDn)} (${p(totPc)})\n• Unbill / Pending: ${n(totU)}\n`+(pmOffArr.length?`\n🟡 *Leave / Off (${pmOffArr.length}):* ${pmOffArr.join(', ')}\n`:'')+`\n⚡ *Shutdown (${pmTdDk}):* ${pmSdLogs.length} টি (Downtime: ${pmSdM>0?sdFmtDur(pmSdM):'0m'})`;
+  const pmLastUpd=bmLastUpdFmt(cy);
   const waMsg=`নমস্কার ${admName},\nCCC: ${off.officeName||off.id} (${pmRDiv})\nমাস: ${M[pmRMo]} ${pmRYr}\nDaily Reading Report অনুযায়ী ${fdt(activeSlab.e)} পর্যন্ত ${activeSlab.q}% (${n(activeSlab.tg)} রিডিং) সম্পন্ন করার লক্ষ্য ছিল।\nমোট রিডিং: ${n(totA)} · সম্পন্ন: ${n(totDn)} (${p(totPc)}) · বাকি/আনবিল: ${n(totU)} · ঘাটতি: ${n(activeSlab.sh)}\nঅনুগ্রহ করে বাকি কাজ দ্রুত সম্পন্ন করুন। ধন্যবাদ।`;
   return `<div class="noprint li"><h2>Daily Reading Report</h2><div><button onclick="pmRStep=1;R()">Month</button><button onclick="pmRStep=0;R()">CCC</button></div></div>
   <div class=card>
-    <div class=li><div><b style="font-size:17px">${E(off.officeName||off.id)}</b><br><small>Division: <b>${E(pmRDiv)}</b> · Admin: <b>${E(admName)}</b>${admPh?` · Ph: ${E(admPh)}`:''}<br>Month: <b>${M[pmRMo]} ${pmRYr}</b></small></div>${stBadge}</div>
+    <div class=li><div><b style="font-size:17px">${E(off.officeName||off.id)}</b><br><small>Division: <b>${E(pmRDiv)}</b> · Admin: <b>${E(admName)}</b>${admPh?` · Ph: ${E(admPh)}`:''}<br>Month: <b>${M[pmRMo]} ${pmRYr}</b></small>${pmLastUpd?`<br><span class=bm-lu>🕒 Last Updated: ${E(pmLastUpd)}</span>`:''}</div>${stBadge}</div>
+    ${totA?`<div class=noprint style="margin-top:8px"><button type=button style="width:100%;margin:0;padding:8px 12px;border:0;border-radius:10px;background:#25D366;color:#fff;font-size:12.5px;font-weight:700" onclick=sendPmDailySummaryWa()>📲 PM Daily Summary (WhatsApp)</button></div>`:''}
   </div>
   ${!totA?`<div class=card>No Daily Reading Report entries found for <b>${E(off.officeName||off.id)}</b> in ${M[pmRMo]} ${pmRYr}.</div>`:`
   <div class=ms>
@@ -2606,7 +2639,7 @@ function vReportHub(){
     ['Note Wise Report',8,'#3b6d11','<path d="M9 4H5v17h14V4h-4M9 3h6v3H9zM9 11h6M9 16h6"/>','Excel Upload'],
     ['Special Note Wise',9,'#3c3489','<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>','Admin Synced'],
     ['MR Wise Daily Report',13,'#00695c','<path d="M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 17h4"/>','AVG Reading/Hrs সহ'],
-    ['Monthly Compare',18,'#1d4ed8','<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>','যেকোনো মাস / বছর তুলনা']
+    ...(UP&&UP.role==='pm'?[]:[['Monthly Compare',18,'#1d4ed8','<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>','যেকোনো মাস / বছর তুলনা']])
   ];
   const repGrad={8:'#2e7d32,#66bb6a',9:'#4527a0,#9575cd',13:'#00796b,#26a69a',18:'#1d4ed8,#3b82f6'};
   return `<h2>Report</h2>
@@ -3035,7 +3068,7 @@ function sdCopyLog(id){
   sdCopiedFrom=l.date||'previous entry';
   sdForm={anchalId:l.anchalId||'',villageId:l.villageId||'',reader:l.reader||'',reason:l.reason||'',offTime:'',onTime:'',date:sdToday()};
   sdTab='entry';
-  R();
+  R();bmToast('📋 কপি হয়েছে — তারিখ ও সময় দিন');
 }
 function sdClearCopy(){
   sdCopiedFrom='';
@@ -3107,7 +3140,7 @@ function sdSaveLog(){
   sdCopiedFrom='';
   sdForm={anchalId:'',villageId:'',reader:'',reason:'',offTime:'',onTime:'',date:sdToday()};
   sdTab='active';
-  R();
+  R();bmToast('✅ Shutdown Entry সেভ হয়েছে!');
 }
 function sdStartEditLog(id){
   sdEnsure();
@@ -3580,19 +3613,20 @@ function mcDiffHtml(diff,isPct){
     :`<span class=mc-diff-dn>▼ -${isPct?Math.abs(diff).toFixed(1)+'%':n(Math.round(Math.abs(diff)))}</span>`;
 }
 function vMonthlyCompare(){
+  if(UP&&UP.role==='pm')return `<div class=card><b>Access Restricted</b><p style="margin:6px 0 0;color:var(--m)">Monthly Compare শুধুমাত্র CCC Admin ও Main Admin-এর জন্য।</p></div>`;
+  const isOwn=UP&&UP.role==='owner';
+  const admBox=isOwn?admDRFilterBox():'';
+  const hdr=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0">📊 Monthly Compare</h2><button type=button onclick="navGo(15)" style="margin:0;padding:6px 10px;font-size:12px">← Report Hub</button></div>`;
+  if(isOwn&&!admDSel)return hdr+admBox+(!ALL_OFF.length?'<div class=card>No CCCs available yet.</div>':'');
   const all=Object.keys(D.cyc||{}).sort((a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return by-ay||bm-am});
   if(!all.length){
-    return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2>Monthly Compare</h2><button type=button onclick="navGo(15)">← Back</button></div><div class=card>এখনো কোনো মাসের Daily Reading Report সেভ করা হয়নি। আগে <b>Daily</b> ট্যাবে কমপক্ষে ২টি মাসের ডেটা সেভ করুন।</div>`;
+    return hdr+admBox+`<div class=card>এখনো কোনো মাসের Daily Reading Report সেভ করা হয়নি। আগে <b>Daily</b> ট্যাবে কমপক্ষে ২টি মাসের ডেটা সেভ করুন।</div>`;
   }
   if(!mcKeyB||!all.includes(mcKeyB))mcKeyB=all[0];
   if(!mcKeyA||!all.includes(mcKeyA))mcKeyA=all[1]||all[0];
   const sA=mcCycleStats(mcKeyA), sB=mcCycleStats(mcKeyB);
   const emps=[...new Set([...Object.keys(sA.byEmp),...Object.keys(sB.byEmp)])].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true,sensitivity:'base'}));
-  return `
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-    <h2 style="margin:0">📊 Monthly Compare</h2>
-    <button type=button onclick="navGo(15)" style="margin:0;padding:6px 10px;font-size:12px">← Report Hub</button>
-  </div>
+  return `${hdr}${admBox}
   <div class=card>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <div><label style="margin:0;font-size:11.5px;font-weight:700;color:var(--m)">Month A (আগের / তুলনা ১)</label><select style="margin-top:4px" onchange="mcKeyA=this.value;R()">${all.map(k=>`<option value="${k}" ${k===mcKeyA?'selected':''}>${mcLabel(k)}</option>`).join('')}</select></div>
@@ -3604,8 +3638,8 @@ function vMonthlyCompare(){
     </div>
   </div>
   <div class=mc-grid>
-    <div class=mc-stat><small>${mcLabel(mcKeyA)}</small><b style="color:#475569">${p(sA.pc)}</b><small>${n(sA.dn)} / ${n(sA.a)}</small></div>
-    <div class=mc-stat><small>${mcLabel(mcKeyB)}</small><b style="color:#0b6b53">${p(sB.pc)}</b><small>${n(sB.dn)} / ${n(sB.a)}</small></div>
+    <div class=mc-stat><small>${mcLabel(mcKeyA)}</small><b style="color:#475569">${p(sA.pc)}</b><small>${n(sA.dn)} / ${n(sA.a)}</small><div class=mc-bar-bg style="margin-top:6px"><div class=mc-bar-fill-a style="width:${Math.min(100,Math.max(0,sA.pc)).toFixed(1)}%"></div></div></div>
+    <div class=mc-stat><small>${mcLabel(mcKeyB)}</small><b style="color:#0b6b53">${p(sB.pc)}</b><small>${n(sB.dn)} / ${n(sB.a)}</small><div class=mc-bar-bg style="margin-top:6px"><div class=mc-bar-fill-b style="width:${Math.min(100,Math.max(0,sB.pc)).toFixed(1)}%"></div></div></div>
   </div>
   <div class=card style="margin-top:10px;text-align:center">
     <small style="color:var(--m);font-weight:700">মোট অগ্রগতির পার্থক্য (${mcLabel(mcKeyB)} বনাম ${mcLabel(mcKeyA)})</small>
@@ -3614,7 +3648,7 @@ function vMonthlyCompare(){
   <div class=card>
     <b>Reader Wise Comparison (${emps.length})</b>
     <div class=tw style="margin-top:8px"><table class=mc-tbl><thead><tr><th>Reader</th><th>${mcLabel(mcKeyA)}</th><th>${mcLabel(mcKeyB)}</th><th>পার্থক্য (%)</th></tr></thead><tbody>
-      ${emps.map(emp=>{const a=sA.byEmp[emp]||{name:(sB.byEmp[emp]||{}).name||emp,dn:0,a:0,pc:0},b=sB.byEmp[emp]||{name:a.name,dn:0,a:0,pc:0};return `<tr><td>${E(b.name)}<br><small style="color:var(--m)">EMP ${E(emp)}</small></td><td><b>${p(a.pc)}</b><br><small>${n(a.dn)}/${n(a.a)}</small></td><td><b>${p(b.pc)}</b><br><small>${n(b.dn)}/${n(b.a)}</small></td><td>${mcDiffHtml(b.pc-a.pc,true)}</td></tr>`}).join('')}
+      ${emps.map(emp=>{const a=sA.byEmp[emp]||{name:(sB.byEmp[emp]||{}).name||emp,dn:0,a:0,pc:0},b=sB.byEmp[emp]||{name:a.name,dn:0,a:0,pc:0};return `<tr><td>${E(b.name)}<br><small style="color:var(--m)">EMP ${E(emp)}</small><div class=mc-bars><div class=mc-bar-row><span>A</span><div class=mc-bar-bg><div class=mc-bar-fill-a style="width:${Math.min(100,Math.max(0,a.pc)).toFixed(1)}%"></div></div></div><div class=mc-bar-row><span>B</span><div class=mc-bar-bg><div class=mc-bar-fill-b style="width:${Math.min(100,Math.max(0,b.pc)).toFixed(1)}%"></div></div></div></div></td><td><b>${p(a.pc)}</b><br><small>${n(a.dn)}/${n(a.a)}</small></td><td><b>${p(b.pc)}</b><br><small>${n(b.dn)}/${n(b.a)}</small></td><td>${mcDiffHtml(b.pc-a.pc,true)}</td></tr>`}).join('')}
     </tbody></table></div>
   </div>`;
 }
@@ -3627,7 +3661,8 @@ function R(){
   b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
   const top=T>=0?`<div class="top noprint"><button class=hb onclick="goH()" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><span style="display:inline-flex;align-items:center">${CS_BTN}<small id=syncst>${SYNC_ST}</small></span></div>`:'';
   const foot=T<0?'':`<div class="hf noprint"><div class=hf-inner><span>Version 1 (Cloud)</span><span id=hdt>${fmtDT()}</span></div></div>`;
-  $('#v').innerHTML=top+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR,vProfile,vReportHub,vConsumerDash,vShutdown,vMonthlyCompare][T])()+foot+bnavHtml();
+  const offBan=!navigator.onLine?'<div class="bm-offline-ban noprint">📴 অফলাইনে আছেন — নেট এলে ডেটা অটো সেভ হবে।</div>':'';
+  $('#v').innerHTML=top+offBan+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR,vProfile,vReportHub,vConsumerDash,vShutdown,vMonthlyCompare][T])()+foot+bnavHtml();
   if(T==1)pv(1);if(T==6&&$('#dcv'))dc();
 }
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(T<0)R()});
