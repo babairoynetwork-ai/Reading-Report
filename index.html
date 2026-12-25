@@ -638,6 +638,37 @@ body.dark .dr-sum-bar{background:rgba(255,255,255,.15)}
   .dr-sum-bar i{background:#15803d!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
+/* === rbt-v12 additions === */
+.dr-off-btn{padding:6px 10px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--m);font-size:11.5px;font-weight:700;cursor:pointer;margin:0;white-space:nowrap}
+.dr-off-btn.on-off{background:#f1f5f9;border-color:#94a3b8;color:#334155}
+.dr-off-btn.on-leave{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.dr-off-tag{display:inline-block;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:6px;letter-spacing:.2px}
+.dr-off-tag.off{background:#e2e8f0;color:#334155}
+.dr-off-tag.leave{background:#fef3c7;color:#92400e}
+.bq-wrap{border:1px solid var(--b);border-radius:12px;padding:10px;margin-top:8px;background:var(--c)}
+.bq-row{display:grid;grid-template-columns:1fr 74px 72px auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--b)}
+.bq-row:last-child{border-bottom:0}
+.bq-row input{margin:0;padding:6px 7px;font-size:12.5px}
+.bq-nm{font-size:12px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
+.bq-nm small{display:block;font-weight:500;color:var(--m);font-size:10.5px}
+.sd-copied-ban{background:#e6f4f0;border:1px solid #6ee7b7;color:#065f46;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:600;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sd-prefill{background:#f0fdf4!important;border-color:#86efac!important}
+.sd-chg{background:#fffbeb!important;border-color:#fbbf24!important}
+.sd-tag-a{background:#dcfce7;color:#166534;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:4px}
+.sd-tag-c{background:#fef3c7;color:#92400e;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:4px}
+.sd-btn-copy{background:#eff6ff!important;border:1px solid #93c5fd!important;color:#1d4ed8!important}
+.mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mc-stat{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:10px;text-align:center}
+.mc-stat b{display:block;font-size:18px;margin-top:2px}
+.mc-stat small{color:var(--m);font-size:11px}
+.mc-diff-up{color:#15803d;font-weight:700}
+.mc-diff-dn{color:#dc2626;font-weight:700}
+.mc-diff-eq{color:var(--m);font-weight:700}
+.mc-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.mc-tbl th,.mc-tbl td{border:1px solid var(--b);padding:6px 5px;text-align:center}
+.mc-tbl th{background:rgba(15,118,110,.08);font-weight:700;font-size:11px}
+.mc-tbl td:first-child{text-align:left;font-weight:600}
+@media print{.dr-off-tag{border:1px solid #666;color:#000!important;background:#f3f4f6!important}}
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
@@ -1090,6 +1121,67 @@ function sendReaderWa(idx){
   const url=num?`https://wa.me/${num}?text=${encodeURIComponent(item.msg)}`:`https://wa.me/?text=${encodeURIComponent(item.msg)}`;
   if(!window.open(url,'_blank'))location.href=url;
 }
+const isDrOff=v=>v==='OFF'||v==='LEAVE'||v==='L';
+const drOffLbl=v=>v==='LEAVE'||v==='L'?'Leave':v==='OFF'?'Off':'';
+const drNum=v=>{if(v===null||v===undefined||v===''||isDrOff(v))return 0;const x=Number(v);return Number.isFinite(x)?x:0;};
+let showBulkEntry=false, bulkDate='';
+function drCycleOff(btn){
+  const idx=btn.dataset.i, inp=document.querySelector('.dn[data-i="'+idx+'"]');
+  if(!inp)return;
+  const cur=inp.dataset.off||'';
+  const nxt=cur===''?'OFF':cur==='OFF'?'LEAVE':'';
+  inp.dataset.off=nxt;
+  if(nxt){inp.value='';inp.disabled=true;inp.placeholder=nxt==='LEAVE'?'Leave':'Off';}
+  else{inp.disabled=false;inp.placeholder='';}
+  btn.className='dr-off-btn'+(nxt==='OFF'?' on-off':nxt==='LEAVE'?' on-leave':'');
+  btn.textContent=nxt==='OFF'?'Off ✓':nxt==='LEAVE'?'Leave ✓':'Leave / Off';
+  dc();
+}
+function bqCycleOff(btn){
+  const emp=btn.dataset.emp, inp=document.querySelector('.bq-v[data-emp="'+emp+'"]');
+  if(!inp)return;
+  const cur=inp.dataset.off||'';
+  const nxt=cur===''?'OFF':cur==='OFF'?'LEAVE':'';
+  inp.dataset.off=nxt;
+  if(nxt){inp.value='';inp.disabled=true;inp.placeholder=nxt==='LEAVE'?'Leave':'Off';}
+  else{inp.disabled=false;inp.placeholder='0';}
+  btn.className='dr-off-btn'+(nxt==='OFF'?' on-off':nxt==='LEAVE'?' on-leave':'');
+  btn.textContent=nxt==='OFF'?'Off':nxt==='LEAVE'?'Leave':'Off/L';
+}
+function saveBulkDaily(){
+  const dt=$('#bqDate')?$('#bqDate').value:'';
+  if(!dt)return appAlert('Select a date first.');
+  const cy=(D.cyc??={})[dkey()]??={};
+  let saved=0;
+  document.querySelectorAll('.bq-v').forEach(inp=>{
+    const emp=inp.dataset.emp;
+    const aEl=document.querySelector('.bq-a[data-emp="'+emp+'"]');
+    const aVal=aEl&&aEl.value!==''?drNum(aEl.value):drNum((cy[emp]||{}).a);
+    const off=inp.dataset.off||'';
+    const raw=inp.value;
+    if(!off&&(raw===''||raw===null)&&!(cy[emp]&&aVal>0))return;
+    const rec=cy[emp]||{a:0,d:{}};
+    if(!rec.d)rec.d={};
+    if(aVal>0)rec.a=aVal;
+    if(off){rec.d[dt]=off;saved++;}
+    else if(raw!==''&&Number.isFinite(Number(raw))){rec.d[dt]=Number(raw);saved++;}
+    else if(rec.d[dt]&&isDrOff(rec.d[dt])){delete rec.d[dt];}
+    rec.updatedAt=new Date().toISOString();
+    cy[emp]=rec;
+  });
+  if(!saved)return appAlert('কমপক্ষে একজন রিডারের রিডিং বা Leave/Off দিন।');
+  save();bulkDate=dt;
+  appAlert('✅ '+saved+' জন রিডারের '+dt+' তারিখের এন্ট্রি সেভ হয়েছে!');
+  R();
+}
+let pmDailySumTxt='';
+function sendPmDailySummaryWa(){
+  if(!pmDailySumTxt)return appAlert('No daily summary available yet.');
+  const u='https://wa.me/?text='+encodeURIComponent(pmDailySumTxt);
+  if(!window.open(u,'_blank')){
+    navigator.clipboard&&navigator.clipboard.writeText(pmDailySumTxt).then(()=>appAlert('Daily Summary কপি হয়েছে!'));
+  }
+}
 function vD(){
 const isOwn=UP&&UP.role==='owner';
 const admBox=isOwn?admDRFilterBox():'';
@@ -1099,13 +1191,13 @@ if(!rs.length)return H+admBox+'<div class=card>আগে "Reader Details" ট্
 if(!rs.find(r=>r.emp==dsel))dsel=rs[0].emp;
 const cy=(D.cyc||{})[dkey()]||{},ds=[];for(let d=new Date(DYr,DMo-1,18);d<=new Date(DYr,DMo,17);d.setDate(d.getDate()+1))ds.push(new Date(d));
 const td=new Date(),si=Math.max(ds.findIndex(d=>dk(d)==dk(td)),0),e=cy[dsel]||{},end=ds[ds.length-1],rg=fd(ds[0])+' – '+fd(end),gen=td.getDate()+' '+M[td.getMonth()]+' '+td.getFullYear();
-const B=rs.filter(r=>cy[r.emp]).map(r=>{const o=cy[r.emp],dd=o.d||{};return{nm:r.name,emp:r.emp,ph:r.ph||'',a:o.a,d:dd,dn:Object.values(dd).reduce((x,y)=>x+y,0)}});
-const T0={nm:'Total',a:0,dn:0,d:{}};B.forEach(g=>{T0.a+=g.a;T0.dn+=g.dn;for(const k in g.d)T0.d[k]=(T0.d[k]||0)+g.d[k]});
+const B=rs.filter(r=>cy[r.emp]).map(r=>{const o=cy[r.emp],dd=o.d||{};return{nm:r.name,emp:r.emp,ph:r.ph||'',a:drNum(o.a),d:dd,dn:Object.values(dd).reduce((x,y)=>x+drNum(y),0)}});
+const T0={nm:'Total',a:0,dn:0,d:{}};B.forEach(g=>{T0.a+=drNum(g.a);T0.dn+=drNum(g.dn);for(const k in g.d)T0.d[k]=(T0.d[k]||0)+drNum(g.d[k])});
 const G=B.length>1?B.concat([T0]):B,pc=g=>g.a?g.dn/g.a*100:0,up=g=>g.a?Math.max(0,100-pc(g)):0,ub=g=>Math.max(0,g.a-g.dn);
 dtxt=`Daily Reading Report — ${rg}\nTotal: ${n(T0.a)} | Complete ${n(T0.dn)} (${p(pc(T0))}) | Unbill ${n(ub(T0))} (${p(up(T0))})\n\n`+B.map(g=>`${g.nm}: ${n(g.a)}, Complete ${n(g.dn)} (${p(pc(g))}), Unbill ${n(ub(g))} (${p(up(g))})`).join('\n');
 const t0=new Date(td.getFullYear(),td.getMonth(),td.getDate()),
 SLB=[[new Date(DYr,DMo-1,20),new Date(DYr,DMo-1,26),25],[new Date(DYr,DMo-1,27),new Date(DYr,DMo,3),50],[new Date(DYr,DMo,4),new Date(DYr,DMo,10),75],[new Date(DYr,DMo,11),new Date(DYr,DMo,17),100]],
-cm=(g,e)=>ds.reduce((s,d)=>d<=e?s+(g.d[dk(d)]||0):s,0),
+cm=(g,e)=>ds.reduce((s,d)=>d<=e?s+drNum(g.d[dk(d)]):s,0),
 SR=SLB.map(([a,e,q])=>({a,e,q,op:e>=t0,x:G.map(g=>{const tg=Math.ceil(g.a*q/100),dn=cm(g,e);return{tg,dn,pc:g.a?dn/g.a*100:0,sh:Math.max(0,tg-dn)}})})),
 curSlIdx=Math.max(0,SR.map(s=>s.op).lastIndexOf(false)),
 curSl=SR[curSlIdx];
@@ -1121,6 +1213,12 @@ const cycSdTotalM=ds.reduce((tot,d)=>{const k=dk(d);return tot+B.reduce((s,g)=>s
 const drRank=[...B].sort((a,b)=>pc(b)-pc(a));
 const drTopSet=new Set(drRank.slice(0,3).filter(x=>pc(x)>0).map(x=>x.emp));
 const drLowPct=B.length>=2?Math.min(...B.map(x=>pc(x))):null;
+const tdOffNames=B.filter(g=>isDrOff(g.d[tdDk])).map(g=>g.nm+' ('+drOffLbl(g.d[tdDk])+')');
+const tdPendNames=tdInCyc?B.filter(g=>g.d[tdDk]==null||g.d[tdDk]==='').map(g=>g.nm):[];
+const tdSdLogs=(D.sdLogs||[]).filter(l=>l.date===tdDk);
+const tdSdActive=tdSdLogs.filter(l=>!l.onTime).length;
+const tdSdMins=tdSdLogs.reduce((s,l)=>s+sdDurMins(l.offTime,l.onTime,l.date),0);
+pmDailySumTxt=`📋 *Daily Summary — ${ORG}*\n📅 তারিখ: ${gen}\nমাস: ${rg}\n\n📊 *কাজের অগ্রগতি:*\n• Total Allocation: ${n(T0.a)}\n• Complete: ${n(T0.dn)} (${p(pc(T0))})\n• Unbill / Pending: ${n(ub(T0))} (${p(up(T0))})\n`+(tdOffNames.length?`\n🟡 *Leave / Off (${tdOffNames.length}):* ${tdOffNames.join(', ')}\n`:'')+(tdPendNames.length?`\n🔴 *Pending Today (${tdPendNames.length}):* ${tdPendNames.join(', ')}\n`:'')+`\n⚡ *Shutdown (${tdDk}):* ${tdSdLogs.length} টি (Active: ${tdSdActive}, Downtime: ${tdSdMins>0?sdFmtDur(tdSdMins):'0m'})`;
 const drKpiStrip=`<div class=bm-kpi-strip>
   <div class=bm-kpi><b style="color:#ea580c">${n(T0.a)}</b><small>Total Allocated</small></div>
   <div class=bm-kpi><b style="color:#14532d">${p(pc(T0))}</b><small>Complete %</small></div>
@@ -1149,11 +1247,12 @@ ${showDRList?`<div class=rlist style="margin-top:6px"><b>রিডার ধর�
   const rn=g.nm.trim().toLowerCase();
   const isTop=drTopSet.has(g.emp);
   const isLow=drLowPct!==null&&pc(g)===drLowPct&&pc(g)<(curSl?curSl.q:100);
-  const pendToday=tdInCyc&&(g.d[tdDk]==null||g.d[tdDk]==='');
+  const isOffToday=isDrOff(g.d[tdDk]);
+  const pendToday=tdInCyc&&!isOffToday&&(g.d[tdDk]==null||g.d[tdDk]==='');
   const rSdM=ds.reduce((s,d)=>s+(sdMap.byRD[rn+'|'+dk(d)]||0),0);
-  return `<div class="rl${isLow?' dr-low':''}"><div class=li><b>${E(g.nm)}${isTop?'<span class=dr-top-star title="Top 3 Performer">⭐</span>':''}${pendToday?'<span class=dr-pend-badge>Pending Today</span>':''}</b><small>${n(g.a)}</small></div><div class="pb s"><i style="width:${Math.min(100,pc(g))}%"></i></div><div class=li><small style="color:#14532d;font-weight:700">Complete ${n(g.dn)} (${p(pc(g))})</small><small style="color:#991b1b;font-weight:700">Unbill ${n(ub(g))} (${p(up(g))})</small></div>${rSdM>0?`<span class=dr-sd-badge>⚡ ${sdFmtDur(rSdM)} Power Off (এই মাসে)</span>`:''}<div class="noprint" style="margin-top:6px"><button type=button onclick="sendReaderWa(${i})" style="width:100%;margin:0;padding:7px 10px;border:0;border-radius:10px;background:#25D366;color:#fff;font-size:12.5px;font-weight:700">📲 Send Message (WhatsApp)</button></div></div>`;
+  return `<div class="rl${isLow?' dr-low':''}"><div class=li><b>${E(g.nm)}${isTop?'<span class=dr-top-star title="Top 3 Performer">⭐</span>':''}${isOffToday?`<span class="dr-off-tag ${g.d[tdDk]==='OFF'?'off':'leave'}" style="margin-left:5px">${drOffLbl(g.d[tdDk])}</span>`:pendToday?'<span class=dr-pend-badge>Pending Today</span>':''}</b><small>${n(g.a)}</small></div><div class="pb s"><i style="width:${Math.min(100,pc(g))}%"></i></div><div class=li><small style="color:#14532d;font-weight:700">Complete ${n(g.dn)} (${p(pc(g))})</small><small style="color:#991b1b;font-weight:700">Unbill ${n(ub(g))} (${p(up(g))})</small></div>${rSdM>0?`<span class=dr-sd-badge>⚡ ${sdFmtDur(rSdM)} Power Off (এই মাসে)</span>`:''}<div class="noprint" style="margin-top:6px"><button type=button onclick="sendReaderWa(${i})" style="width:100%;margin:0;padding:7px 10px;border:0;border-radius:10px;background:#25D366;color:#fff;font-size:12.5px;font-weight:700">📲 Send Message (WhatsApp)</button></div></div>`;
 }).join('')}</div>`:''}
-<div class=noprint style="margin-top:8px;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap"><button class=p style="margin:0" onclick=pd()>⬇️ PDF সেভ</button><button style="margin:0" onclick=sd()>↗️ শেয়ার</button></div></div>`:'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
+<div class=noprint style="margin-top:8px;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap"><button class=p style="margin:0" onclick=pd()>⬇️ PDF সেভ</button><button style="margin:0" onclick=sd()>↗️ শেয়ার</button><button type=button style="margin:0;background:#25D366;color:#fff;border:0;font-weight:700" onclick=sendPmDailySummaryWa()>📲 PM Daily Summary</button></div></div>`:'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
 const 
 sch=G.length?`<tr class=sh><th class=sc>Schedule</th>${G.map(()=>'<th>Target</th><th>Achieved</th><th>Status / গতি</th>').join('')}</tr>`+SR.map(s=>{const dLeft=Math.max(1,Math.round((s.e-t0)/864e5));return `<tr class=sl><td class=sc>${lab(s.e)}<br><small style="color:var(--m)">${s.q}%</small></td>${s.x.map(x=>`<td><b>${n(x.tg)}</b></td><td><b>${n(x.dn)}</b><br><small style="color:#15803d;font-weight:700">${p(x.pc)}</small></td><td>${drArrowHtml(x,s.op,dLeft)}</td>`).join('')}</tr>`}).join(''):'',
 lg=SLB.map(([a,e,q])=>lab(a)+' – '+lab(e)+' → '+q+'%').join('  ·  '),
@@ -1179,14 +1278,20 @@ gc=g=>`<td><b style="color:#ea580c;font-size:1.05em">${n(g.a)}</b></td><td><b st
 tb=G.length?`<table class=dt style="--pfs:${fs}px"><tr><th class="sc dc" rowspan=2>Date</th>${G.map(g=>`<th class=nm colspan=3>${E(g.nm).toUpperCase()}</th>`).join('')}</tr>
 <tr>${G.map(()=>'<th>Total<br>Allocation</th><th>Complete</th><th>Unbill</th>').join('')}</tr>
 <tr class=sm><th class=sc>Summary</th>${G.map(gc).join('')}</tr>`+sch+
-ds.map((d,di)=>{const k=dk(d),isFut=di>drLastIdx;return `<tr${isFut?' class=dr-fut':''}><td class=sc>${dlb(d)}</td>${G.map(g=>{const sdM=g.emp?(sdMap.byRD[g.nm.trim().toLowerCase()+'|'+k]||0):0;return `<td colspan=3${sdM>0?` title="⚡ ${sdFmtDur(sdM)} Power Off"`:''}>${g.d[k]!=null?n(g.d[k]):''}${sdM>0?`<br><small style="color:#b45309;font-size:8px;font-weight:700">⚡${sdFmtDur(sdM)}</small>`:''}</td>`}).join('')}</tr>`}).join('')+`</table>`:'';
+ds.map((d,di)=>{const k=dk(d),isFut=di>drLastIdx;return `<tr${isFut?' class=dr-fut':''}><td class=sc>${dlb(d)}</td>${G.map(g=>{const sdM=g.emp?(sdMap.byRD[g.nm.trim().toLowerCase()+'|'+k]||0):0;return `<td colspan=3${sdM>0?` title="⚡ ${sdFmtDur(sdM)} Power Off"`:''}>${g.d[k]!=null?(isDrOff(g.d[k])?`<span class="dr-off-tag ${g.d[k]==='OFF'?'off':'leave'}">${drOffLbl(g.d[k]).toUpperCase()}</span>`:n(drNum(g.d[k]))):''}${sdM>0?`<br><small style="color:#b45309;font-size:8px;font-weight:700">⚡${sdFmtDur(sdM)}</small>`:''}</td>`}).join('')}</tr>`}).join('')+`</table>`:'';
 return H+admBox+pickD()+`<div class=dprint>${bmOfficialHdrHtml('Daily Reading Report',rg,ORG)}<div class="pt org noprint">${E(ORG)}</div><div class="pt noprint">Daily Reading Report</div>${sc}${wp}
-<div class="card noprint"><h3 style="margin:0 0 6px">রোজকার রিডিং এন্ট্রি</h3><select id=dr onchange="dsel=this.value;R()">${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==dsel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
+<div class="card noprint"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><h3 style="margin:0">রোজকার রিডিং এন্ট্রি</h3><button type=button style="margin:0;padding:5px 10px;font-size:11.5px;font-weight:700;background:${showBulkEntry?'var(--teal,#0b6b53)':'var(--c)'};color:${showBulkEntry?'#fff':'inherit'};border:1px solid var(--b);border-radius:8px" onclick="showBulkEntry=!showBulkEntry;if(!bulkDate)bulkDate=dk(ds[si]);R()">${showBulkEntry?'Single Entry':'⚡ Quick Bulk Entry'}</button></div>
+${showBulkEntry?`<div class=bq-wrap>
+  <label style="margin:0 0 6px;display:block">তারিখ (Bulk Date)<select id=bqDate onchange="bulkDate=this.value;R()">${ds.map(d=>{const k=dk(d),cur=(bulkDate||dk(ds[si]));return `<option value="${k}" ${k===cur?'selected':''}>${lab(d)}</option>`}).join('')}</select></label>
+  <div style="display:grid;grid-template-columns:1fr 74px 72px auto;gap:6px;font-size:10.5px;font-weight:700;color:var(--m);padding:4px 0;border-bottom:1px solid var(--b)"><span>Reader</span><span>Alloc.</span><span>Reading</span><span>Off/L</span></div>
+  ${rs.map(r=>{const curDt=bulkDate||dk(ds[si]),ro=cy[r.emp]||{},rv=(ro.d||{})[curDt],roff=isDrOff(rv)?(rv==='OFF'?'OFF':'LEAVE'):'';return `<div class=bq-row><div class=bq-nm>${E(r.name)}<small>EMP ${E(r.emp)}</small></div><input class=bq-a data-emp="${E(r.emp)}" type=number inputmode=numeric min=0 value="${ro.a??''}" placeholder="Alloc"><input class=bq-v data-emp="${E(r.emp)}" data-off="${roff}" type=number inputmode=numeric min=0 value="${roff?'':(rv??'')}" placeholder="${roff?(roff==='LEAVE'?'Leave':'Off'):'0'}" ${roff?'disabled':''}><button type=button class="dr-off-btn${roff==='OFF'?' on-off':roff==='LEAVE'?' on-leave':''}" data-emp="${E(r.emp)}" onclick="bqCycleOff(this)">${roff==='OFF'?'Off':roff==='LEAVE'?'Leave':'Off/L'}</button></div>`}).join('')}
+  <button type=button class=p style="width:100%;margin-top:10px" onclick="saveBulkDaily()">💾 Save All (${rs.length} Readers)</button>
+</div>`:`<select id=dr onchange="dsel=this.value;R()">${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==dsel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
 <label>Allocate Reading<input id=da type=number inputmode=numeric min=0 value="${e.a??''}" oninput=dc()></label>
-<label>Date<select id=dsd onchange=ds1()>${ds.map((d,i)=>`<option value=${i} ${i==si?'selected':''}>${lab(d)}${(e.d||{})[dk(d)]!=null?' ✓':''}</option>`).join('')}</select></label>
-${ds.map((d,i)=>`<label class=dl style="display:${i==si?'block':'none'}">Reading — ${lab(d)}<input class=dn data-d="${dk(d)}" type=number inputmode=numeric min=0 value="${(e.d||{})[dk(d)]??''}" oninput=dc()></label>`).join('')}
+<label>Date<select id=dsd onchange=ds1()>${ds.map((d,i)=>{const v=(e.d||{})[dk(d)];return `<option value=${i} ${i==si?'selected':''}>${lab(d)}${v!=null?(isDrOff(v)?' ('+drOffLbl(v)+')':' ✓'):''}</option>`}).join('')}</select></label>
+${ds.map((d,i)=>{const k=dk(d),v=(e.d||{})[k],off=isDrOff(v)?(v==='OFF'?'OFF':'LEAVE'):'';return `<label class=dl style="display:${i==si?'block':'none'}">Reading — ${lab(d)}<div style="display:flex;gap:6px;align-items:center"><input class=dn data-i="${i}" data-d="${k}" data-off="${off}" type=number inputmode=numeric min=0 style="flex:1;margin:0" value="${off?'':(v??'')}" placeholder="${off?(off==='LEAVE'?'Leave':'Off'):''}" ${off?'disabled':''} oninput=dc()><button type=button class="dr-off-btn${off==='OFF'?' on-off':off==='LEAVE'?' on-leave':''}" data-i="${i}" onclick="drCycleOff(this)">${off==='OFF'?'Off ✓':off==='LEAVE'?'Leave ✓':'Leave / Off'}</button></div></label>`}).join('')}
 <button onclick=dpv()>◀ Previous date</button><button onclick=dnx()>Next date ▶</button>
-<div id=dcv class=pv></div><button class=p onclick=sD()>Save</button></div>
+<div id=dcv class=pv></div><button class=p onclick=sD()>Save</button>`}</div>
 ${B.length?`<div class=lg>Completion Schedule (cumulative % of total allocation): ${lg}</div>${drNote}<div class=tw style="margin-top:10px">${tb}</div>${bmSigFootHtml()}`:''}
 <div class="card noprint" style="margin-top:12px">
 <h3 style="margin:0 0 8px">Saved Report History</h3>
@@ -1206,10 +1311,10 @@ function pd(){const o=document.title;document.title='Daily-Reading-Report-'+M[DM
 function ds1(){const i=+$('#dsd').value;document.querySelectorAll('.dl').forEach((l,j)=>l.style.display=j==i?'block':'none');document.querySelectorAll('.dn')[i].focus()}
 function dpv(){const q=$('#dsd');if(q.selectedIndex>0){q.selectedIndex--;ds1()}}
 function dnx(){const q=$('#dsd');if(q.selectedIndex<q.options.length-1){q.selectedIndex++;ds1()}}
-function dc(){const a=g('da'),s=[...document.querySelectorAll('.dn')].reduce((x,i)=>x+(+i.value||0),0),cp=a?s/a*100:0;
+function dc(){const a=drNum(g('da')),s=[...document.querySelectorAll('.dn')].reduce((x,i)=>x+(i.dataset.off?0:drNum(i.value)),0),cp=a?s/a*100:0;
 $('#dcv').innerHTML=`Done <b>${n(s)}</b> / ${n(a)} · Complete <b>${p(cp)}</b> · Unbill <b>${p(Math.max(0,100-cp))}</b>`+(a&&s>a?' <span class=w>⚠️ Allocate-এর চেয়ে বেশি</span>':'')}
 function sD(){const a=g('da');if(!a)return alert('Allocate Reading লিখুন');const d={};
-document.querySelectorAll('.dn').forEach(i=>{if(i.value!=='')d[i.dataset.d]=+i.value});
+document.querySelectorAll('.dn').forEach(i=>{if(i.dataset.off)d[i.dataset.d]=i.dataset.off;else if(i.value!==''&&Number.isFinite(Number(i.value)))d[i.dataset.d]=Number(i.value)});
 ((D.cyc??={})[dkey()]??={})[$('#dr').value]={a,d,updatedAt:new Date().toISOString()};save();const l=rd(),i=l.findIndex(q=>q.emp==dsel);dsel=(l[i+1]||l[i]).emp;R()}
 
 /* Admin / PM: Consolidated Report (T=10) & PM / CCC Admin Creation (T=11) */
@@ -2500,9 +2605,10 @@ function vReportHub(){
   const repTiles=[
     ['Note Wise Report',8,'#3b6d11','<path d="M9 4H5v17h14V4h-4M9 3h6v3H9zM9 11h6M9 16h6"/>','Excel Upload'],
     ['Special Note Wise',9,'#3c3489','<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>','Admin Synced'],
-    ['MR Wise Daily Report',13,'#00695c','<path d="M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 17h4"/>','AVG Reading/Hrs সহ']
+    ['MR Wise Daily Report',13,'#00695c','<path d="M4 4h16v16H4zM4 9h16M9 9v11M13 13h4M13 17h4"/>','AVG Reading/Hrs সহ'],
+    ['Monthly Compare',18,'#1d4ed8','<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>','যেকোনো মাস / বছর তুলনা']
   ];
-  const repGrad={8:'#2e7d32,#66bb6a',9:'#4527a0,#9575cd',13:'#00796b,#26a69a'};
+  const repGrad={8:'#2e7d32,#66bb6a',9:'#4527a0,#9575cd',13:'#00796b,#26a69a',18:'#1d4ed8,#3b82f6'};
   return `<h2>Report</h2>
   <div class=tiles>${repTiles.map(([l,i,c,svgP,sub],idx)=>`<button class="${idx===repTiles.length-1&&repTiles.length%2===1?'full ':''}${(i==8||i==9)&&nwDue()?'due':''}" onclick="navOpenSub(${i},15);nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${repGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${sub}</small></button>`).join('')}</div>`;
 }
@@ -2645,7 +2751,7 @@ function bnavHtml(){
   }else{
     items=[[-1,'Dashboard',iDash],[6,'Daily',iDaily],[15,'Report',iMR],[14,'Profile',iProf]];
   }
-  const isOn=idx=>idx===15?(T===15||T===8||T===9||T===13):T===idx;
+  const isOn=idx=>idx===15?(T===15||T===8||T===9||T===13||T===18):T===idx;
   return `<nav class="bnav noprint" aria-label="Bottom Navigation"><div class=bnav-inner>${items.map(([idx,lbl,ico])=>`<button type=button class="${isOn(idx)?'on':''}" onclick="navGo(${idx})">${ico}<span>${lbl}</span></button>`).join('')}</div></nav>`;
 }
 
@@ -2688,7 +2794,7 @@ addEventListener('popstate',()=>{
   showExitToast();
   try{history.pushState({homeGuard:1,t:-1},'')}catch{}
 });
-try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=17&&s!=7){T=s;lastT=s}else history.replaceState({homeGuard:1,t:-1},'')}}catch{}
+try{const v=sessionStorage.getItem('rbtT'),s=v===null?-1:+v;if(history.state&&history.state.p){if(s>=0&&s<=18&&s!=7){T=s;lastT=s}else history.replaceState({homeGuard:1,t:-1},'')}}catch{}
 
 function togglePw(){
   const i=$('#lp'),b=$('#lpeye');if(!i||!b)return;
@@ -2921,9 +3027,24 @@ function sdGetNames(anchals,log){
   const v=a?(a.villages||[]).find(x=>x.id===log.villageId):null;
   return {anchal:(a&&a.name)||log.anchalName||'—',village:(v&&v.name)||log.villageName||'—'};
 }
+let sdCopiedFrom='';
+function sdCopyLog(id){
+  sdEnsure();
+  const l=D.sdLogs.find(x=>x.id===id);if(!l)return;
+  sdEditLogId='';
+  sdCopiedFrom=l.date||'previous entry';
+  sdForm={anchalId:l.anchalId||'',villageId:l.villageId||'',reader:l.reader||'',reason:l.reason||'',offTime:'',onTime:'',date:sdToday()};
+  sdTab='entry';
+  R();
+}
+function sdClearCopy(){
+  sdCopiedFrom='';
+  sdForm={anchalId:'',villageId:'',reader:'',reason:'',offTime:sdNowTime(),onTime:'',date:sdToday()};
+  R();
+}
 function sdSetTab(t){
   sdTab=t;
-  if(t==='entry'&&!sdEditLogId){
+  if(t==='entry'&&!sdEditLogId&&!sdCopiedFrom){
     sdForm={anchalId:sdForm.anchalId||'',villageId:sdForm.villageId||'',reader:'',reason:'',offTime:sdNowTime(),onTime:'',date:sdToday()};
   }
   R();
@@ -2983,6 +3104,7 @@ function sdSaveLog(){
     });
   }
   save();
+  sdCopiedFrom='';
   sdForm={anchalId:'',villageId:'',reader:'',reason:'',offTime:'',onTime:'',date:sdToday()};
   sdTab='active';
   R();
@@ -2990,13 +3112,14 @@ function sdSaveLog(){
 function sdStartEditLog(id){
   sdEnsure();
   const l=D.sdLogs.find(x=>x.id===id);if(!l)return;
+  sdCopiedFrom='';
   sdEditLogId=id;
   sdForm={anchalId:l.anchalId||'',villageId:l.villageId||'',reader:l.reader||'',reason:l.reason||'',offTime:l.offTime||'',onTime:l.onTime||'',date:l.date||sdToday()};
   sdTab='entry';
   R();
 }
 function sdCancelEditLog(){
-  sdEditLogId='';
+  sdEditLogId='';sdCopiedFrom='';
   sdForm={anchalId:'',villageId:'',reader:'',reason:'',offTime:'',onTime:'',date:sdToday()};
   sdTab='active';
   R();
@@ -3216,7 +3339,7 @@ function sdRenderReportSection(ds){
   ${aPairs.length?`<div class=card><b>Anchal Wise Downtime</b><div style="margin-top:8px">${aPairs.map(([nm,m])=>`<div class=sd-bar-row><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${E(nm)}</span><div class=sd-bar-bg><div class=sd-bar-fill style="width:${Math.round(m/maxM*100)}%"></div></div><b style="text-align:right">${sdFmtDur(m)}</b></div>`).join('')}</div></div>`:''}
   <div class=card>
     <b>Shutdown Report Table (${rows.length})</b>
-    ${rows.length?`<div class=tw style="margin-top:8px"><table class=sd-tbl><thead><tr><th>Sl</th>${ds.readOnly?'<th>CCC</th>':''}<th>Date</th><th>Anchal</th><th>Village</th><th>Reader</th><th>Off</th><th>On</th><th>Duration</th><th>Status</th><th>Reason</th>${!ds.readOnly?'<th>Action</th>':''}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td>${ds.readOnly?`<td>${E(r.cccName)}</td>`:''}<td style="white-space:nowrap">${E(r.date)}</td><td>${E(r.anchalName)}</td><td>${E(r.villageName)}</td><td>${E(r.reader)}</td><td>${E(r.offTime)}</td><td>${E(r.onTime||'—')}</td><td style="white-space:nowrap">${sdFmtDur(sdDurMins(r.offTime,r.onTime,r.date))}</td><td>${r.onTime?'<b style="color:#15803d">Restored</b>':'<b style="color:#dc2626">ACTIVE</b>'}</td><td>${E(r.reason)}</td>${!ds.readOnly?`<td style="white-space:nowrap"><button type=button style="padding:3px 7px;font-size:11px;margin:0 2px 0 0" onclick="sdStartEditLog('${E(r.id)}')">Edit</button><button type=button class=sd-btn-wa style="padding:3px 7px;font-size:11px;margin:0" onclick="sdShareWaById('${E(r.id)}')">WA</button></td>`:''}</tr>`).join('')}</tbody></table></div>`:`<p style="color:var(--m);font-size:13px;margin:8px 0 0">No shutdown entries match the selected filter.</p>`}
+    ${rows.length?`<div class=tw style="margin-top:8px"><table class=sd-tbl><thead><tr><th>Sl</th>${ds.readOnly?'<th>CCC</th>':''}<th>Date</th><th>Anchal</th><th>Village</th><th>Reader</th><th>Off</th><th>On</th><th>Duration</th><th>Status</th><th>Reason</th>${!ds.readOnly?'<th>Action</th>':''}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td>${ds.readOnly?`<td>${E(r.cccName)}</td>`:''}<td style="white-space:nowrap">${E(r.date)}</td><td>${E(r.anchalName)}</td><td>${E(r.villageName)}</td><td>${E(r.reader)}</td><td>${E(r.offTime)}</td><td>${E(r.onTime||'—')}</td><td style="white-space:nowrap">${sdFmtDur(sdDurMins(r.offTime,r.onTime,r.date))}</td><td>${r.onTime?'<b style="color:#15803d">Restored</b>':'<b style="color:#dc2626">ACTIVE</b>'}</td><td>${E(r.reason)}</td>${!ds.readOnly?`<td style="white-space:nowrap"><button type=button class=sd-btn-copy style="padding:3px 7px;font-size:11px;margin:0 2px 0 0" onclick="sdCopyLog('${E(r.id)}')">📋 Copy</button><button type=button style="padding:3px 7px;font-size:11px;margin:0 2px 0 0" onclick="sdStartEditLog('${E(r.id)}')">Edit</button><button type=button class=sd-btn-wa style="padding:3px 7px;font-size:11px;margin:0" onclick="sdShareWaById('${E(r.id)}')">WA</button></td>`:''}</tr>`).join('')}</tbody></table></div>`:`<p style="color:var(--m);font-size:13px;margin:8px 0 0">No shutdown entries match the selected filter.</p>`}
   </div>`;
 }
 
@@ -3260,6 +3383,7 @@ function vShutdown(){
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
             <button type=button class=p style="padding:5px 10px;font-size:11.5px;margin:0" onclick="sdPowerOnNow('${E(r.id)}')">⚡ Power On (Now)</button>
+            <button type=button class=sd-btn-copy style="padding:5px 10px;font-size:11.5px;margin:0" onclick="sdCopyLog('${E(r.id)}')">📋 Copy</button>
             <button type=button style="padding:5px 10px;font-size:11.5px;margin:0" onclick="sdStartEditLog('${E(r.id)}')">✏️ Edit / Time</button>
             <button type=button class=sd-btn-wa style="padding:5px 10px;font-size:11.5px;margin:0" onclick="sdShareWaById('${E(r.id)}')">📲 WA</button>
             <button type=button style="padding:5px 10px;font-size:11.5px;margin:0;color:#dc2626" onclick="sdDeleteLog('${E(r.id)}')">Delete</button>
@@ -3275,6 +3399,7 @@ function vShutdown(){
             <b style="color:#15803d;white-space:nowrap">${sdFmtDur(sdDurMins(r.offTime,r.onTime,r.date))}</b>
           </div>
           <div style="display:flex;gap:6px;margin-top:6px">
+            <button type=button class=sd-btn-copy style="padding:4px 9px;font-size:11px;margin:0" onclick="sdCopyLog('${E(r.id)}')">📋 Copy</button>
             <button type=button style="padding:4px 9px;font-size:11px;margin:0" onclick="sdStartEditLog('${E(r.id)}')">✏️ Edit</button>
             <button type=button class=sd-btn-wa style="padding:4px 9px;font-size:11px;margin:0" onclick="sdShareWaById('${E(r.id)}')">📲 WA</button>
           </div>
@@ -3305,34 +3430,35 @@ function vShutdown(){
         <b>${sdEditLogId?'✏️ Edit Power Off Entry':'➕ Manual Power Off Entry'}</b>
         ${sdEditLogId?`<button type=button style="padding:4px 9px;font-size:11px;margin:0" onclick="sdCancelEditLog()">Cancel</button>`:''}
       </div>
+      ${sdCopiedFrom?`<div class=sd-copied-ban><span>📋 ${E(sdCopiedFrom)}-এর এন্ট্রি কপি হয়েছে—শুধু তারিখ ও সময় দিন।</span><button type=button style="padding:3px 8px;font-size:11px;margin:0" onclick="sdClearCopy()">Clear</button></div>`:''}
       ${!D.sdAnchals.length?`<div style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:10px;padding:8px 10px;font-size:12px;margin:8px 0">আগে <b>Anchal</b> ট্যাবে গিয়ে আপনার অঞ্চল ও গ্রামগুলো যোগ করুন। <button type=button style="padding:3px 8px;font-size:11px;margin-left:4px" onclick="sdSetTab('anchal')">Go to Anchal</button></div>`:''}
 
-      <label class=sd-lbl><span class=sd-step>1</span>অঞ্চল (Anchal)</label>
-      <select id=sdFAnchal onchange="sdPickFormAnchal()">
+      <label class=sd-lbl><span class=sd-step>1</span>অঞ্চল (Anchal)${sdCopiedFrom?'<span class=sd-tag-a>Auto-filled</span>':''}</label>
+      <select id=sdFAnchal class="${sdCopiedFrom?'sd-prefill':''}" onchange="sdPickFormAnchal()">
         <option value="">-- Select Anchal --</option>
         ${D.sdAnchals.map(a=>`<option value="${E(a.id)}" ${sdForm.anchalId===a.id?'selected':''}>${E(a.name)}</option>`).join('')}
       </select>
 
-      <label class=sd-lbl><span class=sd-step>2</span>গ্রাম (Village)</label>
-      <select id=sdFVil onchange="sdSyncFormFromDom()">
+      <label class=sd-lbl><span class=sd-step>2</span>গ্রাম (Village)${sdCopiedFrom?'<span class=sd-tag-a>Auto-filled</span>':''}</label>
+      <select id=sdFVil class="${sdCopiedFrom?'sd-prefill':''}" onchange="sdSyncFormFromDom()">
         <option value="">-- Select Village --</option>
         ${vils.map(v=>`<option value="${E(v.id)}" ${sdForm.villageId===v.id?'selected':''}>${E(v.name)}</option>`).join('')}
       </select>
 
-      <label class=sd-lbl><span class=sd-step>3</span>রিডার (Reader)</label>
-      <select id=sdFReader onchange="sdSyncFormFromDom()">
+      <label class=sd-lbl><span class=sd-step>3</span>রিডার (Reader)${sdCopiedFrom?'<span class=sd-tag-a>Auto-filled</span>':''}</label>
+      <select id=sdFReader class="${sdCopiedFrom?'sd-prefill':''}" onchange="sdSyncFormFromDom()">
         <option value="">-- Select Reader (${readerOpts.length}) --</option>
         ${readerOpts.map(([val,lbl])=>`<option value="${E(val)}" ${sdForm.reader===val?'selected':''}>${E(lbl)}</option>`).join('')}
       </select>
 
-      <label class=sd-lbl><span class=sd-step>4</span>কারণ / ছোট ডেসক্রিপশন (Reason)</label>
-      <input id=sdFReason value="${E(sdForm.reason)}" placeholder="e.g. Line fault, transformer trip..." oninput="sdSyncFormFromDom()">
+      <label class=sd-lbl><span class=sd-step>4</span>কারণ / ছোট ডেসক্রিপশন (Reason)${sdCopiedFrom?'<span class=sd-tag-a>Auto-filled</span>':''}</label>
+      <input id=sdFReason class="${sdCopiedFrom?'sd-prefill':''}" value="${E(sdForm.reason)}" placeholder="e.g. Line fault, transformer trip..." oninput="sdSyncFormFromDom()">
       <div style="margin-top:5px">${SD_REASONS.map(r=>`<button type=button class=sd-chip onclick="sdSetReason('${r}')">${r}</button>`).join('')}</div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <div>
-          <label class=sd-lbl><span class=sd-step>5</span>পাওয়ার বন্ধের সময় (Off Time)</label>
-          <input id=sdFOff type=time value="${E(sdForm.offTime)}" oninput="sdUpdLiveDur()" onchange="sdUpdLiveDur()">
+          <label class=sd-lbl><span class=sd-step>5</span>পাওয়ার বন্ধের সময় (Off Time)${sdCopiedFrom?'<span class=sd-tag-c>Change</span>':''}</label>
+          <input id=sdFOff class="${sdCopiedFrom?'sd-chg':''}" type=time value="${E(sdForm.offTime)}" oninput="sdUpdLiveDur()" onchange="sdUpdLiveDur()">
         </div>
         <div>
           <label class=sd-lbl><span class=sd-step>6</span>পাওয়ার চালুর সময় (On Time)</label>
@@ -3341,8 +3467,8 @@ function vShutdown(){
         </div>
       </div>
 
-      <label class=sd-lbl><span class=sd-step>7</span>তারিখ (Date)</label>
-      <input id=sdFDate type=date value="${E(sdForm.date||sdToday())}" onchange="sdUpdLiveDur()">
+      <label class=sd-lbl><span class=sd-step>7</span>তারিখ (Date)${sdCopiedFrom?'<span class=sd-tag-c>Change</span>':''}</label>
+      <input id=sdFDate class="${sdCopiedFrom?'sd-chg':''}" type=date value="${E(sdForm.date||sdToday())}" onchange="sdUpdLiveDur()">
 
       <div style="margin-top:10px;padding:9px 11px;border-radius:10px;background:rgba(185,28,28,.07);border:1px solid rgba(220,38,38,.25);font-size:12.5px">
         ⏱️ Duration: <b id=sdDurBox>${dPrev}</b>
@@ -3415,6 +3541,84 @@ function vShutdown(){
   ${body}`;
 }
 
+/* ===== Monthly Compare (T=18) ===== */
+let mcKeyA='', mcKeyB='';
+function mcLabel(k){
+  if(!k)return '—';
+  const [y,m]=k.split('-').map(Number);
+  return (M[m-1]||('M'+m))+' '+y;
+}
+function mcCycleStats(k){
+  const cy=(D.cyc||{})[k]||{}, rs=rd();
+  let a=0,dn=0;const byEmp={};
+  const keys=new Set([...rs.map(r=>r.emp),...Object.keys(cy)]);
+  keys.forEach(emp=>{
+    const o=cy[emp];if(!o)return;
+    const ea=drNum(o.a),edn=Object.values(o.d||{}).reduce((x,y)=>x+drNum(y),0);
+    a+=ea;dn+=edn;
+    const ro=rs.find(r=>r.emp==emp);
+    byEmp[emp]={emp,name:(ro&&ro.name)||emp,a:ea,dn:edn,pc:ea?edn/ea*100:0};
+  });
+  return {a,dn,pc:a?dn/a*100:0,byEmp};
+}
+function mcPickLastYear(){
+  const all=Object.keys(D.cyc||{}).sort((a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return by-ay||bm-am});
+  if(!all.length)return;
+  const b=mcKeyB||all[0];
+  const [by,bm]=b.split('-').map(Number);
+  const ly=(by-1)+'-'+String(bm).padStart(2,'0');
+  const lyAlt=(by-1)+'-'+bm;
+  if(all.includes(ly)){mcKeyA=ly;R();return;}
+  if(all.includes(lyAlt)){mcKeyA=lyAlt;R();return;}
+  appAlert(`${mcLabel(ly)} ডেটা এখনো সেভ করা নেই। ড্রপডাউন থেকে অন্য যেকোনো মাস সিলেক্ট করুন।`);
+}
+function mcDiffHtml(diff,isPct){
+  const v=isPct?diff.toFixed(1)+'%':n(Math.round(Math.abs(diff)));
+  if(Math.abs(diff)<0.05)return `<span class=mc-diff-eq>→ Equal</span>`;
+  return diff>0
+    ?`<span class=mc-diff-up>▲ +${isPct?v:n(Math.round(diff))}</span>`
+    :`<span class=mc-diff-dn>▼ -${isPct?Math.abs(diff).toFixed(1)+'%':n(Math.round(Math.abs(diff)))}</span>`;
+}
+function vMonthlyCompare(){
+  const all=Object.keys(D.cyc||{}).sort((a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return by-ay||bm-am});
+  if(!all.length){
+    return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2>Monthly Compare</h2><button type=button onclick="navGo(15)">← Back</button></div><div class=card>এখনো কোনো মাসের Daily Reading Report সেভ করা হয়নি। আগে <b>Daily</b> ট্যাবে কমপক্ষে ২টি মাসের ডেটা সেভ করুন।</div>`;
+  }
+  if(!mcKeyB||!all.includes(mcKeyB))mcKeyB=all[0];
+  if(!mcKeyA||!all.includes(mcKeyA))mcKeyA=all[1]||all[0];
+  const sA=mcCycleStats(mcKeyA), sB=mcCycleStats(mcKeyB);
+  const emps=[...new Set([...Object.keys(sA.byEmp),...Object.keys(sB.byEmp)])].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true,sensitivity:'base'}));
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+    <h2 style="margin:0">📊 Monthly Compare</h2>
+    <button type=button onclick="navGo(15)" style="margin:0;padding:6px 10px;font-size:12px">← Report Hub</button>
+  </div>
+  <div class=card>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label style="margin:0;font-size:11.5px;font-weight:700;color:var(--m)">Month A (আগের / তুলনা ১)</label><select style="margin-top:4px" onchange="mcKeyA=this.value;R()">${all.map(k=>`<option value="${k}" ${k===mcKeyA?'selected':''}>${mcLabel(k)}</option>`).join('')}</select></div>
+      <div><label style="margin:0;font-size:11.5px;font-weight:700;color:var(--m)">Month B (বর্তমান / তুলনা ২)</label><select style="margin-top:4px" onchange="mcKeyB=this.value;R()">${all.map(k=>`<option value="${k}" ${k===mcKeyB?'selected':''}>${mcLabel(k)}</option>`).join('')}</select></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button type=button style="margin:0;padding:6px 10px;font-size:12px" onclick="mcKeyB='${all[0]}';mcKeyA='${all[1]||all[0]}';R()">Last vs Current</button>
+      <button type=button style="margin:0;padding:6px 10px;font-size:12px;background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;font-weight:700" onclick="mcPickLastYear()">Same Month Last Year</button>
+    </div>
+  </div>
+  <div class=mc-grid>
+    <div class=mc-stat><small>${mcLabel(mcKeyA)}</small><b style="color:#475569">${p(sA.pc)}</b><small>${n(sA.dn)} / ${n(sA.a)}</small></div>
+    <div class=mc-stat><small>${mcLabel(mcKeyB)}</small><b style="color:#0b6b53">${p(sB.pc)}</b><small>${n(sB.dn)} / ${n(sB.a)}</small></div>
+  </div>
+  <div class=card style="margin-top:10px;text-align:center">
+    <small style="color:var(--m);font-weight:700">মোট অগ্রগতির পার্থক্য (${mcLabel(mcKeyB)} বনাম ${mcLabel(mcKeyA)})</small>
+    <div style="font-size:19px;margin-top:4px">${mcDiffHtml(sB.pc-sA.pc,true)} <span style="font-size:13px;color:var(--m)">(${mcDiffHtml(sB.dn-sA.dn,false)} reading)</span></div>
+  </div>
+  <div class=card>
+    <b>Reader Wise Comparison (${emps.length})</b>
+    <div class=tw style="margin-top:8px"><table class=mc-tbl><thead><tr><th>Reader</th><th>${mcLabel(mcKeyA)}</th><th>${mcLabel(mcKeyB)}</th><th>পার্থক্য (%)</th></tr></thead><tbody>
+      ${emps.map(emp=>{const a=sA.byEmp[emp]||{name:(sB.byEmp[emp]||{}).name||emp,dn:0,a:0,pc:0},b=sB.byEmp[emp]||{name:a.name,dn:0,a:0,pc:0};return `<tr><td>${E(b.name)}<br><small style="color:var(--m)">EMP ${E(emp)}</small></td><td><b>${p(a.pc)}</b><br><small>${n(a.dn)}/${n(a.a)}</small></td><td><b>${p(b.pc)}</b><br><small>${n(b.dn)}/${n(b.a)}</small></td><td>${mcDiffHtml(b.pc-a.pc,true)}</td></tr>`}).join('')}
+    </tbody></table></div>
+  </div>`;
+}
+
 function R(){
   if(AUTH_STATE!=='ready'){$('#v').innerHTML='<div class=auth-wrap>'+vAuth()+'</div>';return}
   if(FP_LOCKED){$('#v').innerHTML=vFpLock();return}
@@ -3423,7 +3627,7 @@ function R(){
   b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
   const top=T>=0?`<div class="top noprint"><button class=hb onclick="goH()" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><span style="display:inline-flex;align-items:center">${CS_BTN}<small id=syncst>${SYNC_ST}</small></span></div>`:'';
   const foot=T<0?'':`<div class="hf noprint"><div class=hf-inner><span>Version 1 (Cloud)</span><span id=hdt>${fmtDT()}</span></div></div>`;
-  $('#v').innerHTML=top+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR,vProfile,vReportHub,vConsumerDash,vShutdown][T])()+foot+bnavHtml();
+  $('#v').innerHTML=top+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR,vProfile,vReportHub,vConsumerDash,vShutdown,vMonthlyCompare][T])()+foot+bnavHtml();
   if(T==1)pv(1);if(T==6&&$('#dcv'))dc();
 }
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(T<0)R()});
