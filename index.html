@@ -1985,7 +1985,7 @@ function vH(){
   <div class="hero hero-logo"><div class=pace-logo-wrap><img src="${PACE_LOGO}" alt="PACE Logo"></div><div class=hero-txt><div class=org>${hdrHtml}</div><h2>Billing Monitor</h2></div><div aria-hidden="true"></div></div>${!isOwn&&!isPM?homeDonutCard():''}${sw}
   <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;showDRList=false;drTab='div';drDiv='';drCDiv='';drCId='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})">${i===17&&sdActiveBadgeCount()>0?`<span class=sd-tile-badge>${sdActiveBadgeCount()} ON</span>`:''}<svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${tileSub[i]||''}</small></button>`).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
-  <div class=hf><div class=hf-inner><span>Version 1 (Cloud)</span><span id=hdt>${fmtDT()}</span></div></div>`;
+  <div class=hf><div class=hf-inner style="justify-content:center"><span id=hdt>${fmtDT()}</span></div></div>`;
 }
 setInterval(()=>{const el=$('#hdt');if(el)el.textContent=fmtDT()},1000);
 
@@ -2760,6 +2760,11 @@ function vProfile(){
     ${CU&&fpGetRec(CU.uid)?`<div class=prow><span>Test / Remove Fingerprint</span><span style="display:flex;gap:6px"><button type=button class=thm-btn onclick="FP_LOCKED=true;FP_MSG='';R()">Lock App</button><button type=button class=thm-btn onclick="fpTest()">Test</button><button type=button class=thm-btn style="color:#dc2626" onclick="fpDisable()">Remove</button></span></div>`:''}
     ${FP_MSG?`<div style="font-size:12px;font-weight:700;padding:4px 0 8px;color:${FP_MSG.startsWith('✅')?'#15803d':'var(--m)'}">${E(FP_MSG)}</div>`:''}
     <div class=prow><span>Account</span><button type=button class=thm-btn style="color:#dc2626" onclick="doLogout()">Logout</button></div>
+  </div>
+  <div style="text-align:center;margin:22px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(11,107,83,.06);border:1px solid rgba(11,107,83,.18)">
+    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v1.5 (rbt-v15)</div>
+    <div style="font-size:11px;color:#047857;margin-top:2px">Last Updated: 28 Dec 2026</div>
+    <div style="font-size:10.5px;color:var(--m);margin-top:6px;font-weight:600">🔒 Your data is encrypted &amp; protected</div>
   </div>`;
 }
 function navGo(idx){
@@ -3660,7 +3665,7 @@ function R(){
   const old=bdue(),
   b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
   const top=T>=0?`<div class="top noprint"><button class=hb onclick="goH()" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><span style="display:inline-flex;align-items:center">${CS_BTN}<small id=syncst>${SYNC_ST}</small></span></div>`:'';
-  const foot=T<0?'':`<div class="hf noprint"><div class=hf-inner><span>Version 1 (Cloud)</span><span id=hdt>${fmtDT()}</span></div></div>`;
+  const foot=T<0?'':`<div class="hf noprint"><div class=hf-inner style="justify-content:center"><span id=hdt>${fmtDT()}</span></div></div>`;
   const offBan=!navigator.onLine?'<div class="bm-offline-ban noprint">📴 অফলাইনে আছেন — নেট এলে ডেটা অটো সেভ হবে।</div>':'';
   $('#v').innerHTML=top+offBan+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR,vProfile,vReportHub,vConsumerDash,vShutdown,vMonthlyCompare][T])()+foot+bnavHtml();
   if(T==1)pv(1);if(T==6&&$('#dcv'))dc();
