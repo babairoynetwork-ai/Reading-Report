@@ -761,6 +761,149 @@ body.bm-compact table{font-size:11px!important}
 body.bm-compact th,body.bm-compact td{padding:3px 4px!important}
 body.bm-compact .bq-row{padding:3px 0!important;gap:4px!important}
 @media print{.bm-sec-strip,.bm-bk-rem,.bm-chk-card,.bm-qact{display:none!important}}
+
+/* ===== rbt-v18: Unified Mint Clean Minimal Dashboard + Dynamic Badges + Polish ===== */
+.mc18-hero{
+  background:linear-gradient(145deg,#ecfdf5 0%,#d1fae5 100%)!important;
+  border:1.5px solid #a7f3d0!important;border-radius:22px!important;
+  padding:14px 14px 16px!important;margin:0 0 10px!important;
+  box-shadow:0 8px 24px rgba(5,150,105,.13)!important;
+  color:#064e3b!important;position:relative;overflow:hidden;
+}
+body.dark .mc18-hero{background:linear-gradient(145deg,#0f2f24 0%,#164635 100%)!important;border-color:#1f5e48!important;color:#ecfdf5!important}
+@media(prefers-color-scheme:dark){body:not(.light) .mc18-hero{background:linear-gradient(145deg,#0f2f24 0%,#164635 100%)!important;border-color:#1f5e48!important;color:#ecfdf5!important}}
+.mc18-topbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mc18-brand{display:flex;align-items:center;gap:9px;min-width:0}
+.mc18-logo{
+  width:40px;height:40px;border-radius:12px;background:#fff;border:1.5px solid #a7f3d0;
+  overflow:hidden;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  box-shadow:0 4px 10px rgba(5,150,105,.18);
+}
+.mc18-logo img{width:100%;height:100%;object-fit:cover}
+.mc18-btxt{min-width:0}
+.mc18-btxt b{display:block;font-size:15.5px;color:#064e3b;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc18-btxt small{display:block;font-size:10.5px;color:#047857;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dark .mc18-btxt b{color:#ecfdf5}
+body.dark .mc18-btxt small{color:#6ee7b7}
+@media(prefers-color-scheme:dark){body:not(.light) .mc18-btxt b{color:#ecfdf5}body:not(.light) .mc18-btxt small{color:#6ee7b7}}
+.mc18-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.mc18-sync{
+  display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.88);
+  border:1px solid #a7f3d0;border-radius:999px;padding:3px 8px;
+  font-size:10px;font-weight:800;color:#065f46;white-space:nowrap;
+}
+body.dark .mc18-sync{background:rgba(15,47,36,.85);border-color:#1f5e48;color:#a7f3d0}
+.mc18-logout{
+  width:28px;height:28px;border-radius:999px!important;background:rgba(255,255,255,.90)!important;
+  border:1px solid #a7f3d0!important;color:#dc2626!important;padding:0!important;margin:0!important;
+  display:inline-flex!important;align-items:center;justify-content:center;font-size:13px;font-weight:900;
+}
+.mc18-cd-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:11px;flex-wrap:wrap}
+.mc18-cd-lbl{font-size:11px;font-weight:800;color:#047857}
+body.dark .mc18-cd-lbl{color:#6ee7b7}
+.mc18-cd-chip{
+  font-size:10px;font-weight:900;padding:3px 9px;border-radius:999px;
+  background:rgba(255,255,255,.92);color:#065f46;border:1px solid #6ee7b7;white-space:nowrap;
+}
+.mc18-cd-chip.warn{background:#fef3c7;color:#92400e;border-color:#f59e0b}
+.mc18-cd-chip.hot{background:#fee2e2;color:#991b1b;border-color:#ef4444}
+.mc18-stat{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;cursor:pointer}
+.mc18-num-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mc18-big{font-size:32px;font-weight:900;color:#064e3b;letter-spacing:-.03em;line-height:1.08}
+body.dark .mc18-big{color:#ecfdf5}
+@media(prefers-color-scheme:dark){body:not(.light) .mc18-big{color:#ecfdf5}}
+.mc18-today-pill{
+  font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:999px;
+  background:#059669;color:#fff;box-shadow:0 2px 8px rgba(5,150,105,.28);white-space:nowrap;
+}
+.mc18-sub{font-size:11.5px;color:#047857;font-weight:700;margin-top:2px}
+body.dark .mc18-sub{color:#a7f3d0}
+.mc18-pace{
+  display:inline-flex;align-items:center;gap:4px;margin-top:6px;
+  font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:8px;
+  background:rgba(255,255,255,.86);border:1px solid #a7f3d0;color:#065f46;
+}
+body.dark .mc18-pace{background:rgba(15,47,36,.85);border-color:#1f5e48;color:#a7f3d0}
+.mc18-ring{position:relative;width:74px;height:74px;flex:0 0 auto}
+.mc18-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:900;color:#064e3b}
+body.dark .mc18-ring b{color:#ecfdf5}
+@media(prefers-color-scheme:dark){body:not(.light) .mc18-ring b{color:#ecfdf5}}
+.mc18-strip{
+  background:#ffffff!important;border:1px solid #d7ebe3!important;border-radius:12px!important;
+  padding:8px 12px!important;margin:0 0 10px!important;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;font-weight:700;color:#047857;
+  box-shadow:0 2px 8px rgba(5,150,105,.05);
+}
+body.dark .mc18-strip{background:#11261e!important;border-color:#1f4335!important;color:#6ee7b7!important}
+@media(prefers-color-scheme:dark){body:not(.light) .mc18-strip{background:#11261e!important;border-color:#1f4335!important;color:#6ee7b7!important}}
+.mc18-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.mc18-kpi{
+  background:#ffffff!important;border:1px solid #d7ebe3!important;border-radius:14px!important;
+  padding:10px 6px!important;text-align:center;box-shadow:0 3px 10px rgba(5,150,105,.06);
+  cursor:pointer;transition:transform .14s cubic-bezier(.22,1,.36,1),border-color .14s;
+}
+.mc18-kpi:active{transform:scale(.95);border-color:#059669!important}
+.mc18-kpi b{display:block;font-size:16.5px;font-weight:900;letter-spacing:-.02em;line-height:1.15}
+.mc18-kpi small{display:block;font-size:10px;color:#64748b;font-weight:700;margin-top:2px}
+body.dark .mc18-kpi{background:#11261e!important;border-color:#1f4335!important}
+body.dark .mc18-kpi small{color:#8fa098}
+@media(prefers-color-scheme:dark){body:not(.light) .mc18-kpi{background:#11261e!important;border-color:#1f4335!important}body:not(.light) .mc18-kpi small{color:#8fa098}}
+.mc18-sec-row{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  margin:4px 2px 8px;font-size:11px;font-weight:800;letter-spacing:.05em;color:#475569;
+}
+.mc18-sec-row span.gr{font-size:11.5px;letter-spacing:0;color:#059669;font-weight:800}
+body.dark .mc18-sec-row{color:#8fa098}
+body.dark .mc18-sec-row span.gr{color:#34d399}
+.mc18-spot{
+  width:100%;background:#ffffff!important;border:1px solid #a7f3d0!important;border-radius:14px!important;
+  padding:9px 12px!important;margin:0 0 10px!important;
+  display:flex!important;align-items:center;justify-content:space-between;gap:8px;text-align:left;
+  box-shadow:0 3px 10px rgba(5,150,105,.07);cursor:pointer;
+  transition:transform .14s cubic-bezier(.22,1,.36,1),background .14s,border-color .14s;
+}
+.mc18-spot:active{transform:scale(.97);background:#ecfdf5!important}
+.mc18-spot b{font-size:12px;color:#064e3b;display:block}
+.mc18-spot small{font-size:10px;color:#047857;font-weight:700}
+.mc18-spot .arr{font-size:11px;color:#059669;font-weight:900;white-space:nowrap}
+body.dark .mc18-spot{background:#11261e!important;border-color:#1f5e48!important}
+body.dark .mc18-spot b{color:#ecfdf5}
+body.dark .mc18-spot small{color:#6ee7b7}
+.mc18-cal{
+  width:44px;height:44px;border-radius:12px;background:#ffffff;border:1.5px solid #cbd5e1;
+  overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 10px rgba(5,150,105,.18);
+  margin:0 auto;
+}
+.mc18-cal-top{
+  background:linear-gradient(135deg,#059669,#10b981);color:#fff;
+  font-size:9px;font-weight:900;letter-spacing:.06em;text-align:center;padding:2px 0 1.5px;line-height:1;
+}
+.mc18-cal-body{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:900;color:#064e3b;line-height:1;
+}
+.mc18-tbadge{
+  position:absolute;top:7px;right:7px;font-size:9.5px;font-weight:900;
+  padding:2px 7px;border-radius:999px;line-height:1.25;z-index:2;
+}
+.mc18-tbadge.red{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.mc18-tbadge.grn{background:#d1fae5;color:#065f46;border:1px solid #6ee7b7}
+.mc18-tbadge.amb{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.mc18-pulse{animation:mc18Pulse 1.3s infinite}
+@keyframes mc18Pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.78;transform:scale(1.06)}}
+.tiles button{
+  position:relative!important;
+  transition:transform .14s cubic-bezier(.22,1,.36,1),background .14s,border-color .14s,box-shadow .14s!important;
+}
+.tiles button:active{
+  transform:scale(.94)!important;background:#ecfdf5!important;border-color:#059669!important;
+  box-shadow:0 2px 6px rgba(5,150,105,.12)!important;
+}
+body.dark .tiles button:active{background:#184233!important;border-color:#34d399!important}
+.mc18-bk-due{color:#b45309!important;font-weight:800!important}
+.mc18-bk-ok{color:#047857!important;font-weight:700!important}
+@media print{.mc18-tbadge,.mc18-cd-chip,.mc18-today-pill,.mc18-spot{display:none!important}}
 @media print{.dr-off-tag{border:1px solid #666;color:#000!important;background:#f3f4f6!important}}
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
@@ -2058,14 +2201,91 @@ function vH(){
     tiles=TL.filter(x=>![1,2,3,5,8,9,13].includes(x[1]));
   }
   const curOff=ALL_OFF.find(o=>o.id===OID);if(isSup&&!homeDiv&&curOff)homeDiv=offDiv(curOff);
-  const sw=isOwn&&ALL_OFF.length?`<div class=card style="text-align:left;margin-top:8px">${divCCCBox(homeDiv,'pickHomeDiv',true,'switchOffice')}</div>`:'';
-  const hdrHtml=isOwn?'Admin':isPM?'PM<br><small style="font-size:14px;font-weight:400">(Project Manager)</small>':E(ORG);
+  const sw=isOwn&&ALL_OFF.length?`<div class=card style="text-align:left;margin:0 0 10px">${divCCCBox(homeDiv,'pickHomeDiv',true,'switchOffice')}</div>`:'';
   const nwWarn=nwDue()?`<div class=mq><span>⚠️ Please Upload Image Verification Pending File</span></div>`:'';
-  const tileSub={0:'Device ID Match',1:'Spot & Manual',2:'Monthly Summary',3:'Visual Summary',4:'Cloud & Local',5:'Month / Reader',6:'Day-wise Tracker',8:'Excel Upload',9:'Admin Synced',10:'Division & CCC Wise',11:'Manage Users',12:'Admin List',13:'AVG Reading/Hrs সহ',16:'Upload Excel',17:'Power Off Log'};
-  const tileGrad={0:'#1565c0,#42a5f5',1:'#b45309,#f59e0b',2:'#4527a0,#9575cd',3:'#9d174d,#f472b6',4:'#475569,#94a3b8',5:'#0f766e,#2dd4bf',6:'#b91c1c,#f87171',8:'#2e7d32,#66bb6a',9:'#4527a0,#9575cd',10:'#0b5394,#2575c0',11:'#6d28d9,#a78bfa',12:'#0f766e,#2dd4bf',13:'#00796b,#26a69a',16:'#0284c7,#38bdf8',17:'#b91c1c,#ef4444'};
-  return `<div class=ubadge><span style="display:inline-flex;align-items:center;font-weight:700"><span class=dot-live></span>${E(UP.name||CU.email)}</span><span style="display:inline-flex;align-items:center;gap:4px">${thmBtnHtml()}${CS_BTN}<span id=syncst style="margin-right:4px;font-size:12px;color:var(--m)">${SYNC_ST}</span><button class=pill-logout onclick="doLogout()">Logout</button></span></div>${nwWarn}
-  <div class="hero hero-logo"><div class=pace-logo-wrap><img src="${PACE_LOGO}" alt="PACE Logo"></div><div class=hero-txt><div class=org>${hdrHtml}</div><h2>Billing Monitor</h2></div><div aria-hidden="true"></div></div><div class="bm-sec-strip noprint"><span>Authenticated Enterprise Access</span><span>🔒 Encrypted</span></div>${bmAutoBackupBanner()}${!isOwn&&!isPM?homeDonutCard():''}${sw}
-  <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>`<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;showDRList=false;drTab='div';drDiv='';drCDiv='';drCId='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})">${i===17&&sdActiveBadgeCount()>0?`<span class=sd-tile-badge>${sdActiveBadgeCount()} ON</span>`:''}<svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${tileSub[i]||''}</small></button>`).join('')}</div>
+  const subRole=isOwn?'Admin Panel • WBSEDCL':isPM?'Project Manager • WBSEDCL':`${E(ORG)} • WBSEDCL`;
+  const st=bmHomeStats(), cy=st.info;
+  const cdChip=cy.isToday?`<span class="mc18-cd-chip hot">🔔 Closing Today!</span>`:cy.isTomorrow?`<span class="mc18-cd-chip warn">⚠️ Closing Tomorrow!</span>`:`<span class="mc18-cd-chip">⏳ ${cy.daysLeft} Days Left</span>`;
+  const showProgress=(!isPM&&st.hasData);
+  window._mc18TargetPct=showProgress?st.pc:0;
+  const heroStatHtml=showProgress?`
+    <div class=mc18-cd-row>
+      <span class=mc18-cd-lbl>${E(st.label)} Progress</span>
+      ${cdChip}
+    </div>
+    <div class=mc18-stat onclick="T=6;R();scrollTo(0,0)">
+      <div>
+        <div class=mc18-num-row>
+          <span class=mc18-big>${st.pc.toFixed(1)}%</span>
+          ${st.todaySum>0?`<span class=mc18-today-pill>+${n(st.todaySum)} Today</span>`:''}
+        </div>
+        <div class=mc18-sub>${n(st.dn)} / ${n(st.a)} readings done</div>
+        ${st.pacePerDay>0?`<div class=mc18-pace>🎯 Target Pace: ~${n(st.pacePerDay)} / day (${cy.daysLeft}d left)</div>`:''}
+      </div>
+      <div class=mc18-ring>
+        <svg width="74" height="74" viewBox="0 0 74 74">
+          <circle cx="37" cy="37" r="29" fill="none" stroke="rgba(6,78,59,.14)" stroke-width="7"/>
+          <circle id="mc18RingFg" cx="37" cy="37" r="29" fill="none" stroke="#059669" stroke-width="7" stroke-dasharray="182.2" stroke-dashoffset="182.2" stroke-linecap="round" transform="rotate(-90 37 37)"/>
+        </svg>
+        <b id="mc18RingTxt">0%</b>
+      </div>
+    </div>`:`
+    <div class=mc18-cd-row>
+      <span class=mc18-cd-lbl>${isPM?'Project Manager Overview':'Main Admin Overview'}</span>
+      ${cdChip}
+    </div>`;
+  const kpiHtml=showProgress?`
+    <div class=mc18-kpis>
+      <div class=mc18-kpi onclick="T=6;R();scrollTo(0,0)"><b style="color:#ea580c">${n(st.a)}</b><small>Allocated</small></div>
+      <div class=mc18-kpi onclick="T=6;R();scrollTo(0,0)"><b style="color:#059669">${n(st.dn)}</b><small>Complete</small></div>
+      <div class=mc18-kpi onclick="T=6;R();scrollTo(0,0)"><b style="color:#dc2626">${n(st.rem)}</b><small>Remaining</small></div>
+    </div>`:'';
+  const spotHtml=(!isPM&&st.topReader)?`
+    <button type=button class=mc18-spot onclick="navOpenSub(19,-1);R();scrollTo(0,0)">
+      <div>
+        <b>🏆 Top: ${E(st.topReader.name)}</b>
+        <small>${st.topReader.pc.toFixed(1)}% Complete · EMP ${E(st.topReader.emp)}</small>
+      </div>
+      <span class=arr>Scorecard →</span>
+    </button>`:'';
+  const bkInfo=bmLastBackupInfo();
+  const sdCnt=(typeof sdActiveBadgeCount==='function')?sdActiveBadgeCount():0;
+  const tileSub={0:'Device ID Match',1:'Spot & Manual',2:'Monthly Summary',3:'Visual Summary',4:bkInfo.sub,5:'Month / Reader',6:(st.pendingCnt>0?`${st.pendingCnt} জন বাকি (Leave বাদে)`:'আজ সবার এন্ট্রি সম্পন্ন'),8:'Excel Upload',9:'Admin Synced',10:'Division & CCC Wise',11:'Manage Users',12:'Admin List',13:'AVG Reading/Hrs সহ',16:'Upload Excel',17:(sdCnt>0?`${sdCnt} টি লাইন অফ চলছে`:'কোনো শাটডাউন নেই')};
+  const tileGrad={0:'#059669,#10b981',1:'#b45309,#f59e0b',2:'#4527a0,#9575cd',3:'#9d174d,#f472b6',4:'#475569,#94a3b8',5:'#0f766e,#2dd4bf',6:'#059669,#10b981',8:'#2e7d32,#66bb6a',9:'#4527a0,#9575cd',10:'#0b5394,#2575c0',11:'#6d28d9,#a78bfa',12:'#0f766e,#2dd4bf',13:'#00796b,#26a69a',16:'#0284c7,#38bdf8',17:'#dc2626,#f87171'};
+  const syncClean=String(SYNC_ST||'').replace(/☁️?\s*/g,'').trim()||'Synced';
+  return `${nwWarn}
+  <div class=mc18-hero>
+    <div class=mc18-topbar>
+      <div class=mc18-brand>
+        <div class=mc18-logo><img src="${PACE_LOGO}" alt="PACE"></div>
+        <div class=mc18-btxt><b>Billing Monitor</b><small>${subRole}</small></div>
+      </div>
+      <div class=mc18-actions>
+        <span class=mc18-sync><span class=dot-live style="width:6px;height:6px;margin-right:2px"></span><span id=syncst>${E(syncClean)}</span></span>
+        ${thmBtnHtml()}
+        ${CS_BTN}
+        <button type=button class=mc18-logout title="Logout" onclick="doLogout()">⏻</button>
+      </div>
+    </div>
+    ${heroStatHtml}
+  </div>
+  <div class="mc18-strip noprint"><span>🛡️ Authenticated Enterprise Access</span><span>🔒 Encrypted</span></div>
+  ${bmAutoBackupBanner()}${kpiHtml}${sw}
+  <div class=mc18-sec-row><span>QUICK MODULES</span><span class=gr>${E(bmGreetingText())}</span></div>
+  ${spotHtml}
+  <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>{
+    let badgeHtml='';
+    if(i===6&&showProgress){
+      badgeHtml=st.pendingCnt>0?`<span class="mc18-tbadge red">${st.pendingCnt} Pending</span>`:`<span class="mc18-tbadge grn">✓ Done</span>`;
+    }else if(i===17){
+      badgeHtml=sdCnt>0?`<span class="mc18-tbadge red mc18-pulse">● ${sdCnt} ON</span>`:`<span class="mc18-tbadge grn">✓ All OK</span>`;
+    }else if(i===4&&bkInfo.badge){
+      badgeHtml=`<span class="mc18-tbadge ${bkInfo.cls}">${bkInfo.badge}</span>`;
+    }
+    const icoHtml=i===6?`<div class=mc18-cal><div class=mc18-cal-top>${cy.shortMon}</div><div class=mc18-cal-body>${cy.dayNum}</div></div>`:`<div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div>`;
+    const subCls=(i===4&&bkInfo.subCls)?` ${bkInfo.subCls}`:'';
+    return `<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;showDRList=false;drTab='div';drDiv='';drCDiv='';drCId='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)">${badgeHtml}${icoHtml}<span class=tile-lbl>${l}</span><small class="tile-sub${subCls}">${tileSub[i]||''}</small></button>`;
+  }).join('')}</div>
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
   <div class=hf><div class=hf-inner style="justify-content:center"><span id=hdt>${fmtDT()}</span></div></div>`;
 }
@@ -2851,7 +3071,7 @@ function vProfile(){
   </div>
   ${bmProfilePrefsHtml()}
   <div style="text-align:center;margin:22px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.22)">
-    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v1.6 (rbt-v16)</div>
+    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v1.8 (rbt-v18)</div>
     <div style="font-size:11px;color:#047857;margin-top:2px">Last Updated: 28 Dec 2026</div>
     <div style="font-size:10.5px;color:var(--m);margin-top:6px;font-weight:600">🔒 Your data is encrypted &amp; protected</div>
   </div>`;
@@ -3758,11 +3978,10 @@ function R(){
   const foot=T<0?'':`<div class="hf noprint"><div class=hf-inner style="justify-content:center"><span id=hdt>${fmtDT()}</span></div></div>`;
   const offBan=!navigator.onLine?'<div class="bm-offline-ban noprint">📴 অফলাইনে আছেন — নেট এলে ডেটা অটো সেভ হবে।</div>':'';
   $('#v').innerHTML=top+offBan+b+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR,vProfile,vReportHub,vConsumerDash,vShutdown,vMonthlyCompare,vReaderScorecard,vCCCRanking,vWeeklySummary,vZeroMissed,vYearlyConsolidated][T])()+foot+bnavHtml();
-  if(T==1)pv(1);if(T==6&&$('#dcv'))dc();
+  if(T==1)pv(1);if(T==6&&$('#dcv'))dc();if(T<0&&document.getElementById('mc18RingFg'))bmAnimHomeRing(window._mc18TargetPct||0);
 }
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(T<0)R()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-R();nb();
 
 /* ===== rbt-v16: Preferences, Closing Checklist, Excel Exports, New Reports (T=19..23) ===== */
 const BM_PREF_KEY='bm_prefs_v16';
@@ -4128,4 +4347,105 @@ function vYearlyConsolidated(){
   </tbody></table></div>`;
 }
 
+
+
+/* ===== rbt-v18: Dynamic Billing Cycle, Home Stats, Greeting, Backup Info & Ring Animation ===== */
+const MC18_MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function bmBillingCycleInfo(){
+  const d=now.getDate();
+  let y=now.getFullYear(), m=now.getMonth(); // 0..11
+  if(d>=18){m++;if(m>11){m=0;y++;}}
+  const closeDt=new Date(y,m,17,23,59,59);
+  const diffMs=closeDt.getTime()-now.getTime();
+  const daysLeft=Math.max(0,Math.ceil(diffMs/864e5));
+  const isToday=(d===17);
+  const isTomorrow=(d===16);
+  const key=y+'-'+String(m+1).padStart(2,'0');
+  const label=M[m]+' '+y;
+  return {y,m,shortMon:MC18_MON[m],dayNum:d,key,label,daysLeft,isToday,isTomorrow};
+}
+function bmHomeStats(){
+  const cyc=D.cyc||{};
+  const info=bmBillingCycleInfo();
+  const ks=Object.keys(cyc).sort((a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return by-ay||bm-am});
+  const useKey=cyc[info.key]?info.key:(ks[0]||info.key);
+  const cur=cyc[useKey]||{};
+  const [uy,um]=useKey.split('-').map(Number);
+  const label=(uy&&um)?(M[um-1]+' '+uy):info.label;
+  const tdKey=dk(now);
+  const rs=rd();
+  let a=0,dn=0,todaySum=0,pendingCnt=0;
+  let topReader=null;
+  const seen=new Set();
+  const checkEmp=(emp,name)=>{
+    if(seen.has(emp))return;seen.add(emp);
+    const o=cur[emp]||{};
+    const ea=drNum(o.a);
+    const dmap=o.d||{};
+    const edn=Object.values(dmap).reduce((s,v)=>s+drNum(v),0);
+    a+=ea;dn+=edn;
+    const tv=dmap[tdKey];
+    if(isDrOff(tv)){
+      // Leave/Off excluded from pending
+    }else if(tv===undefined||tv===''){
+      if(rs.some(r=>r.emp===emp))pendingCnt++;
+    }else{
+      todaySum+=drNum(tv);
+    }
+    const epc=ea?edn/ea*100:0;
+    if(ea>0&&edn>0&&(!topReader||epc>topReader.pc)){
+      topReader={emp,name:name||emp,pc:epc,dn:edn,a:ea};
+    }
+  };
+  rs.forEach(r=>checkEmp(r.emp,r.name));
+  Object.keys(cur).forEach(emp=>checkEmp(emp,emp));
+  const rem=Math.max(0,a-dn);
+  const pc=a?dn/a*100:0;
+  const pacePerDay=(info.daysLeft>0&&rem>0)?Math.ceil(rem/info.daysLeft):0;
+  return {k:useKey,label,a,dn,rem,pc,todaySum,pendingCnt,pacePerDay,topReader,hasData:a>0||rs.length>0,info};
+}
+function bmGreetingText(){
+  const hr=now.getHours();
+  const raw=(UP&&(UP.name||UP.email))||'';
+  const first=raw.split(/[\s@]+/)[0]||'User';
+  if(hr<12)return `☀️ Good Morning, ${first}`;
+  if(hr<17)return `🌤️ Good Afternoon, ${first}`;
+  return `🌙 Good Evening, ${first}`;
+}
+function bmLastBackupInfo(){
+  const d=now.getDate();
+  const isDue=(d===16||d===17)&&typeof bdue==='function'&&bdue();
+  if(isDue)return {sub:'17th Closing Backup বাকি',badge:'Due Soon',cls:'amb',subCls:'mc18-bk-due'};
+  if(D&&D.bk){
+    const days=Math.max(0,Math.floor((Date.now()-Number(D.bk))/864e5));
+    const txt=days===0?'Last: Today':days===1?'Last: 1d ago':`Last: ${days}d ago`;
+    return {sub:txt,badge:'Safe',cls:'grn',subCls:'mc18-bk-ok'};
+  }
+  return {sub:'Cloud & Local',badge:'',cls:'',subCls:''};
+}
+function bmAnimHomeRing(targetPct){
+  const fg=document.getElementById('mc18RingFg');
+  const tx=document.getElementById('mc18RingTxt');
+  if(!fg||!tx)return;
+  const C=182.2;
+  const p=Math.min(100,Math.max(0,Number(targetPct)||0));
+  const dest=(C*(1-p/100)).toFixed(1);
+  fg.style.transition='none';
+  fg.style.strokeDashoffset=C.toFixed(1);
+  tx.textContent='0%';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    fg.style.transition='stroke-dashoffset .85s cubic-bezier(.22,1,.36,1)';
+    fg.style.strokeDashoffset=dest;
+    if(p<=0){tx.textContent='0%';return;}
+    let cur=0;const stepVal=Math.max(0.8,p/18);
+    const iv=setInterval(()=>{
+      cur+=stepVal;
+      if(cur>=p){cur=p;clearInterval(iv);}
+      const el=document.getElementById('mc18RingTxt');
+      if(el)el.textContent=Math.round(cur)+'%';else clearInterval(iv);
+    },36);
+  }));
+}
+
+R();nb();
 </script></body></html>
