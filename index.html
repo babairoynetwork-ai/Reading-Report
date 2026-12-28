@@ -3071,7 +3071,7 @@ function vProfile(){
   </div>
   ${bmProfilePrefsHtml()}
   <div style="text-align:center;margin:22px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.22)">
-    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v1.8 (rbt-v18)</div>
+    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v1.9 (rbt-v19)</div>
     <div style="font-size:11px;color:#047857;margin-top:2px">Last Updated: 28 Dec 2026</div>
     <div style="font-size:10.5px;color:var(--m);margin-top:6px;font-weight:600">🔒 Your data is encrypted &amp; protected</div>
   </div>`;
@@ -3098,7 +3098,7 @@ function bnavHtml(){
   }else{
     items=[[-1,'Dashboard',iDash],[6,'Daily',iDaily],[15,'Report',iMR],[14,'Profile',iProf]];
   }
-  const isOn=idx=>idx===15?(T===15||T===8||T===9||T===13||T===18):T===idx;
+  const isOn=idx=>idx===15?(T===15||T===8||T===9||T===13||T===18||T===19||T===20||T===21||T===22||T===23):T===idx;
   return `<nav class="bnav noprint" aria-label="Bottom Navigation"><div class=bnav-inner>${items.map(([idx,lbl,ico])=>`<button type=button class="${isOn(idx)?'on':''}" onclick="navGo(${idx})">${ico}<span>${lbl}</span></button>`).join('')}</div></nav>`;
 }
 
@@ -3984,6 +3984,8 @@ let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(T<0
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ===== rbt-v16: Preferences, Closing Checklist, Excel Exports, New Reports (T=19..23) ===== */
+function dcy(m0,y){const ds=[];for(let d=new Date(y,m0-1,18);d<=new Date(y,m0,17);d.setDate(d.getDate()+1))ds.push(new Date(d));return ds;}
+function bmIsPastOrToday(d){const t=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()<=t;}
 const BM_PREF_KEY='bm_prefs_v16';
 function bmPrefs(){
   try{return Object.assign({startPage:-1,waTpl:'',pdfSig:'',tblSize:'normal'},JSON.parse(localStorage.getItem(BM_PREF_KEY)||'{}'));}
@@ -4135,7 +4137,7 @@ function bmSubHdr(title,xlFn){
 function bmBuildScorecard(k){
   const cy=(D.cyc||{})[k]||{}, rs=rd(), [y,m]=k.split('-').map(Number), ds=dcy(m-1,y);
   const tdStr=dk(now);
-  const pastDs=ds.filter(d=>dk(d)<=tdStr);
+  const pastDs=ds.filter(d=>bmIsPastOrToday(d));
   const rows=rs.map(r=>{
     const o=cy[r.emp]||{}, a=drNum(o.a), dmap=o.d||{};
     let dn=0, workDays=0, offDays=0, missedDays=0;
@@ -4230,7 +4232,7 @@ function vCCCRanking(){
 let bmWkEnd='';
 function bmWeeklyDates(k){
   const [y,m]=k.split('-').map(Number), ds=dcy(m-1,y), tdStr=dk(now);
-  const avail=ds.filter(d=>dk(d)<=tdStr);
+  const avail=ds.filter(d=>bmIsPastOrToday(d));
   const base=avail.length?avail:ds;
   let endIdx=bmWkEnd?ds.findIndex(d=>dk(d)===bmWkEnd):-1;
   if(endIdx<0)endIdx=ds.findIndex(d=>dk(d)===dk(base[base.length-1]));
@@ -4269,7 +4271,7 @@ function vWeeklySummary(){
 /* ===== T=22: Zero-Reading / Missed Entry Report (Excludes Leave/Off) ===== */
 function bmBuildZeroMissed(k){
   const cy=(D.cyc||{})[k]||{}, rs=rd(), [y,m]=k.split('-').map(Number), ds=dcy(m-1,y), tdStr=dk(now);
-  const pastDs=ds.filter(d=>dk(d)<=tdStr);
+  const pastDs=ds.filter(d=>bmIsPastOrToday(d));
   return rs.map(r=>{
     const dmap=(cy[r.emp]||{}).d||{};
     const missed=[];
@@ -4368,7 +4370,7 @@ function bmHomeStats(){
   const cyc=D.cyc||{};
   const info=bmBillingCycleInfo();
   const ks=Object.keys(cyc).sort((a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return by-ay||bm-am});
-  const useKey=cyc[info.key]?info.key:(ks[0]||info.key);
+  const altKey=info.y+'-'+(info.m+1);const useKey=cyc[altKey]?altKey:(cyc[info.key]?info.key:(ks[0]||altKey));
   const cur=cyc[useKey]||{};
   const [uy,um]=useKey.split('-').map(Number);
   const label=(uy&&um)?(M[um-1]+' '+uy):info.label;
