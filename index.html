@@ -916,6 +916,52 @@ body.dark .tiles button:active{background:#184233!important;border-color:#34d399
 body.dark .bm-bh-click{background:#11261e!important;border-color:#34d399!important}
 body.dark .bm-bh-click.open{background:#184233!important}
 body.dark .bm-bh-closed{background:#3a3217;border-color:#92400e;color:#fde68a}
+
+/* ===== rbt-v21: Unified Option 7 Dual-Tone Split Card System (Daily Tab) ===== */
+.sp21-card{background:#fff!important;border:1.5px solid #a7f3d0!important;border-radius:20px!important;overflow:hidden;box-shadow:0 6px 20px rgba(5,150,105,.10)!important;margin:10px 0!important;padding:0!important}
+.sp21-split{display:grid;grid-template-columns:132px 1fr}
+.sp21-split.sm{grid-template-columns:108px 1fr}
+.sp21-left{background:linear-gradient(160deg,#ecfdf5 0%,#a7f3d0 100%)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 8px;text-align:center;color:#064e3b}
+.sp21-left.red{background:linear-gradient(160deg,#fef2f2 0%,#fee2e2 100%)!important;color:#991b1b;cursor:pointer;user-select:none}
+.sp21-left.red:active{filter:brightness(.96)}
+.sp21-left .rg{font-size:10px;font-weight:800;color:#065f46;margin-top:6px;line-height:1.25}
+.sp21-left .dt{font-size:9px;font-weight:600;color:#047857;margin-top:2px}
+.sp21-big-r{font-size:28px;font-weight:900;color:#dc2626;line-height:1}
+.sp21-big-m{font-size:22px;font-weight:900;color:#064e3b;line-height:1}
+.sp21-dpill{margin-top:7px;font-size:10px;font-weight:800;background:#fff;color:#065f46;padding:2.5px 8px;border-radius:999px;border:1px solid #a7f3d0}
+.sp21-right{padding:12px 13px;display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0}
+.sp21-r{display:flex;justify-content:space-between;align-items:center;font-size:12px;border-bottom:1px solid #e6f2ed;padding-bottom:6px;gap:6px}
+.sp21-r:last-child{border-bottom:0;padding-bottom:0}
+.sp21-r span{color:#334155;font-weight:600;white-space:nowrap}
+.sp21-r b{font-size:14.5px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sp21-foot{padding:0 12px 12px;border-top:1px solid #e6f2ed}
+.sp21-acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.sp21-acts button{margin:0!important;padding:8px 4px!important;font-size:11.5px!important;border-radius:10px!important;font-weight:800!important}
+.sp21-rw{width:100%;margin:10px 0 0!important;border-radius:12px!important;padding:10px!important;font-size:13px!important;font-weight:800!important;background:#059669!important;color:#fff!important;border:0!important}
+.sp21-e-in{display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center}
+.sp21-e-2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sp21-e-lbl{font-size:9.5px;font-weight:800;color:#047857;margin:0 0 2px;display:block}
+body.dark .sp21-card{background:#11261e!important;border-color:#1f5e48!important}
+body.dark .sp21-left{background:linear-gradient(160deg,#0f2f24 0%,#164635 100%)!important;color:#ecfdf5}
+body.dark .sp21-left .rg{color:#a7f3d0}
+body.dark .sp21-left .dt{color:#6ee7b7}
+body.dark .sp21-left.red{background:linear-gradient(160deg,#3b1212 0%,#521818 100%)!important;color:#fecaca}
+body.dark .sp21-r{border-bottom-color:#1f4335}
+body.dark .sp21-r span{color:#cbd5e1}
+body.dark .sp21-foot{border-top-color:#1f4335}
+body.dark .sp21-big-m{color:#ecfdf5}
+@media(prefers-color-scheme:dark){
+  body:not(.light) .sp21-card{background:#11261e!important;border-color:#1f5e48!important}
+  body:not(.light) .sp21-left{background:linear-gradient(160deg,#0f2f24 0%,#164635 100%)!important;color:#ecfdf5}
+  body:not(.light) .sp21-left .rg{color:#a7f3d0}
+  body:not(.light) .sp21-left .dt{color:#6ee7b7}
+  body:not(.light) .sp21-left.red{background:linear-gradient(160deg,#3b1212 0%,#521818 100%)!important;color:#fecaca}
+  body:not(.light) .sp21-r{border-bottom-color:#1f4335}
+  body:not(.light) .sp21-r span{color:#cbd5e1}
+  body:not(.light) .sp21-foot{border-top-color:#1f4335}
+  body:not(.light) .sp21-big-m{color:#ecfdf5}
+}
+@media print{.sp21-acts,.sp21-rw{display:none!important}}
 @media print{.dr-off-tag{border:1px solid #666;color:#000!important;background:#f3f4f6!important}}
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
@@ -1488,24 +1534,35 @@ const drKpiStrip=`<div class=bm-kpi-strip>
   <div class=bm-kpi><b style="color:#991b1b">${n(ub(T0))}</b><small>Pending / Unbill</small></div>
   <div class=bm-kpi><b style="color:#b45309">${cycSdTotalM>0?sdFmtDur(cycSdTotalM):'0m'}</b><small>Total Power Off</small></div>
 </div>`;
-const sc=B.length?`${bmAutoBackupBanner()}${bmClosingChecklistHtml(dkey())}<div class="card dr-summary-white">${drKpiStrip}<div class=li><b style="color:#0f7655;font-size:16px">Monthly Summary</b><small>${rg}</small></div><small>Generated: ${gen}</small>${isOwn&&bmLastUpdFmt(cy)?`<br><span class=bm-lu>🕒 Last Updated: ${E(bmLastUpdFmt(cy))}</span>`:''}
-<div class=dr-donut-wrap>
-  <div class=dr-ring>
-    <svg viewBox="0 0 120 120" width="126" height="126">
-      <circle cx="60" cy="60" r="46" fill="none" stroke="#991b1b" stroke-width="16"/>
-      <circle cx="60" cy="60" r="46" fill="none" stroke="#14532d" stroke-width="16"
-        stroke-dasharray="${(Math.min(100,Math.max(0,pc(T0)))/100*289.03).toFixed(1)} 289.03"
-        stroke-linecap="${pc(T0)>0?'round':'butt'}" transform="rotate(-90 60 60)"/>
-    </svg>
-    <div class=dr-ring-c><b>${p(pc(T0))}</b><small>Complete</small></div>
+const sp21Pct=Math.min(100,Math.max(0,pc(T0)));
+const sp21Dash=(sp21Pct/100*238.8).toFixed(1);
+const sc=B.length?`${bmAutoBackupBanner()}${bmClosingChecklistHtml(dkey())}<div class="sp21-card">
+  <div class=sp21-split>
+    <div class=sp21-left>
+      <div style="position:relative;width:94px;height:94px">
+        <svg width="94" height="94" viewBox="0 0 96 96">
+          <circle cx="48" cy="48" r="38" fill="none" stroke="rgba(6,78,59,.15)" stroke-width="9"/>
+          <circle cx="48" cy="48" r="38" fill="none" stroke="#059669" stroke-width="9" stroke-dasharray="${sp21Dash} 238.8" stroke-linecap="${sp21Pct>0?'round':'butt'}" transform="rotate(-90 48 48)"/>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1">
+          <b style="font-size:16px;font-weight:900">${p(pc(T0))}</b>
+          <small style="font-size:9px;font-weight:700;opacity:.85">Done</small>
+        </div>
+      </div>
+      <small class=rg>${lab(ds[0])} – ${lab(end)}</small>
+      <small class=dt>Gen: ${gen}</small>
+      ${isOwn&&bmLastUpdFmt(cy)?`<small class=dt>🕒 ${E(bmLastUpdFmt(cy))}</small>`:''}
+    </div>
+    <div class=sp21-right>
+      <div class=sp21-r><span>Allocated</span><b style="color:#ea580c">${n(T0.a)}</b></div>
+      <div class=sp21-r><span>Complete</span><b style="color:#059669">${n(T0.dn)}</b></div>
+      <div class=sp21-r><span>Unbill</span><b style="color:#dc2626">${n(ub(T0))}</b></div>
+      <div class=sp21-r><span>Power Off</span><b style="color:#b45309">${cycSdTotalM>0?sdFmtDur(cycSdTotalM):'0m'}</b></div>
+    </div>
   </div>
-  <div class=dr-leg>
-    <div class="dr-leg-row or"><span><span class=dr-leg-dot style="background:#ea580c"></span><b>Total Reading</b></span><div><b style="color:#ea580c">${n(T0.a)}</b><small>100%</small></div></div>
-    <div class="dr-leg-row gr"><span><span class=dr-leg-dot style="background:#14532d"></span><b>Complete</b></span><div><b style="color:#14532d">${n(T0.dn)}</b><small>${p(pc(T0))}</small></div></div>
-    <div class="dr-leg-row rd"><span><span class=dr-leg-dot style="background:#991b1b"></span><b>Unbill</b></span><div><b style="color:#991b1b">${n(ub(T0))}</b><small>${p(up(T0))}</small></div></div>
-  </div>
-</div>
-<div class="noprint" style="margin:6px 0 8px"><button type=button class="p" style="width:100%" onclick="showDRList=!showDRList;R()">${showDRList?'Hide Reader Wise View':'Reader Wise View'}</button></div>
+  <div class=sp21-foot>
+    <button type=button class="sp21-rw noprint" onclick="showDRList=!showDRList;R()">${showDRList?'Hide Reader Wise View':'👥 Reader Wise View'}</button>
+    ${showDRList?'Hide Reader Wise View':'Reader Wise View'}</button></div>
 ${showDRList?`<div class=rlist style="margin-top:6px"><b>রিডার ধরে</b>${B.map((g,i)=>{
   const rn=g.nm.trim().toLowerCase();
   const isTop=drTopSet.has(g.emp);
@@ -1515,7 +1572,15 @@ ${showDRList?`<div class=rlist style="margin-top:6px"><b>রিডার ধর�
   const rSdM=ds.reduce((s,d)=>s+(sdMap.byRD[rn+'|'+dk(d)]||0),0);
   return `<div class="rl${isLow?' dr-low':''}"><div class=li><b>${E(g.nm)}${isTop?'<span class=dr-top-star title="Top 3 Performer">⭐</span>':''}${isOffToday?`<span class="dr-off-tag ${g.d[tdDk]==='OFF'?'off':'leave'}" style="margin-left:5px">${drOffLbl(g.d[tdDk])}</span>`:pendToday?'<span class=dr-pend-badge>Pending Today</span>':''}</b><small>${n(g.a)}</small></div><div class="pb s"><i style="width:${Math.min(100,pc(g))}%"></i></div><div class=li><small style="color:#14532d;font-weight:700">Complete ${n(g.dn)} (${p(pc(g))})</small><small style="color:#991b1b;font-weight:700">Unbill ${n(ub(g))} (${p(up(g))})</small></div>${rSdM>0?`<span class=dr-sd-badge>⚡ ${sdFmtDur(rSdM)} Power Off (এই মাসে)</span>`:''}<div class="noprint" style="margin-top:6px"><button type=button onclick="sendReaderWa(${i})" style="width:100%;margin:0;padding:7px 10px;border:0;border-radius:10px;background:#25D366;color:#fff;font-size:12.5px;font-weight:700">📲 Send Message (WhatsApp)</button></div></div>`;
 }).join('')}</div>`:''}
-<div class=noprint style="margin-top:8px;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap"><button class=p style="margin:0" onclick=pd()>⬇️ PDF সেভ</button><button type=button style="margin:0;background:#1d6f42;color:#fff;border:0;font-weight:700" onclick="bmExportDailyExcel()">📊 Excel</button><button style="margin:0" onclick=sd()>↗️ শেয়ার</button>${isOwn?'<button type=button style="margin:0;background:#25D366;color:#fff;border:0;font-weight:700" onclick=sendPmDailySummaryWa()>📲 PM Daily Summary</button>':''}</div></div>`:'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
+
+    <div class="sp21-acts noprint">
+      <button type=button class=p onclick=pd()>⬇️ PDF সেভ</button>
+      <button type=button style="background:#14532d;color:#fff;border:0" onclick="bmExportDailyExcel()">📊 Excel</button>
+      <button type=button style="background:var(--c);color:var(--t);border:1px solid var(--b)" onclick=sd()>↗️ শেয়ার</button>
+    </div>
+    ${isOwn?'<button type=button class=noprint style="width:100%;margin:7px 0 0;background:#25D366;color:#fff;border:0;font-weight:800;padding:8px;border-radius:10px" onclick=sendPmDailySummaryWa()>📲 PM Daily Summary</button>':''}
+  </div>
+</div>`:'<div class=card>এই মাসে কোনো এন্ট্রি নেই।</div>';
 const 
 sch=G.length?`<tr class=sh><th class=sc>Schedule</th>${G.map(()=>'<th>Target</th><th>Achieved</th><th>Status / গতি</th>').join('')}</tr>`+SR.map(s=>{const dLeft=Math.max(1,Math.round((s.e-t0)/864e5));return `<tr class=sl><td class=sc>${lab(s.e)}<br><small style="color:var(--m)">${s.q}%</small></td>${s.x.map(x=>`<td><b>${n(x.tg)}</b></td><td><b>${n(x.dn)}</b><br><small style="color:#15803d;font-weight:700">${p(x.pc)}</small></td><td>${drArrowHtml(x,s.op,dLeft)}</td>`).join('')}</tr>`}).join(''):'',
 lg=SLB.map(([a,e,q])=>lab(a)+' – '+lab(e)+' → '+q+'%').join('  ·  '),
@@ -1528,15 +1593,25 @@ wls=wl.map(o=>o.g.emp);
 const wo=wl.find(o=>o.g.emp==wcur);wnow=wo?{g:wo.g,x:wo.x,s:ws,key:wk(wo.g.emp)}:null;
 const bmCccColl=!!(UP&&UP.role==='ccc');
 const bmShowBh=!bmCccColl||bmBehindOpen;
-const wp=B.length?`<div class="card noprint"><h3 style="margin:0 0 6px;display:flex;justify-content:space-between;align-items:center"><span>লক্ষ্যের পেছনে থাকা রিডার</span>${bmCccColl&&!ws.op&&wl.length?`<span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0">${bmBehindOpen?'খোলা আছে':'বন্ধ আছে'}</span>`:''}</h3>
-<label>কোন স্ল্যাবের হিসাবে<select onchange="wsl=+this.value;wcur='';R()">${SR.map((s,i)=>`<option value=${i} ${i==wi?'selected':''}>${lab(s.e)} পর্যন্ত ${s.q}%${s.op?' (চলছে)':''}</option>`).join('')}</select></label>
-<div class=sum>${bmCccColl&&!ws.op&&wl.length?`<div class="bm-bh-click${bmBehindOpen?' open':''}" onclick="bmBehindOpen=!bmBehindOpen;R()">লক্ষ্যের পেছনে<b>${wl.length} জন</b><span class=bm-bh-hint>${bmBehindOpen?'লুকাতে ট্যাপ করুন ▲':'দেখতে ট্যাপ করুন ▼'}</span></div>`:`<div>লক্ষ্যের পেছনে<b>${wl.length} জন</b></div>`}<div>বার্তা পাঠানো হয়েছে<b>${wn} জন</b></div></div>
-${ws.op?'<small>এই স্ল্যাবের তারিখ এখনও শেষ হয়নি, তাই কাউকে পেছনে ধরা হচ্ছে না।</small>':wl.length?'':'<small>এই স্ল্যাবে সবাই লক্ষ্য পূরণ করেছে।</small>'}
-${bmCccColl&&!ws.op&&wl.length&&!bmBehindOpen?`<div class=bm-bh-closed>👆 নামগুলো ও WhatsApp মেসেজ দেখতে ওপরের <b>“লক্ষ্যের পেছনে ${wl.length} জন”</b> বক্সে ক্লিক করো।</div>`:''}
-${bmShowBh?wl.map((o,i)=>{const sd=(D.wa||{})[wk(o.g.emp)];return `<div class="wr${o.g.emp==wcur?' on':''}" onclick="wpk(${i})"><div class=li><b>${E(o.g.nm)}</b>${sd?'<span class="tg k">পাঠানো হয়েছে</span>':`<span class=tg>বাকি ${n(o.x.sh)}</span>`}</div><small>EMP ${E(o.g.emp)} · লক্ষ্য ${n(o.x.tg)} · সম্পন্ন ${n(o.x.dn)} (${p(o.x.pc)})</small></div>`}).join(''):''}
-${bmShowBh&&wnow?`<div style="margin-top:10px"><b>বার্তার প্রিভিউ</b><br><small>রিডার: ${E(wnow.g.nm)} · WhatsApp-এ গিয়ে নিজের মতন রিডার বা গ্রুপ সিলেক্ট করে পাঠাতে পারবেন</small><div class=bub id=wb>${E(wmsg(wnow.g,wnow.x,wnow.s))}</div>
-<details style="margin-top:8px"><summary>বার্তা বদলাতে চান?</summary><textarea id=wta rows=6 oninput="$('#wb').textContent=this.value" style="width:100%;margin:4px 0;padding:9px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t)">${E(wmsg(wnow.g,wnow.x,wnow.s))}</textarea><small>নাম, সংখ্যা আর তারিখ নিজে বসে যায়। শুধু ভাষা বদলাতে পারবেন।</small></details>
-<button class=p style="margin-top:10px" onclick=wsend()>WhatsApp-এ পাঠান</button>${(D.wa||{})[wnow.key]?'<button onclick=wun()>পাঠানো চিহ্ন মুছুন</button>':''}<p id=wst class=pv></p></div>`:''}</div>`:'';
+const wp=B.length?`<div class="sp21-card noprint">
+  <div class="sp21-split sm">
+    <div class="sp21-left red" ${bmCccColl&&!ws.op&&wl.length?'onclick="bmBehindOpen=!bmBehindOpen;R()"':''}>
+      <div class=sp21-big-r>${wl.length}</div>
+      <small style="font-size:10px;font-weight:800;margin-top:3px">লক্ষ্যের পেছনে</small>
+    </div>
+    <div class=sp21-right style="gap:6px">
+      <select style="margin:0;padding:5px 8px;font-size:11.5px;border-radius:9px" onchange="wsl=+this.value;wcur='';R()">${SR.map((s,i)=>`<option value=${i} ${i==wi?'selected':''}>${lab(s.e)} · ${s.q}%${s.op?' (চলছে)':''}</option>`).join('')}</select>
+      <div style="font-size:12px">বার্তা পাঠানো হয়েছে: <b style="color:#059669">${wn} জন</b></div>
+      ${ws.op?'<small style="color:var(--m)">এই স্ল্যাব এখনো চলছে।</small>':wl.length?(bmCccColl?`<button type=button style="margin:0;padding:7px 10px;font-size:11.5px;font-weight:800;border-radius:10px;border:${bmBehindOpen?'1.5px solid #6ee7b7':'0'};background:${bmBehindOpen?'#ecfdf5':'#059669'};color:${bmBehindOpen?'#065f46':'#fff'}" onclick="bmBehindOpen=!bmBehindOpen;R()">${bmBehindOpen?'লুকান ▲':'নাম ও WhatsApp দেখুন ▼'}</button>`:''):'<small style="color:#059669;font-weight:700">সবাই লক্ষ্য পূরণ করেছে ✓</small>'}
+    </div>
+  </div>
+  ${bmShowBh&&wl.length?`<div style="padding:10px 12px 12px;border-top:1px solid var(--b)">
+    ${wl.map((o,i)=>{const sd=(D.wa||{})[wk(o.g.emp)];return `<div class="wr${o.g.emp==wcur?' on':''}" onclick="wpk(${i})"><div class=li><b>${E(o.g.nm)}</b>${sd?'<span class="tg k">পাঠানো হয়েছে</span>':`<span class=tg>বাকি ${n(o.x.sh)}</span>`}</div><small>EMP ${E(o.g.emp)} · লক্ষ্য ${n(o.x.tg)} · সম্পন্ন ${n(o.x.dn)} (${p(o.x.pc)})</small></div>`}).join('')}
+    ${wnow?`<div style="margin-top:10px"><b>বার্তার প্রিভিউ</b><br><small>রিডার: ${E(wnow.g.nm)} · WhatsApp-এ গিয়ে নিজের মতন রিডার বা গ্রুপ সিলেক্ট করে পাঠাতে পারবেন</small><div class=bub id=wb>${E(wmsg(wnow.g,wnow.x,wnow.s))}</div>
+    <details style="margin-top:8px"><summary>বার্তা বদলাতে চান?</summary><textarea id=wta rows=6 oninput="$('#wb').textContent=this.value" style="width:100%;margin:4px 0;padding:9px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t)">${E(wmsg(wnow.g,wnow.x,wnow.s))}</textarea><small>নাম, সংখ্যা আর তারিখ নিজে বসে যায়। শুধু ভাষা বদলাতে পারবেন।</small></details>
+    <button class=p style="margin-top:10px" onclick=wsend()>WhatsApp-এ পাঠান</button>${(D.wa||{})[wnow.key]?'<button onclick=wun()>পাঠানো চিহ্ন মুছুন</button>':''}<p id=wst class=pv></p></div>`:''}
+  </div>`:''}
+</div>`:'';
 const drLastIdx=ds.reduce((mx,d,di)=>{const k=dk(d);return B.some(g=>g.d[k]!=null&&g.d[k]!=='')?di:mx},-1),
 drNote=drLastIdx>=0&&drLastIdx<ds.length-1?`<div class=noprint style="font-size:11.5px;color:var(--m);margin-top:6px">প্রিভিউতে শেষ আপডেট হওয়া তারিখ (<b>${lab(ds[drLastIdx])}</b>) পর্যন্ত দেখানো হয়েছে। PDF সেভে সব তারিখ (<b>${lab(ds[0])} – ${lab(end)}</b>) থাকবে।</div>`:'',
 fs=Math.max(4,Math.min(8,(1050/(3*G.length+2)-3)/3.2)).toFixed(1),
@@ -1552,12 +1627,24 @@ ${showBulkEntry?`<div class=bq-wrap>
   <div style="display:grid;grid-template-columns:1fr 74px 72px auto;gap:6px;font-size:10.5px;font-weight:700;color:var(--m);padding:4px 0;border-bottom:1px solid var(--b)"><span>Reader</span><span>Alloc.</span><span>Reading</span><span>Off/L</span></div>
   ${rs.map(r=>{const curDt=bulkDate||dk(ds[si]),ro=cy[r.emp]||{},rv=(ro.d||{})[curDt],roff=isDrOff(rv)?(rv==='OFF'?'OFF':'LEAVE'):'';const rph=String(r.ph||r.phone||'').replace(/\D/g,'');const isPendRow=!roff&&(rv==null||rv==='');const qActHtml=(isPendRow&&rph.length>=10)?`<div class=bm-qact><a class=bm-qcall href="tel:${rph}" title="Call ${E(r.name)}">📞</a><a class="bm-qcall wa" target=_blank rel=noopener href="https://wa.me/${rph.length===10?'91'+rph:rph}?text=${encodeURIComponent('নমস্কার '+r.name+', আজ ('+curDt+') আপনার রিডিং এখনো এন্ট্রি হয়নি। অনুগ্রহ করে দ্রুত আপডেট করুন।'+bmCustomWaSuffix())}" title="WhatsApp ${E(r.name)}">💬</a></div>`:'';return `<div class=bq-row><div class=bq-nm>${E(r.name)}<small>EMP ${E(r.emp)}</small>${qActHtml}</div><input class=bq-a data-emp="${E(r.emp)}" type=number inputmode=numeric min=0 value="${ro.a??''}" placeholder="Alloc"><input class=bq-v data-emp="${E(r.emp)}" data-off="${roff}" type=number inputmode=numeric min=0 value="${roff?'':(rv??'')}" placeholder="${roff?(roff==='LEAVE'?'Leave':'Off'):'0'}" ${roff?'disabled':''}><button type=button class="dr-off-btn${roff==='OFF'?' on-off':roff==='LEAVE'?' on-leave':''}" data-emp="${E(r.emp)}" onclick="bqCycleOff(this)">${roff==='OFF'?'Off':roff==='LEAVE'?'Leave':'Off/L'}</button></div>`}).join('')}
   <button type=button class=p style="width:100%;margin-top:10px" onclick="saveBulkDaily()">💾 Save All (${rs.length} Readers)</button>
-</div>`:`<select id=dr onchange="dsel=this.value;R()">${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==dsel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
-<label>Allocate Reading<input id=da type=number inputmode=numeric min=0 value="${e.a??''}" oninput=dc()></label>
-<label>Date<select id=dsd onchange=ds1()>${ds.map((d,i)=>{const v=(e.d||{})[dk(d)];return `<option value=${i} ${i==si?'selected':''}>${lab(d)}${v!=null?(isDrOff(v)?' ('+drOffLbl(v)+')':' ✓'):''}</option>`}).join('')}</select></label>
-${ds.map((d,i)=>{const k=dk(d),v=(e.d||{})[k],off=isDrOff(v)?(v==='OFF'?'OFF':'LEAVE'):'';return `<label class=dl style="display:${i==si?'block':'none'}">Reading — ${lab(d)}<div style="display:flex;gap:6px;align-items:center"><input class=dn data-i="${i}" data-d="${k}" data-off="${off}" type=number inputmode=numeric min=0 style="flex:1;margin:0" value="${off?'':(v??'')}" placeholder="${off?(off==='LEAVE'?'Leave':'Off'):''}" ${off?'disabled':''} oninput=dc()><button type=button class="dr-off-btn${off==='OFF'?' on-off':off==='LEAVE'?' on-leave':''}" data-i="${i}" onclick="drCycleOff(this)">${off==='OFF'?'Off ✓':off==='LEAVE'?'Leave ✓':'Leave / Off'}</button></div></label>`}).join('')}
-<button onclick=dpv()>◀ Previous date</button><button onclick=dnx()>Next date ▶</button>
-<div id=dcv class=pv></div><button class=p onclick=sD()>Save</button>`}</div>
+</div>`:`<div class="sp21-split sm" style="margin-top:8px;border:1.5px solid #a7f3d0;border-radius:16px;overflow:hidden">
+  <div class=sp21-left>
+    <div class=sp21-big-m>${drNum(e.a)?(Object.values(e.d||{}).reduce((x,y)=>x+drNum(y),0)/drNum(e.a)*100).toFixed(1)+'%':'0%'}</div>
+    <small class=rg>${n(Object.values(e.d||{}).reduce((x,y)=>x+drNum(y),0))} / ${n(drNum(e.a))}</small>
+    <span class=sp21-dpill>${lab(ds[si])}</span>
+  </div>
+  <div class=sp21-right style="gap:6px;padding:10px">
+    <select id=dr style="margin:0;padding:6px 8px;font-size:12px;border-radius:9px" onchange="dsel=this.value;R()">${rs.map(r=>`<option value="${E(r.emp)}" ${r.emp==dsel?'selected':''}>${E(r.emp)} · ${E(r.name)}</option>`).join('')}</select>
+    <div class=sp21-e-2>
+      <div><span class=sp21-e-lbl>Allocate</span><input id=da type=number inputmode=numeric min=0 style="margin:0;padding:6px 7px;font-size:12px;border-radius:9px" value="${e.a??''}" oninput=dc()></div>
+      <div><span class=sp21-e-lbl>Date</span><select id=dsd style="margin:0;padding:6px 5px;font-size:12px;border-radius:9px" onchange=ds1()>${ds.map((d,i)=>{const v=(e.d||{})[dk(d)];return `<option value=${i} ${i==si?'selected':''}>${lab(d)}${v!=null?(isDrOff(v)?' ('+drOffLbl(v)+')':' ✓'):''}</option>`}).join('')}</select></div>
+    </div>
+    ${ds.map((d,i)=>{const k=dk(d),v=(e.d||{})[k],off=isDrOff(v)?(v==='OFF'?'OFF':'LEAVE'):'';return `<div class=dl style="display:${i==si?'block':'none'}"><span class=sp21-e-lbl>Reading — ${lab(d)}</span><div class=sp21-e-in><input class=dn data-i="${i}" data-d="${k}" data-off="${off}" type=number inputmode=numeric min=0 style="margin:0;padding:7px 8px;font-size:13.5px;font-weight:700;border-radius:9px" value="${off?'':(v??'')}" placeholder="${off?(off==='LEAVE'?'Leave':'Off'):'0'}" ${off?'disabled':''} oninput=dc()><button type=button class="dr-off-btn${off==='OFF'?' on-off':off==='LEAVE'?' on-leave':''}" data-i="${i}" onclick="drCycleOff(this)" style="padding:7px 8px;font-size:10.5px">${off==='OFF'?'Off ✓':off==='LEAVE'?'Leave ✓':'Off/L'}</button></div></div>`}).join('')}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px"><button type=button style="margin:0;padding:5px;font-size:11px;border-radius:8px" onclick=dpv()>◀ Prev</button><button type=button style="margin:0;padding:5px;font-size:11px;border-radius:8px" onclick=dnx()>Next ▶</button></div>
+    <div id=dcv class=pv style="margin:0;font-size:10.5px;text-align:center"></div>
+    <button type=button class=p style="width:100%;margin:0;padding:8px;font-size:12.5px;border-radius:10px" onclick=sD()>💾 Save</button>
+  </div>
+</div>`}</div>
 ${B.length?`<div class=lg>Completion Schedule (cumulative % of total allocation): ${lg}</div>${drNote}<div class=tw style="margin-top:10px">${tb}</div>${bmSigFootHtml()}`:''}
 <div class="card noprint" style="margin-top:12px">
 <h3 style="margin:0 0 8px">Saved Report History</h3>
@@ -3086,7 +3173,7 @@ function vProfile(){
   </div>
   ${bmProfilePrefsHtml()}
   <div style="text-align:center;margin:22px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.22)">
-    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v2.0 (rbt-v20)</div>
+    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v2.1 (rbt-v21)</div>
     <div style="font-size:11px;color:#047857;margin-top:2px">Last Updated: 28 Dec 2026</div>
     <div style="font-size:10.5px;color:var(--m);margin-top:6px;font-weight:600">🔒 Your data is encrypted &amp; protected</div>
   </div>`;
