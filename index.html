@@ -999,6 +999,48 @@ body.dark .bm-bk-st{color:#d1fae5}
 .bm-bk-res{background:var(--c);border:1.5px solid var(--b);border-radius:14px;padding:12px}
 .bm-bk-res h3{margin:0 0 3px;font-size:13.5px}
 .bm-bk-res small{display:block;font-size:11px;color:var(--m);margin-bottom:8px}
+
+/* ===== rbt-v23: Reader Details Style 2 (Dual-Tone Split Card) + Anchal Downtime Style 5 (Segmented Combined Bar) ===== */
+.rd2-form{border-radius:16px;overflow:hidden;border:1px solid #cfe3db;background:#fff;margin-bottom:12px;box-shadow:0 3px 10px rgba(13,110,79,.07)}
+.rd2-form-top{background:linear-gradient(135deg,#0d6e4f,#159268);color:#fff;padding:10px 14px;font-size:13.5px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.rd2-form-top span.rd2-tag{font-size:10.5px;font-weight:700;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:999px}
+.rd2-form-body{padding:12px;display:grid;gap:8px}
+.rd2-row2{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.rd2-row2eq{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rd2-form-body input{width:100%;margin:0;border:1px solid #cbd5e1;border-radius:10px;padding:9px 11px;font-size:13px;background:#f8fcfa;color:#0f172a;box-sizing:border-box}
+.rd2-form-body input:focus{outline:none;border-color:#0d6e4f;background:#fff}
+.rd2-form-body input[readonly]{background:#e2e8f0;color:#475569}
+.rd2-form-btns{display:flex;gap:8px;margin-top:2px}
+.rd2-form-btns button{margin:0;flex:1;padding:10px;border-radius:10px;font-weight:800;font-size:13px}
+.rd2-form-btns .rd2-cancel{flex:0 0 auto;background:#eef4f1;color:#334155;border:1px solid #cbd5e1;padding:10px 14px}
+.rd2-toggle-btn{width:100%;background:#e6f6f0;color:#0d6e4f;border:1.5px solid #a7dcc7;border-radius:14px;padding:11px 14px;font-weight:800;font-size:13px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin:0}
+.rd2-card{display:flex;border-radius:16px;overflow:hidden;border:1px solid #cfe3db;background:#fff;margin-bottom:10px;box-shadow:0 3px 10px rgba(13,110,79,.07)}
+.rd2-left{width:96px;flex-shrink:0;background:linear-gradient(160deg,#0d6e4f,#159268);color:#fff;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}
+.rd2-card:nth-of-type(even) .rd2-left{background:linear-gradient(160deg,#0f766e,#14b8a6)}
+.rd2-left .rd2-lbl{font-size:9.5px;opacity:.88;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.rd2-left .rd2-emp{font-size:18px;font-weight:900;line-height:1.1;word-break:break-word}
+.rd2-left .rd2-dev{font-size:10px;background:rgba(255,255,255,.18);padding:2px 6px;border-radius:999px;margin-top:4px;max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.rd2-right{flex:1;min-width:0;padding:11px 12px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.rd2-name{font-size:14px;font-weight:800;color:#0f172a;line-height:1.25;word-break:break-word}
+.rd2-info{font-size:12px;color:#475569;line-height:1.35;word-break:break-word}
+.rd2-info a{color:#0d6e4f;font-weight:700;text-decoration:none}
+.rd2-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.rd2-b{font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;color:#0f172a;cursor:pointer;text-decoration:none;margin:0;line-height:1.2;display:inline-flex;align-items:center;gap:3px}
+.rd2-b.g{background:#e6f6f0;border-color:#a7dcc7;color:#0d6e4f}
+.rd2-b.r{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+/* Style 5: Anchal Wise Downtime Segmented Combined Bar */
+.sd5-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.sd5-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.sd5-top b{font-size:14px;color:#0f172a}
+.sd5-top span{font-size:12.5px;font-weight:800;color:#b91c1c;white-space:nowrap}
+.sd5-seg{height:16px;border-radius:999px;overflow:hidden;display:flex;gap:2px;background:#f1f5f9;margin-bottom:12px}
+.sd5-seg div{height:100%;min-width:4px}
+.sd5-leg{display:grid;gap:7px}
+.sd5-lr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:#334155}
+.sd5-lr .sd5-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;min-width:0}
+.sd5-dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:7px;flex-shrink:0}
+.sd5-lr b{color:#0f172a;white-space:nowrap;font-size:12.5px}
+.sd5-lr .sd5-pct{color:#64748b;font-weight:700;font-size:11.5px;margin-left:4px}
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
@@ -1300,11 +1342,51 @@ function vR(){
   const cccBox=isOwn?`<div class=card>${divCCCBox(admRDiv,'pickAdmRDiv',admRSel,'pickAdmCCC')}</div>`:'';
   if(isOwn&&!admRSel)return `<h2>Reader Details</h2>${cccBox}`;
   const e=ed?D.readers.find(r=>r.emp==ed):{};
-  return `<h2>Reader Details</h2>${cccBox}<div class=card><h3>${ed?'Edit Reader':'New Reader'}</h3>
-<input id=re placeholder="EMP ID" value="${E(e.emp||'')}" ${ed?'readonly':''}><input id=rn placeholder="Name" value="${E(e.name||'')}"><input id=ra placeholder="Address" value="${E(e.addr||'')}"><input id=rc type=tel inputmode=tel placeholder="Personal Contact" value="${E(e.ph||'')}"><input id=rv placeholder="Device Number" value="${E(e.dev||'')}">
-<button class=p onclick=sR()>Save</button>${ed?'<button onclick="ed=null;R()">Cancel</button>':''}</div>
-<div class=card><button class=p onclick="showR=!showR;R()">${showR?'Hide Reader Details':'Show Reader Details'}</button></div>`+
-(showR?rd().map(r=>`<div class="card li"><div><b>${E(r.emp)}</b> · ${E(r.name)}<br><details><summary>Details</summary><small>Address: ${E(r.addr||'N/A')}<br>Personal Contact: ${r.ph?`<a style="color:var(--g)" href="tel:${E(r.ph.replace(/[^\d+]/g,''))}">${E(r.ph)}</a>`:'N/A'}<br>Device Number: ${E(r.dev||'N/A')}</small></details></div><div><button onclick="eR(${D.readers.indexOf(r)})">Edit</button><button class=d onclick="dRi(${D.readers.indexOf(r)})">Delete</button></div></div>`).join(''):'')}
+  const rlist=rd();
+  return `<h2>Reader Details</h2>${cccBox}
+<div class=rd2-form>
+  <div class=rd2-form-top><span>${ed?'✏️ Edit Reader':'➕ Add New Reader'}</span><span class=rd2-tag>${E(ORG||'CCC Form')}</span></div>
+  <div class=rd2-form-body>
+    <div class=rd2-row2>
+      <input id=re placeholder="EMP ID" value="${E(e.emp||'')}" ${ed?'readonly':''}>
+      <input id=rv placeholder="Device No" value="${E(e.dev||'')}">
+    </div>
+    <input id=rn placeholder="Reader Name" value="${E(e.name||'')}">
+    <div class=rd2-row2eq>
+      <input id=ra placeholder="Address" value="${E(e.addr||'')}">
+      <input id=rc type=tel inputmode=tel placeholder="Contact No" value="${E(e.ph||'')}">
+    </div>
+    <div class=rd2-form-btns>
+      <button type=button class=p onclick=sR()>${ed?'Update Reader':'Save Reader'}</button>
+      ${ed?'<button type=button class=rd2-cancel onclick="ed=null;R()">Cancel</button>':''}
+    </div>
+  </div>
+</div>
+<div style="margin-bottom:10px"><button type=button class=rd2-toggle-btn onclick="showR=!showR;R()"><span>${showR?'Hide Reader Details':'Show Reader Details'}</span><span>${rlist.length} জন রিডার ${showR?'▲':'▼'}</span></button></div>`+
+(showR?(rlist.length?rlist.map(r=>{
+  const phClean=r.ph?r.ph.replace(/[^\d+]/g,''):'';
+  const waNum=r.ph?r.ph.replace(/\D/g,''):'';
+  const waLink=waNum?`https://wa.me/${waNum.length===10?'91'+waNum:waNum}`:'';
+  const idx=D.readers.indexOf(r);
+  return `<div class=rd2-card>
+    <div class=rd2-left>
+      <div class=rd2-lbl>EMP ID</div>
+      <div class=rd2-emp>${E(r.emp)}</div>
+      <div class=rd2-dev title="${E(r.dev||'No Device')}">${E(r.dev||'No Dev')}</div>
+    </div>
+    <div class=rd2-right>
+      <div class=rd2-name>${E(r.name)}</div>
+      <div class=rd2-info>📍 ${E(r.addr||'N/A')}</div>
+      <div class=rd2-info>📞 ${r.ph?`<a href="tel:${E(phClean)}">${E(r.ph)}</a>`:'N/A'}</div>
+      <div class=rd2-btns>
+        ${r.ph?`<a class="rd2-b g" href="tel:${E(phClean)}">📞 Call</a>`:''}
+        ${waLink?`<a class="rd2-b g" href="${E(waLink)}" target="_blank" rel="noopener">💬 WA</a>`:''}
+        <button type=button class=rd2-b onclick="eR(${idx})">✏️ Edit</button>
+        <button type=button class="rd2-b r" onclick="dRi(${idx})">🗑</button>
+      </div>
+    </div>
+  </div>`;
+}).join(''):`<div class=card style="text-align:center;color:#64748b">কোনো রিডার যোগ করা হয়নি।</div>`):'')}
 function sR(){const emp=ed!=null?ed:$('#re').value.trim().replace(/[^\w-]/g,''),name=$('#rn').value.trim(),addr=$('#ra').value.trim(),ph=$('#rc').value.trim(),dev=$('#rv').value.trim();
 if(!emp||!name)return alert('Please enter EMP ID and Name');
 const i=D.readers.findIndex(r=>r.emp==emp);if(i>=0&&!ed)return alert('This EMP ID already exists');
@@ -1452,7 +1534,7 @@ function vB(){
 }
 const bf=t=>new File([JSON.stringify(D)],bmBkFileName(),{type:t}),bok=()=>{D.bk=Date.now();save();R()};
 function dl(){try{const f=bf('application/json'),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);alert('ফাইল ডাউনলোড হচ্ছে — Downloads ফোল্ডারে reader-backup-….json পাবেন');bok()}catch(e){alert('ডাউনলোড হয়নি: '+e.message+'\n"ব্যাকআপ কপি করুন" ব্যবহার করুন')}}
-function ex(){const fn=bmBkFileName();const shareTry=(ft)=>{const sf=new File([JSON.stringify(D)],fn,{type:ft});if(navigator.canShare&&navigator.canShare({files:[sf]})){navigator.share({files:[sf],title:'Billing Monitor Backup',text:(ORG||'Office')+' Backup - '+new Date().toLocaleDateString('en-GB')}).then(bok).catch(e=>{if(e.name!='AbortError'){if(ft==='application/json')shareTry('text/plain');else{alert('শেয়ার হয়নি ('+e.name+'), এখন ফাইল ডাউনলোড হচ্ছে');dl()}}});return true}return false};if(!shareTry('application/json')&&!shareTry('text/plain'))dl()}
+function ex(){const fn=bmBkFileName();try{const sf=new File([JSON.stringify(D)],fn,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[sf]})){navigator.share({files:[sf],title:'Billing Monitor Backup',text:(ORG||'Office')+' Backup - '+new Date().toLocaleDateString('en-GB')}).then(bok).catch(e=>{if(e&&e.name!=='AbortError'){alert('শেয়ার হয়নি ('+e.name+'), এখন ফাইল ডাউনলোড হচ্ছে');dl()}});return}}catch(e){}dl()}
 function cp(){const t=JSON.stringify(D);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{alert('ব্যাকআপ কপি হয়েছে। এবার Google Keep বা নিজের WhatsApp চ্যাটে পেস্ট করে রাখুন');bok()},()=>{const q=document.createElement('textarea');q.value=t;document.body.appendChild(q);q.select();const ok=document.execCommand('copy');q.remove();if(ok){alert('ব্যাকআপ কপি হয়েছে। নিজের চ্যাট বা Keep-এ পেস্ট করে রাখুন');bok()}else alert('কপি করা যায়নি')})}
 function ld(t){try{const j=JSON.parse(t);if(!Array.isArray(j.readers)||typeof j.entries!='object')throw 0;
 if(!confirm('বর্তমান সব ডেটা মুছে ব্যাকআপের ডেটা বসবে। এগিয়ে যাবেন?'))return;D={...j,sdAnchals:Array.isArray(j.sdAnchals)?j.sdAnchals:[],sdLogs:Array.isArray(j.sdLogs)?j.sdLogs:[],bk:Date.now()};mig();save();R()}catch{alert('এটা সঠিক ব্যাকআপ নয়')}}
@@ -3257,7 +3339,7 @@ function vProfile(){
   </div>
   ${bmProfilePrefsHtml()}
   <div style="text-align:center;margin:22px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.22)">
-    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v2.2 (rbt-v22)</div>
+    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v2.3 (rbt-v23)</div>
     <div style="font-size:11px;color:#047857;margin-top:2px">Last Updated: 29 Dec 2026</div>
     <div style="font-size:10.5px;color:var(--m);margin-top:6px;font-weight:600">🔒 Your data is encrypted &amp; protected</div>
   </div>`;
@@ -3847,30 +3929,32 @@ function sdPrintReport(){
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Shutdown Report - ${E(title)}</title><style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Times New Roman',Georgia,serif;color:#111827;background:#fff}
-.pg{padding:22px 34px 28px;display:flex;flex-direction:column;min-height:96vh}
-.pg-brk{page-break-after:always;break-after:page}
-.lh{border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:16px}
-.lh img{width:100%;height:auto;display:block}
-.ref-row{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:20px}
-.to-block{font-size:14px;line-height:1.55;margin-bottom:18px}
-.subj{font-size:14px;line-height:1.45;margin-bottom:18px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.salut{font-size:14px;font-weight:700;margin-bottom:12px}
-p.b{font-size:14px;line-height:1.72;text-align:justify;text-indent:30px;margin-bottom:12px}
-.sbox{border:1px solid #334155;border-collapse:collapse;width:100%;margin:10px 0 14px;font-size:12.5px}
-.sbox td{border:1px solid #334155;padding:6px 9px}
+.pg{padding:8mm 10mm 7mm;display:flex;flex-direction:column}
+.pg-brk{height:278mm;max-height:278mm;overflow:hidden;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid}
+.lh{border-bottom:1.5px solid #111;padding-bottom:4px;margin-bottom:10px;text-align:center}
+.lh img{width:auto;max-width:100%;max-height:42mm;height:auto;margin:0 auto;display:block}
+.pg-p2 .lh img{max-height:34mm}
+.ref-row{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:11px}
+.to-block{font-size:12.5px;line-height:1.42;margin-bottom:10px}
+.subj{font-size:12.5px;line-height:1.38;margin-bottom:11px;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.salut{font-size:12.5px;font-weight:700;margin-bottom:7px}
+p.b{font-size:12.2px;line-height:1.46;text-align:justify;text-indent:24px;margin-bottom:8px}
+.sbox{border:1px solid #334155;border-collapse:collapse;width:100%;margin:7px 0 9px;font-size:11.5px}
+.sbox td{border:1px solid #334155;padding:4.5px 8px}
 .sbox td.lbl{background:#f1f5f9;font-weight:700;width:44%}
-.close{margin-top:20px;font-size:14px;line-height:1.55}
-.sig1{margin-top:42px;font-size:13.5px;line-height:1.55}
-.sig-line{display:inline-block;border-top:1px dashed #334155;padding-top:4px;min-width:210px;font-weight:700}
-.encl{margin-top:20px;font-size:13px;font-weight:700}
-.pg-foot{margin-top:auto;padding-top:14px;text-align:right;font-size:11px;color:#475569;border-top:1px solid #e2e8f0}
-.p2-meta{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:1.5px solid #064e3b;padding-bottom:7px;margin-bottom:8px;font-family:system-ui,Arial,sans-serif;font-size:11px}
-.p2-meta h2{margin:0;font-size:15px;color:#064e3b}
-table.dt{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px;font-family:system-ui,Arial,sans-serif}
-table.dt th,table.dt td{border:1px solid #000;padding:5px 6px;text-align:left}
+.close{margin-top:10px;font-size:12.5px;line-height:1.38}
+.sig1{margin-top:26px;font-size:12px;line-height:1.4}
+.sig-line{display:inline-block;border-top:1px dashed #334155;padding-top:3px;min-width:190px;font-weight:700}
+.encl{margin-top:11px;font-size:11.5px;font-weight:700}
+.pg-foot{margin-top:auto;padding-top:6px;text-align:right;font-size:10px;color:#475569;border-top:1px solid #e2e8f0}
+.p2-meta{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:1.5px solid #064e3b;padding-bottom:6px;margin-bottom:7px;font-family:system-ui,Arial,sans-serif;font-size:10.5px}
+.p2-meta h2{margin:0;font-size:14px;color:#064e3b}
+table.dt{width:100%;border-collapse:collapse;font-size:10.5px;margin-top:5px;font-family:system-ui,Arial,sans-serif}
+table.dt th,table.dt td{border:1px solid #000;padding:4.5px 5.5px;text-align:left}
 table.dt th{background:#fee2e2;color:#7f1d1d}
-.sig2{margin-top:34px;margin-left:auto;border-top:1.2px solid #000;width:190px;padding-top:4px;text-align:right;font-size:11.5px;font-weight:700;font-family:system-ui,Arial,sans-serif}
-@media print{@page{size:A4;margin:8mm}.pg{min-height:92vh;padding:12px 18px 16px}}
+.sig2{margin-top:28px;margin-left:auto;border-top:1.2px solid #000;width:190px;padding-top:4px;text-align:right;font-size:11px;font-weight:700;font-family:system-ui,Arial,sans-serif}
+@page{size:A4 portrait;margin:7mm}
+@media print{body{margin:0}.pg{padding:2mm 4mm 2mm}.pg-brk{height:278mm;max-height:278mm;overflow:hidden;page-break-after:always;break-after:page}}
 </style></head><body>
 <div class="pg pg-brk">
   <div class=lh><img src="${PACE_LETTERHEAD}" alt="PACE Computer Services Letterhead"></div>
@@ -3892,7 +3976,7 @@ table.dt th{background:#fee2e2;color:#7f1d1d}
   <div class=encl>Enclosure: Detailed Power Shutdown Report (Page 2).</div>
   <div class=pg-foot>Page 1 of 2 &nbsp;|&nbsp; PACE Computer Services</div>
 </div>
-<div class=pg>
+<div class="pg pg-p2">
   <div class=lh><img src="${PACE_LETTERHEAD}" alt="PACE Computer Services Letterhead"></div>
   <div class=p2-meta>
     <div><h2>Billing Monitor · Shutdown Report</h2>CCC: <b>${E(title)}</b> · Office Code: <b>${E(cc.off)}</b> · SAP Code: <b>${E(cc.sap)}</b></div>
@@ -3937,7 +4021,7 @@ function sdRenderReportSection(ds){
       ${(sdFiltCCC||sdFiltAnchal||sdFiltStatus!=='all'||sdFiltFrom||sdFiltTo)?`<button type=button onclick="sdFiltCCC='';sdFiltAnchal='';sdFiltStatus='all';sdFiltFrom='';sdFiltTo='';R()">Reset</button>`:''}
     </div>
   </div>
-  ${aPairs.length?`<div class=card><b>Anchal Wise Downtime</b><div style="margin-top:8px">${aPairs.map(([nm,m])=>`<div class=sd-bar-row><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${E(nm)}</span><div class=sd-bar-bg><div class=sd-bar-fill style="width:${Math.round(m/maxM*100)}%"></div></div><b style="text-align:right">${sdFmtDur(m)}</b></div>`).join('')}</div></div>`:''}
+  ${aPairs.length?(()=>{const sdCols=['#dc2626','#f59e0b','#10b981','#2563eb','#7c3aed','#0ea5e9','#ea580c','#db2777'];const sdSum=aPairs.reduce((s,[,m])=>s+m,0)||1;return `<div class=sd5-card><div class=sd5-top><b>Anchal Wise Downtime</b><span>মোট ${sdFmtDur(sdSum)}</span></div><div class=sd5-seg>${aPairs.map(([nm,m],i)=>`<div title="${E(nm)}: ${sdFmtDur(m)}" style="width:${(m/sdSum*100).toFixed(1)}%;background:${sdCols[i%sdCols.length]}"></div>`).join('')}</div><div class=sd5-leg>${aPairs.map(([nm,m],i)=>`<div class=sd5-lr><span class=sd5-nm><i class=sd5-dot style="background:${sdCols[i%sdCols.length]}"></i>${E(nm)}</span><b>${sdFmtDur(m)}<span class=sd5-pct>(${Math.round(m/sdSum*100)}%)</span></b></div>`).join('')}</div></div>`;})():''}
   <div class=card>
     <b>Shutdown Report Table (${rows.length})</b>
     ${rows.length?`<div class=tw style="margin-top:8px"><table class=sd-tbl><thead><tr><th>Sl</th>${ds.readOnly?'<th>CCC</th>':''}<th>Date</th><th>Anchal</th><th>Village</th><th>Reader</th><th>Off</th><th>On</th><th>Duration</th><th>Status</th><th>Reason</th>${!ds.readOnly?'<th>Action</th>':''}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td>${ds.readOnly?`<td>${E(r.cccName)}</td>`:''}<td style="white-space:nowrap">${E(r.date)}</td><td>${E(r.anchalName)}</td><td>${E(r.villageName)}</td><td>${E(r.reader)}</td><td>${E(r.offTime)}</td><td>${E(r.onTime||'—')}</td><td style="white-space:nowrap">${sdFmtDur(sdDurMins(r.offTime,r.onTime,r.date))}</td><td>${r.onTime?'<b style="color:#15803d">Restored</b>':'<b style="color:#dc2626">ACTIVE</b>'}</td><td>${E(r.reason)}</td>${!ds.readOnly?`<td style="white-space:nowrap"><button type=button class=sd-btn-copy style="padding:3px 7px;font-size:11px;margin:0 2px 0 0" onclick="sdCopyLog('${E(r.id)}')">📋 Copy</button><button type=button style="padding:3px 7px;font-size:11px;margin:0 2px 0 0" onclick="sdStartEditLog('${E(r.id)}')">Edit</button><button type=button class=sd-btn-wa style="padding:3px 7px;font-size:11px;margin:0" onclick="sdShareWaById('${E(r.id)}')">WA</button></td>`:''}</tr>`).join('')}</tbody></table></div>`:`<p style="color:var(--m);font-size:13px;margin:8px 0 0">No shutdown entries match the selected filter.</p>`}
