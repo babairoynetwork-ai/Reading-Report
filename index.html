@@ -1041,6 +1041,21 @@ body.dark .bm-bk-st{color:#d1fae5}
 .sd5-dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:7px;flex-shrink:0}
 .sd5-lr b{color:#0f172a;white-space:nowrap;font-size:12.5px}
 .sd5-lr .sd5-pct{color:#64748b;font-weight:700;font-size:11.5px;margin-left:4px}
+
+/* ===== rbt-v24: Main Admin CCC Admin Scorecard Option 3 (Top-3 Podium inside T=20) ===== */
+.pod24-formula{background:#e6f6f0;color:#065f46;border:1px solid #b7e4d3;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:700;margin-bottom:10px;text-align:center}
+.pod24-wrap{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:7px;align-items:end;margin-bottom:12px}
+.pod24-c{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:9px 5px;text-align:center;box-shadow:0 3px 10px rgba(15,23,42,.05);min-width:0}
+.pod24-c.p1{background:linear-gradient(180deg,#fef3c7,#fff);border:1.5px solid #f59e0b;padding:13px 6px}
+.pod24-cr{font-size:17px;line-height:1.1}
+.pod24-nm{font-size:10.5px;font-weight:800;color:#0f172a;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod24-dv{font-size:9.5px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod24-sc{font-size:19px;font-weight:900;color:#0d6e4f;margin-top:4px;line-height:1}
+.pod24-c.p1 .pod24-sc{color:#b45309;font-size:23px}
+.pod24-gr{display:inline-block;font-size:9.5px;font-weight:800;padding:1px 7px;border-radius:999px;margin-top:4px}
+.pod24-ap{background:#dcfce7;color:#166534}.pod24-a{background:#dbeafe;color:#1e40af}.pod24-b{background:#fef3c7;color:#92400e}.pod24-cgr{background:#ffedd5;color:#9a3412}.pod24-d{background:#fee2e2;color:#991b1b}
+.mc18-spot.is-own{background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #f59e0b}
+.mc18-spot.is-own b{color:#0f172a}
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
@@ -1527,14 +1542,14 @@ function vB(){
   <div class=bm-bk-res>
     <h3>রিস্টোর (ব্যাকআপ থেকে ফেরত আনো)</h3>
     <small>ড্রাইভ থেকে ডাউনলোড করা ফাইল বেছে নাও, অথবা কপি করা লেখা পেস্ট করো। বর্তমান ডেটা বদলে যাবে।</small>
-    <input type=file onchange=rs(this)>
+    <input type=file accept=".json,.txt,application/json,text/plain" onchange=rs(this)>
     <textarea id=pt rows=3 placeholder="ব্যাকআপ লেখা এখানে পেস্ট করুন" style="width:100%;margin:6px 0;padding:9px;border:1px solid var(--b);border-radius:10px;background:var(--c);color:var(--t)"></textarea>
     <button type=button class=p onclick="ld($('#pt').value)">কপি করা লেখা থেকে রিস্টোর</button>
   </div>`
 }
 const bf=t=>new File([JSON.stringify(D)],bmBkFileName(),{type:t}),bok=()=>{D.bk=Date.now();save();R()};
 function dl(){try{const f=bf('application/json'),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);alert('ফাইল ডাউনলোড হচ্ছে — Downloads ফোল্ডারে reader-backup-….json পাবেন');bok()}catch(e){alert('ডাউনলোড হয়নি: '+e.message+'\n"ব্যাকআপ কপি করুন" ব্যবহার করুন')}}
-function ex(){const fn=bmBkFileName();try{const sf=new File([JSON.stringify(D)],fn,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[sf]})){navigator.share({files:[sf],title:'Billing Monitor Backup',text:(ORG||'Office')+' Backup - '+new Date().toLocaleDateString('en-GB')}).then(bok).catch(e=>{if(e&&e.name!=='AbortError'){alert('শেয়ার হয়নি ('+e.name+'), এখন ফাইল ডাউনলোড হচ্ছে');dl()}});return}}catch(e){}dl()}
+function ex(){const fn=bmBkFileName().replace(/\.json$/i,'.txt');try{const sf=new File([JSON.stringify(D)],fn,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[sf]})){navigator.share({files:[sf],title:'Billing Monitor Backup',text:(ORG||'Office')+' Backup - '+new Date().toLocaleDateString('en-GB')}).then(bok).catch(e=>{if(e&&e.name!=='AbortError'){alert('শেয়ার হয়নি ('+e.name+'), এখন ফাইল ডাউনলোড হচ্ছে');dl()}});return}}catch(e){}dl()}
 function cp(){const t=JSON.stringify(D);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{alert('ব্যাকআপ কপি হয়েছে। এবার Google Keep বা নিজের WhatsApp চ্যাটে পেস্ট করে রাখুন');bok()},()=>{const q=document.createElement('textarea');q.value=t;document.body.appendChild(q);q.select();const ok=document.execCommand('copy');q.remove();if(ok){alert('ব্যাকআপ কপি হয়েছে। নিজের চ্যাট বা Keep-এ পেস্ট করে রাখুন');bok()}else alert('কপি করা যায়নি')})}
 function ld(t){try{const j=JSON.parse(t);if(!Array.isArray(j.readers)||typeof j.entries!='object')throw 0;
 if(!confirm('বর্তমান সব ডেটা মুছে ব্যাকআপের ডেটা বসবে। এগিয়ে যাবেন?'))return;D={...j,sdAnchals:Array.isArray(j.sdAnchals)?j.sdAnchals:[],sdLogs:Array.isArray(j.sdLogs)?j.sdLogs:[],bk:Date.now()};mig();save();R()}catch{alert('এটা সঠিক ব্যাকআপ নয়')}}
@@ -2473,7 +2488,10 @@ function vH(){
   const sw=isOwn&&ALL_OFF.length?`<div class=card style="text-align:left;margin:0 0 10px">${divCCCBox(homeDiv,'pickHomeDiv',true,'switchOffice')}</div>`:'';
   const nwWarn=nwDue()?`<div class=mq><span>⚠️ Please Upload Image Verification Pending File</span></div>`:'';
   const subRole=isOwn?'Admin Panel • WBSEDCL':isPM?'Project Manager • WBSEDCL':`${E(ORG)} • WBSEDCL`;
-  const st=bmHomeStats(), cy=st.info;
+  const stBase=bmHomeStats(), cy=stBase.info;
+  if(isOwn&&!bmRankRows.length&&!bmRankLoading&&!bmRankErr&&ALL_OFF.length){setTimeout(()=>bmLoadCCCRanking(false),40);}
+  const ownTot=(isOwn&&bmRankTot&&bmRankTot.count>0)?bmRankTot:null;
+  const st=ownTot?{...stBase,label:ownTot.label+' · Total ('+ownTot.count+' CCCs)',a:ownTot.a,dn:ownTot.dn,rem:ownTot.rem,pc:ownTot.pc,todaySum:ownTot.todaySum,pendingCnt:ownTot.pendingCnt,pacePerDay:(cy.daysLeft>0&&ownTot.rem>0)?Math.ceil(ownTot.rem/cy.daysLeft):0,hasData:ownTot.a>0||ownTot.count>0}:stBase;
   const cdChip=cy.isToday?`<span class="mc18-cd-chip hot">🔔 Closing Today!</span>`:cy.isTomorrow?`<span class="mc18-cd-chip warn">⚠️ Closing Tomorrow!</span>`:`<span class="mc18-cd-chip">⏳ ${cy.daysLeft} Days Left</span>`;
   const showProgress=(!isPM&&st.hasData);
   window._mc18TargetPct=showProgress?st.pc:0;
@@ -2509,14 +2527,22 @@ function vH(){
       <div class=mc18-kpi onclick="T=6;R();scrollTo(0,0)"><b style="color:#059669">${n(st.dn)}</b><small>Complete</small></div>
       <div class=mc18-kpi onclick="T=6;R();scrollTo(0,0)"><b style="color:#dc2626">${n(st.rem)}</b><small>Remaining</small></div>
     </div>`:'';
-  const spotHtml=(!isPM&&st.topReader)?`
+  const topCcc=(isOwn&&bmRankRows.length)?bmRankRows[0]:null;
+  const spotHtml=isOwn?(topCcc?`
+    <button type=button class="mc18-spot is-own" onclick="navOpenSub(20,15);R();scrollTo(0,0)">
+      <div>
+        <b>👑 Top CCC Admin: ${E(topCcc.name)}</b>
+        <small>Score: ${topCcc.score}/100 (${topCcc.grade}) · ${topCcc.pc.toFixed(1)}% Complete${topCcc.admin?` · ${E(topCcc.admin)}`:''}</small>
+      </div>
+      <span class=arr>CCC Ranking →</span>
+    </button>`:''):((!isPM&&st.topReader)?`
     <button type=button class=mc18-spot onclick="navOpenSub(19,-1);R();scrollTo(0,0)">
       <div>
         <b>🏆 Top: ${E(st.topReader.name)}</b>
         <small>${st.topReader.pc.toFixed(1)}% Complete · EMP ${E(st.topReader.emp)}</small>
       </div>
       <span class=arr>Scorecard →</span>
-    </button>`:'';
+    </button>`:'');
   const bkInfo=bmLastBackupInfo();
   const sdCnt=(typeof sdActiveBadgeCount==='function')?sdActiveBadgeCount():0;
   const tileSub={0:'Device ID Match',1:'Spot & Manual',2:'Monthly Summary',3:'Visual Summary',4:bkInfo.sub,5:'Month / Reader',6:(st.pendingCnt>0?`${st.pendingCnt} জন বাকি (Leave বাদে)`:'আজ সবার এন্ট্রি সম্পন্ন'),8:'Excel Upload',9:'Admin Synced',10:'Division & CCC Wise',11:'Manage Users',12:'Admin List',13:'AVG Reading/Hrs সহ',16:'Upload Excel',17:(sdCnt>0?`${sdCnt} টি লাইন অফ চলছে`:'কোনো শাটডাউন নেই')};
@@ -3339,7 +3365,7 @@ function vProfile(){
   </div>
   ${bmProfilePrefsHtml()}
   <div style="text-align:center;margin:22px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.22)">
-    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v2.3 (rbt-v23)</div>
+    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v2.4 (rbt-v24)</div>
     <div style="font-size:11px;color:#047857;margin-top:2px">Last Updated: 29 Dec 2026</div>
     <div style="font-size:10.5px;color:var(--m);margin-top:6px;font-weight:600">🔒 Your data is encrypted &amp; protected</div>
   </div>`;
@@ -4639,10 +4665,11 @@ function vReaderScorecard(){
 }
 
 /* ===== T=20: CCC Ranking Report (PM & Main Admin ONLY — NO CCC Admin!) ===== */
-let bmRankRows=[], bmRankLoading=false, bmRankErr='', bmRankCyc='';
+let bmRankRows=[], bmRankLoading=false, bmRankErr='', bmRankCyc='', bmRankTot=null;
+function bmGradeCls(g){return g==='A+'?'pod24-ap':g==='A'?'pod24-a':g==='B'?'pod24-b':g==='C'?'pod24-cgr':'pod24-d';}
 async function bmLoadCCCRanking(force){
   if(bmRankLoading)return;
-  if(!force&&bmRankRows.length&&bmRankCyc===bmRankCyc)return;
+  if(!force&&bmRankRows.length)return;
   bmRankLoading=true;bmRankErr='';R();
   try{
     const list=UP&&UP.role==='pm'?ALL_OFF.filter(o=>o.pmUid===CU.uid):ALL_OFF;
@@ -4654,35 +4681,71 @@ async function bmLoadCCCRanking(force){
     docs.forEach(({data})=>Object.keys(data.cyc||{}).forEach(k=>allKeys.add(k)));
     const sorted=[...allKeys].sort((a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return by-ay||bm-am});
     if(!bmRankCyc||!sorted.includes(bmRankCyc))bmRankCyc=sorted[0]||'';
+    const tdKey=dk(now);
+    const [ry,rm]=bmRankCyc?bmRankCyc.split('-').map(Number):[0,0];
+    const pastDs=(ry&&rm)?dcy(rm-1,ry).filter(d=>bmIsPastOrToday(d)):[];
+    let totA=0,totDn=0,totToday=0,totPend=0;
     bmRankRows=docs.map(({o,data})=>{
       const cy=(data.cyc||{})[bmRankCyc]||{};
-      let a=0,dn=0;
-      Object.values(cy).forEach(v=>{a+=drNum(v.a);dn+=Object.values(v.d||{}).reduce((x,y)=>x+drNum(y),0);});
+      const rs=Array.isArray(data.readers)?data.readers:[];
+      let a=0,dn=0,oToday=0,oPend=0;
+      Object.values(cy).forEach(v=>{
+        a+=drNum(v.a);
+        const dmap=v.d||{};
+        dn+=Object.values(dmap).reduce((x,y)=>x+drNum(y),0);
+        const tv=dmap[tdKey];
+        if(isDrOff(tv)){}
+        else if(tv===undefined||tv==='')oPend++;
+        else oToday+=drNum(tv);
+      });
+      // Exact Reader Scorecard (T=19) Regularity & Score formula applied to CCC Admin
+      let workDays=0,offDays=0,missedDays=0;
+      pastDs.forEach(d=>{
+        const dkStr=dk(d);
+        let anyDone=false,anyOff=false;
+        Object.values(cy).forEach(v=>{
+          const val=(v.d||{})[dkStr];
+          if(isDrOff(val))anyOff=true;
+          else if(val!==undefined&&val!==''&&drNum(val)>0)anyDone=true;
+        });
+        if(anyDone)workDays++;
+        else if(anyOff)offDays++;
+        else missedDays++;
+      });
       const pc=a?dn/a*100:0;
+      const avgDay=workDays?Math.round(dn/workDays):0;
+      const effTotal=workDays+missedDays;
+      const regPct=effTotal?(workDays/effTotal*100):0;
+      const score=Math.min(100,Math.round(pc*0.7+regPct*0.3));
+      const grade=score>=85?'A+':score>=70?'A':score>=55?'B':score>=40?'C':'D';
       const sdMins=(data.sdLogs||[]).reduce((s,l)=>s+(typeof sdDurMins==='function'?sdDurMins(l.offTime,l.onTime,l.date):0),0);
-      return {id:o.id,name:o.officeName||o.id,div:offDiv(o),a,dn,ub:Math.max(0,a-dn),pc,sdMins,readers:(data.readers||[]).length};
-    }).sort((x,y)=>y.pc-x.pc||y.dn-x.dn);
+      totA+=a;totDn+=dn;totToday+=oToday;totPend+=oPend;
+      return {id:o.id,name:o.officeName||o.id,admin:o.adminName||o.inchargeName||'',div:offDiv(o),a,dn,ub:Math.max(0,a-dn),pc,workDays,offDays,missedDays,avgDay,score,grade,sdMins,readers:rs.length};
+    }).sort((x,y)=>y.score-x.score||y.pc-x.pc||y.dn-x.dn);
     bmRankAllKeys=sorted;
+    bmRankTot={k:bmRankCyc,label:bmRankCyc?mcLabel(bmRankCyc):'Latest Cycle',a:totA,dn:totDn,rem:Math.max(0,totA-totDn),pc:totA?totDn/totA*100:0,todaySum:totToday,pendingCnt:totPend,count:bmRankRows.length,pastDays:pastDs.length};
   }catch(e){bmRankErr=e.message||'Failed to load CCC data.';}
   bmRankLoading=false;R();
 }
 let bmRankAllKeys=[];
 function bmExportRankExcel(){
   if(!bmRankRows.length)return;
-  const aoa=[[`CCC Ranking Report (${bmRankCyc?mcLabel(bmRankCyc):'Latest'})`],['Rank','CCC Name','Division','Readers','Allocation','Complete','Unbill','% Complete','Shutdown Hrs']];
-  bmRankRows.forEach((r,i)=>aoa.push([i+1,r.name,r.div,r.readers,r.a,r.dn,r.ub,r.pc.toFixed(1)+'%',(r.sdMins/60).toFixed(1)]));
-  bmDownloadXlsx('CCC Ranking',aoa,[7,24,18,9,11,11,11,10,12],`CCC-Ranking-${bmRankCyc||'all'}.xlsx`,2);
+  const aoa=[[`CCC Ranking & Admin Scorecard (${bmRankCyc?mcLabel(bmRankCyc):'Latest'})`],['Rank','CCC Name','Division','Readers','Allocation','Complete','Unbill','% Complete','Active Days','Missed Days','Avg/Day','Score /100','Grade','Shutdown Hrs']];
+  bmRankRows.forEach((r,i)=>aoa.push([i+1,r.name,r.div,r.readers,r.a,r.dn,r.ub,r.pc.toFixed(1)+'%',r.workDays,r.missedDays,r.avgDay,r.score,r.grade,(r.sdMins/60).toFixed(1)]));
+  bmDownloadXlsx('CCC Ranking',aoa,[7,24,18,9,11,11,11,10,10,10,10,10,8,12],`CCC-Ranking-${bmRankCyc||'all'}.xlsx`,2);
 }
 function vCCCRanking(){
   if(!UP||(UP.role!=='owner'&&UP.role!=='pm'))return `<div class=card><b>Access Restricted</b><p style="margin:6px 0 0;color:var(--m)">CCC Ranking Report শুধুমাত্র PM এবং Main Admin-এর জন্য।</p></div>`;
-  const hdr=bmSubHdr('🥇 CCC Ranking Report','bmExportRankExcel()');
+  const hdr=bmSubHdr('🥇 CCC Ranking &amp; Scorecard','bmExportRankExcel()');
   if(!bmRankRows.length&&!bmRankLoading&&!bmRankErr){setTimeout(()=>bmLoadCCCRanking(true),50);}
   const ctrl=`<div class=card style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><div style="flex:1;min-width:150px"><label style="margin:0;font-size:12px;font-weight:700">Billing Cycle</label><select style="margin-top:4px" onchange="bmRankCyc=this.value;bmLoadCCCRanking(true)">${(bmRankAllKeys.length?bmRankAllKeys:[bmRankCyc]).filter(Boolean).map(x=>`<option value="${x}" ${x===bmRankCyc?'selected':''}>${mcLabel(x)}</option>`).join('')}</select></div><button type=button class=p style="margin:0;padding:9px 12px" onclick="bmLoadCCCRanking(true)">🔄 Refresh</button></div>`;
   if(bmRankLoading)return hdr+ctrl+'<div class=card>Loading all CCC data...</div>';
   if(bmRankErr)return hdr+ctrl+`<div class=card style="color:#dc2626">${E(bmRankErr)}</div>`;
   if(!bmRankRows.length)return hdr+ctrl+'<div class=card>কোনো CCC ডেটা পাওয়া যায়নি।</div>';
-  return hdr+ctrl+`<div class=card style="overflow-x:auto"><table class=bm-r-tbl><thead><tr><th>#</th><th>CCC / Division</th><th>Done / Alloc</th><th>%</th><th>SD Hrs</th></tr></thead><tbody>
-  ${bmRankRows.map((r,i)=>{const rkCls=i===0?'g1':i===1?'g2':i===2?'g3':'gn';return `<tr><td><span class="bm-badge-rk ${rkCls}">${i+1}</span></td><td><b>${E(r.name)}</b><br><small style="color:var(--m)">${E(r.div)} · ${r.readers} Readers</small></td><td>${n(r.dn)} / ${n(r.a)}<br><small style="color:#dc2626">Unbill: ${n(r.ub)}</small></td><td><b>${r.pc.toFixed(1)}%</b><div class=bm-r-bar><i style="width:${Math.min(100,Math.max(0,r.pc)).toFixed(1)}%"></i></div></td><td>${(r.sdMins/60).toFixed(1)}h</td></tr>`}).join('')}
+  const pCard=(r,rk,cls,cr)=>r?`<div class="pod24-c ${cls}"><div class=pod24-cr>${cr}</div><div class=pod24-nm title="${E(r.name)}">${E(r.name)}</div><div class=pod24-dv>${E(r.admin||r.div)}</div><div class=pod24-sc>${r.score}</div><span class="pod24-gr ${bmGradeCls(r.grade)}">${r.grade}</span></div>`:'<div class=pod24-c style="opacity:.45"><div class=pod24-cr>—</div><div class=pod24-nm>#'+rk+'</div></div>';
+  const podium=`<div class=pod24-formula>Score = 70% Complete % + 30% Regularity % &nbsp;|&nbsp; A+ (≥85), A (≥70), B (≥55), C (≥40), D (&lt;40)</div><div class=pod24-wrap>${pCard(bmRankRows[1],2,'','🥈')}${pCard(bmRankRows[0],1,'p1','👑')}${pCard(bmRankRows[2],3,'','🥉')}</div>`;
+  return hdr+ctrl+podium+`<div class=card style="overflow-x:auto"><table class=bm-r-tbl><thead><tr><th>#</th><th>CCC / Division</th><th>Done / Alloc</th><th>%</th><th>Act / Miss</th><th>Score</th><th>SD Hrs</th></tr></thead><tbody>
+  ${bmRankRows.map((r,i)=>{const rkCls=i===0?'g1':i===1?'g2':i===2?'g3':'gn';return `<tr><td><span class="bm-badge-rk ${rkCls}">${i+1}</span></td><td><b>${E(r.name)}</b><br><small style="color:var(--m)">${E(r.div)} · ${r.readers} Readers</small></td><td>${n(r.dn)} / ${n(r.a)}<br><small style="color:#dc2626">Unbill: ${n(r.ub)}</small></td><td><b>${r.pc.toFixed(1)}%</b><div class=bm-r-bar><i style="width:${Math.min(100,Math.max(0,r.pc)).toFixed(1)}%"></i></div></td><td>${r.workDays}d<br><small style="color:${r.missedDays?'#dc2626':'#15803d'}">M:${r.missedDays}</small></td><td><b>${r.score}</b><br><span class="pod24-gr ${bmGradeCls(r.grade)}">${r.grade}</span></td><td>${(r.sdMins/60).toFixed(1)}h</td></tr>`}).join('')}
   </tbody></table></div>`;
 }
 
