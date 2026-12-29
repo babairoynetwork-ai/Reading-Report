@@ -1056,6 +1056,26 @@ body.dark .bm-bk-st{color:#d1fae5}
 .pod24-ap{background:#dcfce7;color:#166534}.pod24-a{background:#dbeafe;color:#1e40af}.pod24-b{background:#fef3c7;color:#92400e}.pod24-cgr{background:#ffedd5;color:#9a3412}.pod24-d{background:#fee2e2;color:#991b1b}
 .mc18-spot.is-own{background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #f59e0b}
 .mc18-spot.is-own b{color:#0f172a}
+
+/* ===== rbt-v25: Main Admin Option 12 (WBSEDCL Navy & Gold Hub) + Report T=15 Option 7 (Top-Border Minimal Accent) ===== */
+.n25-bn{background:linear-gradient(120deg,#1e3a8a,#1d4ed8);color:#fff;border-bottom:3px solid #f59e0b;border-radius:12px;padding:9px 13px;font-size:11.5px;font-weight:800;margin:4px 0 9px;display:flex;justify-content:space-between;align-items:center}
+.n25-bn span.ow{color:#fbbf24;font-size:10.5px;letter-spacing:.5px}
+.n25-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.n25-t{width:100%;margin:0;text-align:left;cursor:pointer;font-family:inherit;background:#fff;border:1px solid #bfdbfe;border-left:4px solid #1e3a8a;border-radius:10px;padding:10px 11px;box-shadow:0 2px 8px rgba(30,58,138,.05);transition:transform .1s ease}
+.n25-t:active{transform:scale(.97)}
+.n25-t.bk{grid-column:1/-1;border-left-color:#0d6e4f;border-color:#a7dcc7;background:linear-gradient(135deg,#f0fdf4,#fff);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 13px}
+.n25-t b{font-size:12.5px;color:#1e3a8a;display:block;line-height:1.25}
+.n25-t.bk b{color:#0d6e4f;font-size:13.5px}
+.n25-t small{font-size:10.5px;color:#475569;display:block;margin-top:2px;font-weight:600}
+.n25-arrow{font-size:12px;font-weight:800;color:#0d6e4f;white-space:nowrap}
+.r25-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.r25-t{width:100%;margin:0;background:#fff;border:1px solid #e2e8f0;border-top:3.5px solid #0d6e4f;border-radius:12px;padding:11px 6px 10px;text-align:center;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:84px;transition:transform .1s ease}
+.r25-t:active{transform:scale(.96)}
+.r25-t.due{border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.22)}
+.r25-ico{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff}
+.r25-ico svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.r25-t b{font-size:11px;color:#0f172a;line-height:1.2;display:block;word-break:break-word}
+.r25-t small{font-size:9px;color:#64748b;line-height:1.15;display:block}
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
@@ -2565,9 +2585,20 @@ function vH(){
   </div>
   <div class="mc18-strip noprint"><span>🛡️ Authenticated Enterprise Access</span><span>🔒 Encrypted</span></div>
   ${bmAutoBackupBanner()}${kpiHtml}${sw}
-  <div class=mc18-sec-row><span>QUICK MODULES</span><span class=gr>${E(bmGreetingText())}</span></div>
+  <div class=mc18-sec-row><span>${isOwn?'ADMIN CONTROL':'QUICK MODULES'}</span><span class=gr>${E(bmGreetingText())}</span></div>
   ${spotHtml}
-  <div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>{
+  ${isOwn?`<div class=n25-bn><span>MAIN ADMIN MODULES</span><span class=ow>OWNER</span></div>
+  <div class=n25-grid>
+    <button type=button class="n25-t bk" onclick="T=4;R();scrollTo(0,0)">
+      <div><b>☁️ Backup &amp; Restore</b><small>One-Tap Google Drive (.txt) · ${E(bkInfo.sub||'Ready')}</small></div>
+      <span class=n25-arrow>Open →</span>
+    </button>
+    <button type=button class=n25-t onclick="T=10;admDPM='';admDDiv='';admDSel=false;R();scrollTo(0,0)"><b>📊 Daily Div/CCC</b><small>Division &amp; CCC Summary</small></button>
+    <button type=button class=n25-t onclick="T=17;R();scrollTo(0,0)"><b>⚡ Shutdown Report</b><small>${sdCnt>0?sdCnt+' টি লাইন অফ':'PDF / Excel Logs'}</small></button>
+    <button type=button class=n25-t onclick="T=11;R();scrollTo(0,0)"><b>👥 PM &amp; CCC</b><small>Manage Accounts</small></button>
+    <button type=button class=n25-t onclick="navOpenSub(20,15);R();scrollTo(0,0)"><b>🏆 CCC Ranking</b><small>Top-3 Podium &amp; Score</small></button>
+    <button type=button class=n25-t style="grid-column:1/-1;border-left-color:#0f766e" onclick="T=12;R();scrollTo(0,0)"><b>🪪 User Details</b><small>Admin &amp; PM Contact List</small></button>
+  </div>`:`<div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>{
     let badgeHtml='';
     if(i===6&&showProgress){
       badgeHtml=st.pendingCnt>0?`<span class="mc18-tbadge red">${st.pendingCnt} Pending</span>`:`<span class="mc18-tbadge grn">✓ Done</span>`;
@@ -2579,7 +2610,7 @@ function vH(){
     const icoHtml=i===6?`<div class=mc18-cal><div class=mc18-cal-top>${cy.shortMon}</div><div class=mc18-cal-body>${cy.dayNum}</div></div>`:`<div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div>`;
     const subCls=(i===4&&bkInfo.subCls)?` ${bkInfo.subCls}`:'';
     return `<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;showDRList=false;drTab='div';drDiv='';drCDiv='';drCId='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)">${badgeHtml}${icoHtml}<span class=tile-lbl>${l}</span><small class="tile-sub${subCls}">${tileSub[i]||''}</small></button>`;
-  }).join('')}</div>
+  }).join('')}</div>`}
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
   <div class=hf><div class=hf-inner style="justify-content:center"><span id=hdt>${fmtDT()}</span></div></div>`;
 }
@@ -3245,7 +3276,7 @@ function vReportHub(){
   ];
   const repGrad={8:'#2e7d32,#66bb6a',9:'#4527a0,#9575cd',13:'#00796b,#26a69a',18:'#1d4ed8,#3b82f6',19:'#059669,#34d399',20:'#b45309,#f59e0b',21:'#0284c7,#38bdf8',22:'#dc2626,#f87171',23:'#6d28d9,#a78bfa'};
   return `<h2>Report</h2>
-  <div class=tiles>${repTiles.map(([l,i,c,svgP,sub],idx)=>`<button class="${idx===repTiles.length-1&&repTiles.length%2===1?'full ':''}${(i==8||i==9)&&nwDue()?'due':''}" onclick="navOpenSub(${i},15);nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';R();scrollTo(0,0)"><div class=tile-ico style="background:linear-gradient(135deg,${repGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><span class=tile-lbl>${l}</span><small class=tile-sub>${sub}</small></button>`).join('')}</div>`;
+  <div class=r25-grid>${repTiles.map(([l,i,c,svgP,sub])=>`<button type=button class="r25-t${(i==8||i==9)&&nwDue()?' due':''}" style="border-top-color:${c}" onclick="navOpenSub(${i},15);nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';R();scrollTo(0,0)"><div class=r25-ico style="background:linear-gradient(135deg,${repGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div><b>${l}</b><small>${sub}</small></button>`).join('')}</div>`;
 }
 
 /* ===== Consumer Dashboard (T=16) ===== */
@@ -3365,7 +3396,7 @@ function vProfile(){
   </div>
   ${bmProfilePrefsHtml()}
   <div style="text-align:center;margin:22px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.22)">
-    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v2.4 (rbt-v24)</div>
+    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v2.5 (rbt-v25)</div>
     <div style="font-size:11px;color:#047857;margin-top:2px">Last Updated: 29 Dec 2026</div>
     <div style="font-size:10.5px;color:var(--m);margin-top:6px;font-weight:600">🔒 Your data is encrypted &amp; protected</div>
   </div>`;
