@@ -904,6 +904,18 @@ body.dark .tiles button:active{background:#184233!important;border-color:#34d399
 .mc18-bk-due{color:#b45309!important;font-weight:800!important}
 .mc18-bk-ok{color:#047857!important;font-weight:700!important}
 @media print{.mc18-tbadge,.mc18-cd-chip,.mc18-today-pill,.mc18-spot{display:none!important}}
+
+/* ===== rbt-v20: Collapsible Behind-Target Readers (CCC Admin ONLY) ===== */
+.bm-bh-click{cursor:pointer!important;border:1.5px solid #059669!important;background:#fff!important;transition:transform .14s,background .15s,box-shadow .15s;user-select:none}
+.bm-bh-click:hover{background:#ecfdf5!important;box-shadow:0 4px 12px rgba(5,150,105,.14)}
+.bm-bh-click:active{transform:scale(.96)}
+.bm-bh-click.open{background:#d1fae5!important;box-shadow:0 0 0 3px rgba(5,150,105,.16)}
+.bm-bh-click b{color:#dc2626!important}
+.bm-bh-hint{display:inline-block;margin-top:3px;font-size:9.5px;font-weight:800;color:#059669;background:#ecfdf5;padding:1.5px 6px;border-radius:999px}
+.bm-bh-closed{margin-top:10px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:8px 10px;font-size:11.5px;font-weight:700;text-align:center}
+body.dark .bm-bh-click{background:#11261e!important;border-color:#34d399!important}
+body.dark .bm-bh-click.open{background:#184233!important}
+body.dark .bm-bh-closed{background:#3a3217;border-color:#92400e;color:#fde68a}
 @media print{.dr-off-tag{border:1px solid #666;color:#000!important;background:#f3f4f6!important}}
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
@@ -1514,12 +1526,15 @@ wn=wl.filter(o=>(D.wa||{})[wk(o.g.emp)]).length;
 if(!wl.find(o=>o.g.emp==wcur))wcur=wl.length?wl[0].g.emp:'';
 wls=wl.map(o=>o.g.emp);
 const wo=wl.find(o=>o.g.emp==wcur);wnow=wo?{g:wo.g,x:wo.x,s:ws,key:wk(wo.g.emp)}:null;
-const wp=B.length?`<div class="card noprint"><h3 style="margin:0 0 6px">লক্ষ্যের পেছনে থাকা রিডার</h3>
+const bmCccColl=!!(UP&&UP.role==='ccc');
+const bmShowBh=!bmCccColl||bmBehindOpen;
+const wp=B.length?`<div class="card noprint"><h3 style="margin:0 0 6px;display:flex;justify-content:space-between;align-items:center"><span>লক্ষ্যের পেছনে থাকা রিডার</span>${bmCccColl&&!ws.op&&wl.length?`<span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0">${bmBehindOpen?'খোলা আছে':'বন্ধ আছে'}</span>`:''}</h3>
 <label>কোন স্ল্যাবের হিসাবে<select onchange="wsl=+this.value;wcur='';R()">${SR.map((s,i)=>`<option value=${i} ${i==wi?'selected':''}>${lab(s.e)} পর্যন্ত ${s.q}%${s.op?' (চলছে)':''}</option>`).join('')}</select></label>
-<div class=sum><div>লক্ষ্যের পেছনে<b>${wl.length} জন</b></div><div>বার্তা পাঠানো হয়েছে<b>${wn} জন</b></div></div>
+<div class=sum>${bmCccColl&&!ws.op&&wl.length?`<div class="bm-bh-click${bmBehindOpen?' open':''}" onclick="bmBehindOpen=!bmBehindOpen;R()">লক্ষ্যের পেছনে<b>${wl.length} জন</b><span class=bm-bh-hint>${bmBehindOpen?'লুকাতে ট্যাপ করুন ▲':'দেখতে ট্যাপ করুন ▼'}</span></div>`:`<div>লক্ষ্যের পেছনে<b>${wl.length} জন</b></div>`}<div>বার্তা পাঠানো হয়েছে<b>${wn} জন</b></div></div>
 ${ws.op?'<small>এই স্ল্যাবের তারিখ এখনও শেষ হয়নি, তাই কাউকে পেছনে ধরা হচ্ছে না।</small>':wl.length?'':'<small>এই স্ল্যাবে সবাই লক্ষ্য পূরণ করেছে।</small>'}
-${wl.map((o,i)=>{const sd=(D.wa||{})[wk(o.g.emp)];return `<div class="wr${o.g.emp==wcur?' on':''}" onclick="wpk(${i})"><div class=li><b>${E(o.g.nm)}</b>${sd?'<span class="tg k">পাঠানো হয়েছে</span>':`<span class=tg>বাকি ${n(o.x.sh)}</span>`}</div><small>EMP ${E(o.g.emp)} · লক্ষ্য ${n(o.x.tg)} · সম্পন্ন ${n(o.x.dn)} (${p(o.x.pc)})</small></div>`}).join('')}
-${wnow?`<div style="margin-top:10px"><b>বার্তার প্রিভিউ</b><br><small>রিডার: ${E(wnow.g.nm)} · WhatsApp-এ গিয়ে নিজের মতন রিডার বা গ্রুপ সিলেক্ট করে পাঠাতে পারবেন</small><div class=bub id=wb>${E(wmsg(wnow.g,wnow.x,wnow.s))}</div>
+${bmCccColl&&!ws.op&&wl.length&&!bmBehindOpen?`<div class=bm-bh-closed>👆 নামগুলো ও WhatsApp মেসেজ দেখতে ওপরের <b>“লক্ষ্যের পেছনে ${wl.length} জন”</b> বক্সে ক্লিক করো।</div>`:''}
+${bmShowBh?wl.map((o,i)=>{const sd=(D.wa||{})[wk(o.g.emp)];return `<div class="wr${o.g.emp==wcur?' on':''}" onclick="wpk(${i})"><div class=li><b>${E(o.g.nm)}</b>${sd?'<span class="tg k">পাঠানো হয়েছে</span>':`<span class=tg>বাকি ${n(o.x.sh)}</span>`}</div><small>EMP ${E(o.g.emp)} · লক্ষ্য ${n(o.x.tg)} · সম্পন্ন ${n(o.x.dn)} (${p(o.x.pc)})</small></div>`}).join(''):''}
+${bmShowBh&&wnow?`<div style="margin-top:10px"><b>বার্তার প্রিভিউ</b><br><small>রিডার: ${E(wnow.g.nm)} · WhatsApp-এ গিয়ে নিজের মতন রিডার বা গ্রুপ সিলেক্ট করে পাঠাতে পারবেন</small><div class=bub id=wb>${E(wmsg(wnow.g,wnow.x,wnow.s))}</div>
 <details style="margin-top:8px"><summary>বার্তা বদলাতে চান?</summary><textarea id=wta rows=6 oninput="$('#wb').textContent=this.value" style="width:100%;margin:4px 0;padding:9px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t)">${E(wmsg(wnow.g,wnow.x,wnow.s))}</textarea><small>নাম, সংখ্যা আর তারিখ নিজে বসে যায়। শুধু ভাষা বদলাতে পারবেন।</small></details>
 <button class=p style="margin-top:10px" onclick=wsend()>WhatsApp-এ পাঠান</button>${(D.wa||{})[wnow.key]?'<button onclick=wun()>পাঠানো চিহ্ন মুছুন</button>':''}<p id=wst class=pv></p></div>`:''}</div>`:'';
 const drLastIdx=ds.reduce((mx,d,di)=>{const k=dk(d);return B.some(g=>g.d[k]!=null&&g.d[k]!=='')?di:mx},-1),
@@ -3071,7 +3086,7 @@ function vProfile(){
   </div>
   ${bmProfilePrefsHtml()}
   <div style="text-align:center;margin:22px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.22)">
-    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v1.9 (rbt-v19)</div>
+    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v2.0 (rbt-v20)</div>
     <div style="font-size:11px;color:#047857;margin-top:2px">Last Updated: 28 Dec 2026</div>
     <div style="font-size:10.5px;color:var(--m);margin-top:6px;font-weight:600">🔒 Your data is encrypted &amp; protected</div>
   </div>`;
@@ -4449,5 +4464,6 @@ function bmAnimHomeRing(targetPct){
   }));
 }
 
+let bmBehindOpen=false;
 R();nb();
 </script></body></html>
