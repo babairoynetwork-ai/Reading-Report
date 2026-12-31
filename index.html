@@ -1196,6 +1196,56 @@ body.dark .bm-bk-st{color:#d1fae5}
 .bm-hc-pop{background:#fff;border-radius:14px;width:100%;max-width:370px;overflow:hidden;box-shadow:0 20px 44px rgba(0,0,0,.32);color:#0f172a}
 .bm-hc-poph{background:linear-gradient(135deg,#0b1437,#1e3a8a);color:#fff;padding:11px 14px;border-bottom:2px solid #f59e0b;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13.5px}
 .bm-hc-popb{padding:14px;font-size:12.5px;line-height:1.45}
+
+/* ===== rbt-v28: 2027 Holiday Greeting Popup Cards (Option A + #12 Cyber Spark Grid for 01 Jan) ===== */
+.bm-hp-ov{position:fixed;inset:0;z-index:9998;background:rgba(2,6,23,.84);display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(3px)}
+.bm-hp-ov.open{display:flex;animation:bmHpFade .26s ease}
+@keyframes bmHpFade{from{opacity:0}to{opacity:1}}
+#bmHpCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+.bm-hp-wrap{position:relative;z-index:10000;width:100%;max-width:392px}
+.bm-hp-x{position:absolute;top:-12px;right:-10px;z-index:10001;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:#0f172a;color:#fff;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.bm-hp-card{border-radius:22px;padding:28px 22px 22px;text-align:center;min-height:330px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;box-shadow:0 24px 60px rgba(0,0,0,.48);animation:bmHpPop .38s cubic-bezier(.22,1.28,.45,1);position:relative;overflow:hidden}
+@keyframes bmHpPop{from{opacity:0;transform:scale(.84) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.bm-hp-dt{font-size:11px;font-weight:800;padding:3px 11px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);letter-spacing:.3px}
+.bm-hp-em{font-size:38px;line-height:1.1;margin:2px 0}
+.bm-hp-yr{font-size:52px;font-weight:900;line-height:1;letter-spacing:2px;color:#38bdf8;text-shadow:0 0 18px rgba(56,189,248,.75)}
+.bm-hp-ttl{font-size:20px;font-weight:900;line-height:1.25}
+.bm-hp-msg{font-size:13.5px;line-height:1.55;opacity:.96}
+.bm-hp-brand{font-size:10.5px;font-weight:700;opacity:.82;margin-top:4px}
+.bm-hp-btn{margin-top:10px;border:none;border-radius:999px;padding:11px 26px;font-size:13.5px;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+.bm-hp-btn:active{transform:scale(.97)}
+
+/* Themes */
+.bm-hp-ny{background:#020617;background-image:linear-gradient(rgba(56,189,248,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.14) 1px,transparent 1px);background-size:18px 18px;color:#e0f2fe;border:1.5px solid #38bdf8}
+.bm-hp-ny .bm-hp-ttl{color:#38bdf8;text-shadow:0 0 12px rgba(56,189,248,.6)}
+.bm-hp-ny .bm-hp-btn{background:#38bdf8;color:#020617}
+.bm-hp-viv{background:linear-gradient(155deg,#7c2d12,#ea580c);color:#fff7ed;border:2px solid #fed7aa}
+.bm-hp-viv .bm-hp-btn{background:#fef3c7;color:#7c2d12}
+.bm-hp-net{background:linear-gradient(155deg,#1e293b,#7f1d1d);color:#fff;border:2px solid #fbbf24}
+.bm-hp-net .bm-hp-btn{background:#fbbf24;color:#0f172a}
+.bm-hp-rep{background:linear-gradient(165deg,#ea580c 0%,#fff 44%,#fff 60%,#15803d 100%);color:#0f172a;border:2px solid #1e3a8a}
+.bm-hp-rep .bm-hp-dt{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+.bm-hp-rep .bm-hp-ttl{color:#1e3a8a}
+.bm-hp-rep .bm-hp-btn{background:#1e3a8a;color:#fff}
+.bm-hp-sar{background:linear-gradient(155deg,#fef08a,#f59e0b);color:#451a03;border:2px solid #b45309}
+.bm-hp-sar .bm-hp-dt{background:rgba(69,26,3,.14);color:#451a03;border-color:rgba(69,26,3,.28)}
+.bm-hp-sar .bm-hp-btn{background:#451a03;color:#fef3c7}
+.bm-hp-dol{background:linear-gradient(135deg,#be185d,#7c3aed,#0284c7);color:#fff;border:2px solid #fde047}
+.bm-hp-dol .bm-hp-btn{background:#fde047;color:#4c1d95}
+.bm-hp-nab{background:linear-gradient(155deg,#991b1b,#dc2626);color:#fff;border:2px solid #fcd34d}
+.bm-hp-nab .bm-hp-btn{background:#fcd34d;color:#7f1d1d}
+.bm-hp-dur{background:linear-gradient(155deg,#7f1d1d,#b91c1c,#f59e0b);color:#fff;border:2px solid #fde68a}
+.bm-hp-dur .bm-hp-btn{background:#fffbeb;color:#991b1b}
+.bm-hp-kal{background:radial-gradient(circle at 50% 25%,#4c1d95,#020617 75%);color:#f5f3ff;border:2px solid #fbbf24}
+.bm-hp-kal .bm-hp-ttl{color:#fde047}
+.bm-hp-kal .bm-hp-btn{background:#fbbf24;color:#020617}
+.bm-hp-xms{background:linear-gradient(155deg,#064e3b,#991b1b);color:#fff;border:2px solid #fde68a}
+.bm-hp-xms .bm-hp-btn{background:#fde68a;color:#064e3b}
+.bm-hp-em{background:linear-gradient(155deg,#064e3b,#047857);color:#fff;border:2px solid #fcd34d}
+.bm-hp-em .bm-hp-btn{background:#fcd34d;color:#064e3b}
+.bm-hp-nav{background:linear-gradient(155deg,#0b1437,#1e3a8a);color:#fff;border:2px solid #f59e0b}
+.bm-hp-nav .bm-hp-ttl{color:#fde68a}
+.bm-hp-nav .bm-hp-btn{background:#f59e0b;color:#0b1437}
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
@@ -3542,7 +3592,7 @@ function vProfile(){
   </div>
   ${bmProfilePrefsHtml()}
   <div style="text-align:center;margin:22px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.22)">
-    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v2.7 (rbt-v27)</div>
+    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v2.8 (rbt-v28)</div>
     <div style="font-size:11px;color:#047857;margin-top:2px">Last Updated: 31 Dec 2026</div>
     <div style="font-size:10.5px;color:var(--m);margin-top:6px;font-weight:600">🔒 Your data is encrypted &amp; protected</div>
   </div>`;
@@ -4523,6 +4573,7 @@ function R(){
   const lhHtml=BM_LH_TABS.includes(T)?`<div class=bm-lh-print><img src="${PACE_LETTERHEAD}" alt="PACE Computer Services"></div>`:'';
   $('#v').innerHTML=top+bmHolidayEveBannerHtml()+offBan+b+lhHtml+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR,vProfile,vReportHub,vConsumerDash,vShutdown,vMonthlyCompare,vReaderScorecard,vCCCRanking,vWeeklySummary,vZeroMissed,vYearlyConsolidated,vAnchalBillingVsShutdown,vDivisionTrend,vRedFlagReport][T])()+foot+bnavHtml();
   if(T==1)pv(1);if(T==6&&$('#dcv'))dc();if(T<0&&document.getElementById('mc18RingFg'))bmAnimHomeRing(window._mc18TargetPct||0);
+  if(!_bmHpShownThisLoad)setTimeout(bmMaybeShowHolidayPopup,180);
 }
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(T<0)R()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -5755,6 +5806,144 @@ function bmHolRender(){
   }else{
     wrap.innerHTML=`<div class="bm-hc-tblw"><table class="bm-hc-tbl"><thead><tr><th>তারিখ</th><th>ছুটির নাম</th><th>ধরন</th><th>স্ক্রলিং বার চালু হবে</th></tr></thead><tbody>${flt.map(h=>`<tr style="cursor:pointer" onclick="bmHolOpenDate(${h.m},${h.d})"><td><strong>${bmHolFmtDt(h.m,h.d)}</strong></td><td>${h.name}</td><td><span class="bm-hc-tag ${h.type==='pub'?'pb':'rg'}">${h.type==='pub'?'সাধারণ':'আঞ্চলিক'}</span></td><td style="color:#b45309;font-weight:700;font-size:11px">${bmHolPrevDt(h.m,h.d)}</td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:#94a3b8">কোনো ছুটি পাওয়া যায়নি</td></tr>'}</tbody></table></div>`;
   }
+}
+
+
+/* ===== rbt-v28: 2027 Holiday Greeting Popup Cards (Option A — All 38 Public Holidays + Sunday Obs.) ===== */
+const BM_HOL_POPUPS_2027 = {
+  '2027-01-01': { cls:'bm-hp-ny',  em:'🚀⚡', yr:'2027', ttl:'Happy New Year 2027!', msg:'নতুন বছর ২০২৭-এর আন্তরিক শুভেচ্ছা! সুস্থ, সফল ও আনন্দময় হোক আপনার ও আপনার পরিবারের প্রতিটি দিন।', btn:'Launch 2027' },
+  '2027-01-12': { cls:'bm-hp-viv', em:'🙏🔥', ttl:'স্বামী বিবেকানন্দের জন্মজয়ন্তী', msg:'“ওঠো, জাগো এবং লক্ষ্য পূরণ না হওয়া পর্যন্ত থেমো না।” — যুবশক্তির এই মহান দিনে স্বামীজিকে জানাই বিনম্র শ্রদ্ধা।', btn:'প্রণাম জানাই' },
+  '2027-01-23': { cls:'bm-hp-net', em:'🇮🇳🫡', ttl:'নেতাজি সুভাষচন্দ্র বসুর জন্মজয়ন্তী', msg:'“তোমরা আমাকে রক্ত দাও, আমি তোমাদের স্বাধীনতা দেব।” — পরাক্রম দিবসে বীর সন্তান নেতাজিকে জানাই সশ্রদ্ধ প্রণাম। জয় হিন্দ!', btn:'জয় হিন্দ' },
+  '2027-01-24': { cls:'bm-hp-em',  em:'🌙✨', ttl:'শব-ই-বরাত (Sunday Observance)', msg:'শান্তি, ক্ষমা ও প্রার্থনার এই পবিত্র দিনে সবার জীবনে নেমে আসুক সুখ, শান্তি ও কল্যাণ।', btn:'ধন্যবাদ' },
+  '2027-01-26': { cls:'bm-hp-rep', em:'🇮🇳✨', ttl:'শুভ প্রজাতন্ত্র দিবস ২০২৭', msg:'১৯৫০ সালের আজকের দিনে ভারতের সংবিধান কার্যকর হয়েছিল। ন্যায়, সাম্য ও ঐক্যের এই দিনে সকলকে আন্তরিক শুভেচ্ছা।', btn:'বন্দে মাতরম' },
+  '2027-02-11': { cls:'bm-hp-sar', em:'📚🌼', ttl:'শুভ সরস্বতী পূজা', msg:'মা সরস্বতীর আশীর্বাদে সবার জীবন জ্ঞান, বিদ্যা, সুর ও শান্তিতে ভরে উঠুক। বসন্ত পঞ্চমীর আন্তরিক শুভেচ্ছা!', btn:'শুভ বসন্ত পঞ্চমী' },
+  '2027-02-14': { cls:'bm-hp-nav', em:'🙏🌸', ttl:'ঠাকুর পঞ্চানন বর্মার জন্মদিবস', msg:'রাজবংশী সমাজের পথপ্রদর্শক ও সমাজসংস্কারক ঠাকুর পঞ্চানন বর্মার জন্মদিবসে জানাই বিনম্র শ্রদ্ধা।', btn:'শ্রদ্ধাঞ্জলি' },
+  '2027-03-06': { cls:'bm-hp-nav', em:'🔱🕉️', ttl:'শুভ মহাশিবরাত্রি', msg:'মহাশিবরাত্রির পবিত্র তিথিতে ভগবান শিবের আশীর্বাদে সবার জীবনে আসুক শক্তি, শান্তি ও মঙ্গল। হর হর মহাদেব!', btn:'শুভ শিবরাত্রি' },
+  '2027-03-10': { cls:'bm-hp-em',  em:'🌙🤲', ttl:'ঈদ মোবারক (Eid-Ul-Fitr)', msg:'ভালোবাসা, ভ্রাতৃত্ব ও আনন্দের এই পবিত্র দিনে সকলকে জানাই ঈদ-উল-ফিতরের আন্তরিক শুভেচ্ছা। ঈদ মোবারক!', btn:'ঈদ মোবারক' },
+  '2027-03-22': { cls:'bm-hp-dol', em:'🎨🌸', ttl:'শুভ দোলযাত্রা ২০২৭', msg:'আনন্দ ও সম্প্রীতির রঙে রঙিন হয়ে উঠুক সবার জীবন। সকলকে জানাই দোল উৎসবের আন্তরিক শুভেচ্ছা ও ভালোবাসা।', btn:'শুভ দোল' },
+  '2027-03-23': { cls:'bm-hp-dol', em:'🎉🌈', ttl:'শুভ হোলি ২০২৭', msg:'রঙের এই উৎসব সবার মনে নিয়ে আসুক নতুন উচ্ছ্বাস, বন্ধুত্ব ও শান্তি। সবাইকে জানাই শুভ হোলি!', btn:'শুভ হোলি' },
+  '2027-03-26': { cls:'bm-hp-nav', em:'✝️🕊️', ttl:'Good Friday', msg:'শান্তি, ত্যাগ ও করুণার এই পবিত্র দিনে সকলকে জানাই আন্তরিক শ্রদ্ধা ও শুভকামনা।', btn:'ধন্যবাদ' },
+  '2027-04-04': { cls:'bm-hp-em',  em:'🙏🌼', ttl:'শ্রীশ্রী হরিচাঁদ ঠাকুরের আবির্ভাব দিবস', msg:'মতুয়া সমাজের প্রাণপুরুষ শ্রীশ্রী হরিচাঁদ ঠাকুরের পবিত্র জন্মতিথিতে জানাই সশ্রদ্ধ প্রণাম।', btn:'প্রণাম জানাই' },
+  '2027-04-14': { cls:'bm-hp-nav', em:'📘🇮🇳', ttl:'ড. বি. আর. আম্বেদকরের জন্মজয়ন্তী', msg:'ভারতীয় সংবিধানের রূপকার ও সমতার প্রতীক ড. বি. আর. আম্বেদকরের জন্মজয়ন্তীতে জানাই বিনম্র শ্রদ্ধা।', btn:'শ্রদ্ধাঞ্জলি' },
+  '2027-04-15': { cls:'bm-hp-nab', em:'🪔🌺', ttl:'শুভ নববর্ষ ও রামনবমী', msg:'পুরোনো সব গ্লানি মুছে নতুন বাংলা বছর নিয়ে আসুক সুস্থতা, আনন্দ ও সমৃদ্ধি। সকলকে শুভ নববর্ষ ও রামনবমীর শুভেচ্ছা!', btn:'শুভ নববর্ষ' },
+  '2027-04-19': { cls:'bm-hp-viv', em:'🙏✨', ttl:'মহাবীর জয়ন্তী', msg:'অহিংসা, সত্য ও করুণার বাণী প্রচারক ভগবান মহাবীরের জন্মজয়ন্তীতে সকলকে জানাই আন্তরিক শুভেচ্ছা।', btn:'ধন্যবাদ' },
+  '2027-05-01': { cls:'bm-hp-net', em:'🛠️✊', ttl:'শুভ মে দিবস (May Day)', msg:'দেশের অগ্রগতি ও প্রতিটি কাজের পেছনে যাঁদের পরিশ্রম রয়েছে, সেই সকল কর্মজীবী মানুষকে জানাই গভীর সম্মান ও শুভেচ্ছা।', btn:'স্যালুট জানাই' },
+  '2027-05-09': { cls:'bm-hp-nab', em:'📖🎼', ttl:'রবীন্দ্র জয়ন্তী (২৫শে বৈশাখ)', msg:'বিশ্বকবি রবীন্দ্রনাথ ঠাকুরের জন্মদিনে রইল শ্রদ্ধাঞ্জলি। তাঁর গান, কবিতা ও ভাবনায় আলোকিত হোক আমাদের পথচলা।', btn:'প্রণাম জানাই' },
+  '2027-05-17': { cls:'bm-hp-em',  em:'🌙✨', ttl:'ঈদ মোবারক (Id-Ud-Zoha / Bakrid)', msg:'ত্যাগ, সম্প্রীতি ও মানবতার এই পবিত্র উৎসবে সকলকে জানাই ঈদ-উল-আযহার আন্তরিক শুভেচ্ছা ও ভালোবাসা।', btn:'ঈদ মোবারক' },
+  '2027-05-20': { cls:'bm-hp-sar', em:'☸️🌸', ttl:'বুদ্ধ পূর্ণিমা ও পণ্ডিত রঘুনাথ মুর্মু জয়ন্তী', msg:'শান্তি ও করুণার প্রতীক গৌতম বুদ্ধের জন্মতিথি এবং অলচিকি লিপির স্রষ্টা পণ্ডিত রঘুনাথ মুর্মুর জন্মদিনে বিনম্র শ্রদ্ধা।', btn:'ধন্যবাদ' },
+  '2027-06-16': { cls:'bm-hp-nav', em:'🌙🕊️', ttl:'মহরম (Muharram)', msg:'ত্যাগ, সত্য ও ন্যায়ের পথে অবিচল থাকার এই পবিত্র দিনে সকলকে জানাই শ্রদ্ধা ও শান্তির বার্তা।', btn:'ধন্যবাদ' },
+  '2027-07-05': { cls:'bm-hp-viv', em:'🚩🛞', ttl:'শুভ রথযাত্রা ২০২৭', msg:'মহাপ্রভু জগন্নাথ, বলরাম ও সুভদ্রার আশীর্বাদে সবার জীবন আনন্দ, শান্তি ও কল্যাণে ভরে উঠুক। জয় জগন্নাথ!', btn:'জয় জগন্নাথ' },
+  '2027-07-06': { cls:'bm-hp-nav', em:'🙏🇮🇳', ttl:'ড. শ্যামাপ্রসাদ মুখোপাধ্যায়ের জন্মদিবস', msg:'বিশিষ্ট শিক্ষাবিদ, চিন্তাবিদ ও রাষ্ট্রনেতা ড. শ্যামাপ্রসাদ মুখোপাধ্যায়ের জন্মদিবসে জানাই বিনম্র শ্রদ্ধা।', btn:'শ্রদ্ধাঞ্জলি' },
+  '2027-08-15': { cls:'bm-hp-rep', em:'🇮🇳🕊️', ttl:'শুভ স্বাধীনতা দিবস ও ফাতেহা-দোয়াজ-দাহাম', msg:'স্বাধীনতার জন্য যাঁরা প্রাণ দিয়েছেন তাঁদের প্রতি গভীর শ্রদ্ধা। ঐক্য ও সম্প্রীতির পথে এগিয়ে চলুক আমাদের দেশ।', btn:'বন্দে মাতরম' },
+  '2027-08-17': { cls:'bm-hp-nab', em:'🎀💛', ttl:'শুভ রাখী বন্ধন ২০২৭', msg:'ভাই-বোনের অটুট ভালোবাসা ও বিশ্বাসের এই পবিত্র দিনে সকলকে জানাই রাখী বন্ধনের আন্তরিক শুভেচ্ছা।', btn:'শুভ রাখী' },
+  '2027-09-17': { cls:'bm-hp-viv', em:'⚙️🔧', ttl:'শুভ বিশ্বকর্মা পূজা ২০২৭', msg:'কর্ম ও সৃষ্টির দেবতা বিশ্বকর্মার আশীর্বাদে আমাদের প্রতিটি কাজ হোক সফল ও নিরাপদ। সকলকে বিশ্বকর্মা পূজার শুভেচ্ছা!', btn:'শুভ বিশ্বকর্মা পূজা' },
+  '2027-09-29': { cls:'bm-hp-dur', em:'🌺🐚', ttl:'শুভ মহালয়া ২০২৭', msg:'দেবীপক্ষের সূচনায় সবার মন ভরে উঠুক নতুন আনন্দ ও আশায়। সবাইকে জানাই শুভ মহালয়ার আন্তরিক প্রীতি ও শুভেচ্ছা!', btn:'শুভ মহালয়া' },
+  '2027-10-02': { cls:'bm-hp-rep', em:'🕊️👓', ttl:'গান্ধী জয়ন্তী (Gandhi Jayanti)', msg:'অহিংসা, সত্য ও সরলতার প্রতীক জাতির জনক মহাত্মা গান্ধীর জন্মজয়ন্তীতে জানাই বিনম্র শ্রদ্ধা।', btn:'শ্রদ্ধাঞ্জলি' },
+  '2027-10-05': { cls:'bm-hp-dur', em:'🌺🔱', ttl:'শুভ মহাষষ্ঠী — দুর্গাপূজা ২০২৭', msg:'বোধনের মধ্য দিয়ে শুরু হলো মায়ের আরাধনা। সবার ঘরে আনুক অনাবিল আনন্দ ও শান্তি। শুভ শারদীয়া!', btn:'শুভ ষষ্ঠী' },
+  '2027-10-06': { cls:'bm-hp-dur', em:'🌺🥁', ttl:'শুভ মহাসপ্তমী — দুর্গাপূজা ২০২৭', msg:'ঢাকের তালে ও শিউলির গন্ধে ভরে উঠুক সবার মন। সকলকে মহাসপ্তমীর আন্তরিক শুভেচ্ছা ও ভালোবাসা!', btn:'শুভ সপ্তমী' },
+  '2027-10-07': { cls:'bm-hp-dur', em:'🌺🙏', ttl:'শুভ মহাষ্টমী — দুর্গাপূজা ২০২৭', msg:'মা দুর্গার অসীম শক্তির আশীর্বাদে দূর হোক সব অশুভ শক্তি। সকলকে জানাই শুভ মহাষ্টমী!', btn:'শুভ অষ্টমী' },
+  '2027-10-08': { cls:'bm-hp-dur', em:'🌺🪔', ttl:'শুভ মহানবমী — দুর্গাপূজা ২০২৭', msg:'আনন্দ, ভালোবাসা ও সম্প্রীতির রঙে ভরে উঠুক শারদ উৎসব। সবাইকে শুভ মহানবমীর শুভেচ্ছা!', btn:'শুভ নবমী' },
+  '2027-10-09': { cls:'bm-hp-dur', em:'🌺❤️', ttl:'শুভ বিজয়া দশমী ২০২৭', msg:'আসছে বছর আবার হবে! সকলকে জানাই শুভ বিজয়া দশমীর আন্তরিক প্রীতি, শ্রদ্ধা ও ভালোবাসা।', btn:'শুভ বিজয়া' },
+  '2027-10-10': { cls:'bm-hp-dur', em:'🌺❤️', ttl:'শুভ বিজয়া দশমী (Sunday Obs.)', msg:'মায়ের বিদায়ের সুরে সবার মঙ্গল কামনা। বড়দের প্রণাম ও ছোটদের ভালোবাসা—শুভ বিজয়া!', btn:'শুভ বিজয়া' },
+  '2027-10-11': { cls:'bm-hp-dur', em:'🌺✨', ttl:'দুর্গাপূজা অতিরিক্ত ছুটির দিন', msg:'শারদ উৎসবের আনন্দ সবার পরিবারে বয়ে আনুক শান্তি ও সমৃদ্ধি। সকলকে শুভ বিজয়ার শুভেচ্ছা!', btn:'ধন্যবাদ' },
+  '2027-10-15': { cls:'bm-hp-sar', em:'🪷🪔', ttl:'শুভ কোজাগরী লক্ষ্মীপূজা', msg:'মা লক্ষ্মীর আশীর্বাদে প্রতিটি ঘর ভরে উঠুক সুখ, শান্তি, সম্পদ ও কল্যাণে। শুভ লক্ষ্মীপূজা!', btn:'শুভ লক্ষ্মীপূজা' },
+  '2027-10-28': { cls:'bm-hp-kal', em:'🪔✨', ttl:'শুভ কালীপূজা ও দীপাবলি', msg:'আলোর এই উৎসবে সব অন্ধকার দূর হয়ে সবার জীবন ভরে উঠুক নতুন আশা, শক্তি ও আনন্দে। শুভ দীপাবলি!', btn:'শুভ দীপাবলি' },
+  '2027-10-29': { cls:'bm-hp-kal', em:'✨🎆', ttl:'কালীপূজা ও দীপাবলি শুভেচ্ছা', msg:'দীপাবলির উজ্জ্বল আলোয় সবার আগামী দিনগুলো হোক সুন্দর ও নিরাপদ। সবাইকে শুভেচ্ছা!', btn:'ধন্যবাদ' },
+  '2027-10-31': { cls:'bm-hp-nab', em:'❤️🪔', ttl:'শুভ ভ্রাতৃদ্বিতীয়া (ভাইফোঁটা)', msg:'ভাই-বোনের অটুট বন্ধন ও মঙ্গলকামনার এই সুন্দর দিনে সকলকে জানাই শুভ ভ্রাতৃদ্বিতীয়ার শুভেচ্ছা।', btn:'শুভ ভাইফোঁটা' },
+  '2027-11-04': { cls:'bm-hp-viv', em:'🌅🙏', ttl:'শুভ ছট পূজা ২০২৭', msg:'সূর্যদেব ও ছটি মাইয়ার আশীর্বাদে সবার জীবনে আসুক সুস্বাস্থ্য, শান্তি ও সমৃদ্ধি। শুভ ছট পূজা!', btn:'শুভ ছট পূজা' },
+  '2027-11-05': { cls:'bm-hp-viv', em:'☀️✨', ttl:'ছট পূজা শুভেচ্ছা', msg:'সকালের সূর্যার্ঘ্যের মতোই উজ্জ্বল হোক সবার জীবন। ছট পূজার আন্তরিক শুভেচ্ছা ও ভালোবাসা!', btn:'ধন্যবাদ' },
+  '2027-11-14': { cls:'bm-hp-nav', em:'🙏✨', ttl:'গুরু নানক জয়ন্তী ও পার্শ্বনাথ রথযাত্রা', msg:'শান্তি, সেবা ও একতার বাণী সবার জীবনে ছড়িয়ে পড়ুক। সকলকে জানাই আন্তরিক শুভেচ্ছা ও শ্রদ্ধা।', btn:'ধন্যবাদ' },
+  '2027-11-15': { cls:'bm-hp-em',  em:'🌿✊', ttl:'ভগবান বিরসা মুণ্ডার জন্মজয়ন্তী', msg:'আদিবাসী গৌরব ও স্বাধীনতা সংগ্রামের মহান নায়ক বিরসা মুণ্ডার জন্মদিবসে জানাই বিনম্র শ্রদ্ধা।', btn:'শ্রদ্ধাঞ্জলি' },
+  '2027-12-25': { cls:'bm-hp-xms', em:'🎄⭐', ttl:'Merry Christmas 2027!', msg:'শান্তি, ভালোবাসা ও সম্প্রীতির এই দিনে সকলকে জানাই বড়দিনের আন্তরিক শুভেচ্ছা। শুভ বড়দিন!', btn:'ধন্যবাদ' }
+};
+
+let _bmHpShownThisLoad = false;
+let _bmHpRaf = null;
+
+function bmGetTodayHolidayPopup(refDate){
+  const dt = refDate ? new Date(refDate) : new Date();
+  const key = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+  const card = BM_HOL_POPUPS_2027[key];
+  return card ? { key, ...card } : null;
+}
+
+function bmHpFireConfetti(){
+  const cv = document.getElementById('bmHpCanvas');
+  if(!cv) return;
+  const ctx = cv.getContext('2d');
+  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  const cols = ['#fbbf24','#38bdf8','#f87171','#4ade80','#ffffff','#e879f9','#f59e0b'];
+  const parts = Array.from({length: 85}, () => ({
+    x: Math.random() * cv.width,
+    y: -15 - Math.random() * cv.height * 0.25,
+    w: 6 + Math.random() * 5, h: 4 + Math.random() * 5,
+    vx: (Math.random() - 0.5) * 3.2, vy: 2.2 + Math.random() * 3.4,
+    r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.22,
+    c: cols[Math.floor(Math.random() * cols.length)], a: 1
+  }));
+  cancelAnimationFrame(_bmHpRaf);
+  const step = () => {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    let alive = 0;
+    for(const p of parts){
+      p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if(p.y > cv.height * 0.72) p.a -= 0.025;
+      if(p.a > 0 && p.y < cv.height + 20){
+        alive++;
+        ctx.save(); ctx.globalAlpha = Math.max(0, p.a);
+        ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      }
+    }
+    const ov = document.getElementById('bmHpOv');
+    if(alive > 0 && ov && ov.classList.contains('open')) _bmHpRaf = requestAnimationFrame(step);
+    else ctx.clearRect(0, 0, cv.width, cv.height);
+  };
+  step();
+}
+
+function bmCloseHolidayPopup(){
+  const ov = document.getElementById('bmHpOv');
+  if(ov) ov.classList.remove('open');
+  cancelAnimationFrame(_bmHpRaf);
+  const cv = document.getElementById('bmHpCanvas');
+  if(cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+}
+
+function bmMaybeShowHolidayPopup(){
+  if(_bmHpShownThisLoad) return;
+  const info = bmGetTodayHolidayPopup();
+  if(!info) return;
+  _bmHpShownThisLoad = true;
+  if(!document.getElementById('bmHpCanvas')){
+    const cv = document.createElement('canvas');
+    cv.id = 'bmHpCanvas'; cv.className = 'noprint';
+    document.body.appendChild(cv);
+  }
+  let ov = document.getElementById('bmHpOv');
+  if(!ov){
+    ov = document.createElement('div');
+    ov.id = 'bmHpOv'; ov.className = 'bm-hp-ov noprint';
+    ov.onclick = e => { if(e.target.id === 'bmHpOv') bmCloseHolidayPopup(); };
+    document.body.appendChild(ov);
+  }
+  const dtObj = new Date(info.key + 'T12:00:00');
+  const dtLbl = `${String(dtObj.getDate()).padStart(2,'0')} ${BM_HOL_MS[dtObj.getMonth()]} ${dtObj.getFullYear()}`;
+  ov.innerHTML = `<div class="bm-hp-wrap" onclick="event.stopPropagation()">
+    <button class="bm-hp-x" onclick="bmCloseHolidayPopup()">✕</button>
+    <div class="bm-hp-card ${info.cls}">
+      <span class="bm-hp-dt">${dtLbl} · OFFICIAL HOLIDAY</span>
+      <div class="bm-hp-em">${info.em}</div>
+      ${info.yr ? `<div class="bm-hp-yr">${info.yr}</div>` : ''}
+      <div class="bm-hp-ttl">${info.ttl}</div>
+      <div class="bm-hp-msg">${info.msg}</div>
+      <div class="bm-hp-brand">PACE Computer Services · Billing Monitor</div>
+      <button class="bm-hp-btn" onclick="bmCloseHolidayPopup()">${info.btn}</button>
+    </div>
+  </div>`;
+  ov.classList.add('open');
+  bmHpFireConfetti();
 }
 
 let bmBehindOpen=false;
