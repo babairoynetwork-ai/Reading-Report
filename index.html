@@ -1131,6 +1131,71 @@ body.dark .bm-bk-st{color:#d1fae5}
 .v26-chip{font-size:10.5px;padding:3px 8px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-weight:600;cursor:pointer;margin:0}
 .v26-chip.on{background:#0f294a;color:#fff;border-color:#0f294a}
 .rd2-anchal-tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;margin:2px 0 3px}
+
+/* ===== rbt-v27: Eve-Only 2027 Holiday Scrolling Banner (WBSEDCL Navy & Gold) & Calendar Modal ===== */
+.bm-hol-bar{background:#0f172a;color:#f8fafc;border-top:1px solid rgba(245,158,11,.45);border-bottom:2px solid #f59e0b;display:flex;align-items:center;overflow:hidden;cursor:pointer;position:relative;z-index:25;box-shadow:0 3px 10px rgba(15,23,42,.18)}
+.bm-hol-bar:hover .bm-hol-track{animation-play-state:paused}
+.bm-hol-lbl{background:#f59e0b;color:#0b1437;font-size:11px;font-weight:800;padding:7px 11px;white-space:nowrap;flex-shrink:0;display:flex;align-items:center;gap:5px;z-index:2}
+.bm-hol-vp{overflow:hidden;flex:1;white-space:nowrap}
+.bm-hol-track{display:inline-flex;align-items:center;gap:34px;padding-left:14px;animation:bmHolScroll 24s linear infinite;will-change:transform}
+@keyframes bmHolScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.bm-hol-item{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700}
+.bm-hol-dt{background:rgba(245,158,11,.2);color:#fde68a;border:1px solid rgba(245,158,11,.55);font-size:10.5px;font-weight:800;padding:1.5px 7px;border-radius:999px;white-space:nowrap}
+
+.bm-hc-bg{position:fixed;inset:0;background:rgba(15,23,42,.66);z-index:9990;display:none;align-items:center;justify-content:center;padding:10px}
+.bm-hc-bg.open{display:flex}
+.bm-hc-box{background:#f1f5f9;width:100%;max-width:1040px;max-height:92vh;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 56px rgba(0,0,0,.35);color:#0f172a}
+.bm-hc-hdr{background:linear-gradient(135deg,#0b1437 0%,#172554 60%,#1e3a8a 100%);color:#fff;padding:13px 16px;border-bottom:3px solid #f59e0b;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bm-hc-hdr h3{margin:0;font-size:15px;font-weight:800;line-height:1.25}
+.bm-hc-hdr small{display:block;font-size:11px;color:#fde68a;margin-top:2px}
+.bm-hc-x{border:none;background:rgba(255,255,255,.18);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-weight:800;font-size:14px;flex-shrink:0}
+.bm-hc-body{padding:12px;overflow-y:auto;flex:1}
+.bm-hc-tools{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.bm-hc-pills{display:flex;gap:5px;flex-wrap:wrap}
+.bm-hc-pill{border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer}
+.bm-hc-pill.on{background:#0f172a;color:#fff;border-color:#0f172a}
+.bm-hc-inp{padding:5px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;min-width:160px;background:#fff;color:#0f172a}
+.bm-hc-mbar{display:flex;gap:5px;overflow-x:auto;padding-bottom:5px;margin-bottom:9px}
+.bm-hc-mb{border:1px solid #e2e8f0;background:#fff;color:#0f172a;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.bm-hc-mb.on{background:#f59e0b;color:#0b1437;border-color:#d97706}
+.bm-hc-leg{display:flex;gap:11px;flex-wrap:wrap;font-size:11px;color:#475569;margin-bottom:9px;font-weight:600}
+.bm-hc-dot{width:10px;height:10px;border-radius:3px;display:inline-block;vertical-align:middle;margin-right:4px}
+.bm-hc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:10px}
+.bm-hc-mc{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.bm-hc-mh{background:linear-gradient(90deg,#0f172a,#1e3a8a);color:#fff;padding:7px 10px;font-size:12.5px;font-weight:800;border-bottom:2px solid #f59e0b;display:flex;justify-content:space-between;align-items:center}
+.bm-hc-mh span{font-size:10px;color:#fde68a}
+.bm-hc-dow,.bm-hc-days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.bm-hc-dow{background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:9.5px;font-weight:800;color:#64748b;padding:3px 2px}
+.bm-hc-dow .sn{color:#dc2626}
+.bm-hc-days{padding:3px;gap:2px}
+.bm-hc-d{height:27px;display:grid;place-items:center;border-radius:6px;font-size:11px;font-weight:700;color:#0f172a}
+.bm-hc-d.em{background:transparent}
+.bm-hc-d.sn{color:#dc2626;background:#fff1f2}
+.bm-hc-d.pb{background:#dc2626;color:#fff;cursor:pointer}
+.bm-hc-d.rg{background:#f59e0b;color:#0b1437;cursor:pointer}
+.bm-hc-ml{border-top:1px solid #e2e8f0;padding:6px 9px;font-size:10.5px;background:#fafaf9;display:flex;flex-direction:column;gap:3px;flex:1}
+.bm-hc-mli{display:flex;gap:5px;cursor:pointer;padding:2px 3px;border-radius:4px;color:#1e293b}
+.bm-hc-mli:hover{background:#fef3c7}
+.bm-hc-mli b{color:#b91c1c;white-space:nowrap}
+.bm-hc-mli.rg b{color:#b45309}
+.bm-hc-tblw{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow-x:auto}
+.bm-hc-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.bm-hc-tbl th{background:#0f172a;color:#fff;padding:8px 10px;text-align:left;font-size:11px;white-space:nowrap}
+.bm-hc-tbl td{padding:8px 10px;border-bottom:1px solid #f1f5f9;color:#0f172a}
+.bm-hc-tag{font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;white-space:nowrap}
+.bm-hc-tag.pb{background:#fee2e2;color:#991b1b}
+.bm-hc-tag.rg{background:#fef3c7;color:#92400e}
+.bm-hc-sun{margin-top:11px;background:#fff;border:1px solid #e2e8f0;border-left:4px solid #f59e0b;border-radius:10px;padding:10px 12px}
+.bm-hc-sun h4{margin:0 0 7px;font-size:12.5px;font-weight:800;color:#0f172a}
+.bm-hc-sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;font-size:11.5px}
+.bm-hc-sc{background:#fffbeb;border:1px solid #fde68a;border-radius:7px;padding:5px 8px;display:flex;justify-content:space-between;gap:6px;color:#1e293b}
+.bm-hc-sc b{color:#b45309;white-space:nowrap}
+.bm-hc-note{margin-top:10px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 11px;font-size:11px;color:#475569;line-height:1.45}
+.bm-hc-popbg{position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:9995;display:none;align-items:center;justify-content:center;padding:16px}
+.bm-hc-popbg.open{display:flex}
+.bm-hc-pop{background:#fff;border-radius:14px;width:100%;max-width:370px;overflow:hidden;box-shadow:0 20px 44px rgba(0,0,0,.32);color:#0f172a}
+.bm-hc-poph{background:linear-gradient(135deg,#0b1437,#1e3a8a);color:#fff;padding:11px 14px;border-bottom:2px solid #f59e0b;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13.5px}
+.bm-hc-popb{padding:14px;font-size:12.5px;line-height:1.45}
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
@@ -3477,7 +3542,7 @@ function vProfile(){
   </div>
   ${bmProfilePrefsHtml()}
   <div style="text-align:center;margin:22px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.22)">
-    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v2.6 (rbt-v26)</div>
+    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v2.7 (rbt-v27)</div>
     <div style="font-size:11px;color:#047857;margin-top:2px">Last Updated: 31 Dec 2026</div>
     <div style="font-size:10.5px;color:var(--m);margin-top:6px;font-weight:600">🔒 Your data is encrypted &amp; protected</div>
   </div>`;
@@ -4456,7 +4521,7 @@ function R(){
   const foot=T<0?'':`<div class="hf noprint"><div class=hf-inner style="justify-content:center"><span id=hdt>${fmtDT()}</span></div></div>`;
   const offBan=!navigator.onLine?'<div class="bm-offline-ban noprint">📴 অফলাইনে আছেন — নেট এলে ডেটা অটো সেভ হবে।</div>':'';
   const lhHtml=BM_LH_TABS.includes(T)?`<div class=bm-lh-print><img src="${PACE_LETTERHEAD}" alt="PACE Computer Services"></div>`:'';
-  $('#v').innerHTML=top+offBan+b+lhHtml+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR,vProfile,vReportHub,vConsumerDash,vShutdown,vMonthlyCompare,vReaderScorecard,vCCCRanking,vWeeklySummary,vZeroMissed,vYearlyConsolidated,vAnchalBillingVsShutdown,vDivisionTrend,vRedFlagReport][T])()+foot+bnavHtml();
+  $('#v').innerHTML=top+bmHolidayEveBannerHtml()+offBan+b+lhHtml+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR,vProfile,vReportHub,vConsumerDash,vShutdown,vMonthlyCompare,vReaderScorecard,vCCCRanking,vWeeklySummary,vZeroMissed,vYearlyConsolidated,vAnchalBillingVsShutdown,vDivisionTrend,vRedFlagReport][T])()+foot+bnavHtml();
   if(T==1)pv(1);if(T==6&&$('#dcv'))dc();if(T<0&&document.getElementById('mc18RingFg'))bmAnimHomeRing(window._mc18TargetPct||0);
 }
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(T<0)R()});
@@ -5464,6 +5529,232 @@ function vRedFlagReport(){
       ${noteEditor}
     </div>`;
   }).join('')}`;
+}
+
+
+/* ===== rbt-v27: WB Power Holiday Calendar 2027 — Eve-Only Scrolling Banner (Option 1) ===== */
+const BM_HOL_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const BM_HOL_MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const BM_HOL_DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const BM_HOL_DOW_BN=['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি'];
+const BM_WB_HOL_2027=[
+  {y:2027,m:0,d:1,name:"New Year's Day",type:'pub'},
+  {y:2027,m:0,d:12,name:'Birthday of Swami Vivekananda',type:'pub'},
+  {y:2027,m:0,d:15,name:'Prakash Purab (Sikh Community)',type:'reg'},
+  {y:2027,m:0,d:23,name:"Netaji's Birth Day",type:'pub'},
+  {y:2027,m:0,d:26,name:'Republic Day',type:'pub'},
+  {y:2027,m:1,d:11,name:'Saraswati Puja (Sree Panchami)',type:'pub'},
+  {y:2027,m:1,d:20,name:'Birthday of Bir Chilarai & Guru Ravidas (North Bengal Districts only)',type:'reg'},
+  {y:2027,m:2,d:6,name:'Shivaratri',type:'pub'},
+  {y:2027,m:2,d:10,name:'Eid-Ul-Ftir',type:'pub'},
+  {y:2027,m:2,d:22,name:'Doljatra',type:'pub'},
+  {y:2027,m:2,d:23,name:'Holi (Day after Doljatra)',type:'pub'},
+  {y:2027,m:2,d:26,name:'Good Friday',type:'pub'},
+  {y:2027,m:2,d:27,name:'Easter Saturday (Christians only)',type:'reg'},
+  {y:2027,m:3,d:14,name:'Birthday of Dr. B. R. Ambedkar',type:'pub'},
+  {y:2027,m:3,d:15,name:"Bengali New Year's Day (Nababarsha) & Ram Navami",type:'pub'},
+  {y:2027,m:3,d:19,name:'Mahavir Jayanti',type:'pub'},
+  {y:2027,m:4,d:1,name:'May Day',type:'pub'},
+  {y:2027,m:4,d:17,name:'Id-Ud-Zoha (Bakrid)',type:'pub'},
+  {y:2027,m:4,d:20,name:'Buddha Purnima & Birthday of Pandit Raghunath Murmu',type:'pub'},
+  {y:2027,m:5,d:16,name:'Muharram',type:'pub'},
+  {y:2027,m:5,d:30,name:'Hul Diwas (Adibasi / Santhal only)',type:'reg'},
+  {y:2027,m:6,d:5,name:'Rathayatra',type:'pub'},
+  {y:2027,m:6,d:6,name:'Birthday of Dr. Syama Prasad Mookerjee',type:'pub'},
+  {y:2027,m:6,d:13,name:'Birthday of Poet Bhanu Bhakt (Darjeeling & Kalimpong only)',type:'reg'},
+  {y:2027,m:7,d:15,name:'Independence Day & Fateha-Dwaz-Daham',type:'pub'},
+  {y:2027,m:7,d:17,name:'Rakhi Bandhan',type:'pub'},
+  {y:2027,m:7,d:17,name:'Maa Manasa Puja (Bankura & Purulia Districts only)',type:'reg'},
+  {y:2027,m:8,d:17,name:'Viswakarma Puja',type:'pub'},
+  {y:2027,m:8,d:29,name:'Mahalaya',type:'pub'},
+  {y:2027,m:9,d:2,name:'Birthday of Gandhiji',type:'pub'},
+  {y:2027,m:9,d:5,name:'Durga Puja, Maha Shashthi',type:'pub'},
+  {y:2027,m:9,d:6,name:'Durga Puja, Maha Saptami',type:'pub'},
+  {y:2027,m:9,d:7,name:'Durga Puja, Maha Astami',type:'pub'},
+  {y:2027,m:9,d:8,name:'Durga Puja, Maha Nabami',type:'pub'},
+  {y:2027,m:9,d:9,name:'Durga Puja, Maha Dasami',type:'pub'},
+  {y:2027,m:9,d:11,name:'Additional Day for Durga Puja',type:'pub'},
+  {y:2027,m:9,d:15,name:'Lakshmi Puja',type:'pub'},
+  {y:2027,m:9,d:28,name:'Kali Puja',type:'pub'},
+  {y:2027,m:9,d:29,name:'Additional Day for Kali Puja',type:'pub'},
+  {y:2027,m:10,d:4,name:'Chhat Puja',type:'pub'},
+  {y:2027,m:10,d:5,name:'Additional Day for Chhat Puja',type:'pub'},
+  {y:2027,m:10,d:14,name:"Birthday of Guru Nayak & Parshwanath's Rathajatra (Sunday Obs.)",type:'pub'},
+  {y:2027,m:10,d:15,name:'Birthday of Birsa Munda',type:'pub'},
+  {y:2027,m:11,d:25,name:'Christmas Day',type:'pub'}
+];
+const BM_SUN_OBS_2027=[
+  {y:2027,m:0,d:24,dt:'24 Jan (Sun)',name:'Shab-e-Barat'},
+  {y:2027,m:1,d:14,dt:'14 Feb (Sun)',name:'Birthday of Thakur Panchanan Barma'},
+  {y:2027,m:3,d:4,dt:'04 Apr (Sun)',name:'Birthday of Shri Shri Harichand Thakur'},
+  {y:2027,m:4,d:9,dt:'09 May (Sun)',name:'Birthday of Rabindranath Tagore'},
+  {y:2027,m:7,d:15,dt:'15 Aug (Sun)',name:'Independence Day'},
+  {y:2027,m:7,d:15,dt:'15 Aug (Sun)',name:'Fateha-Dwaz-Daham'},
+  {y:2027,m:9,d:10,dt:'10 Oct (Sun)',name:'Durga Puja, Dasami'},
+  {y:2027,m:9,d:31,dt:'31 Oct (Sun)',name:'Bhratridwitiya'},
+  {y:2027,m:10,d:14,dt:'14 Nov (Sun)',name:"Birthday of Guru Nayak & Parshwanath's Rathajatra"}
+];
+
+function bmGetTomorrowHolidayItems(refDate){
+  const now=refDate?new Date(refDate):new Date();
+  const tmr=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  const y=tmr.getFullYear(),m=tmr.getMonth(),d=tmr.getDate(),dow=tmr.getDay();
+  const dtLbl=`${String(d).padStart(2,'0')} ${BM_HOL_MS[m]} ${y} (${BM_HOL_DOW_BN[dow]})`;
+  const items=[];
+  if(dow===0){
+    const obs=BM_SUN_OBS_2027.filter(x=>x.y===y&&x.m===m&&x.d===d).map(x=>x.name);
+    items.push({dt:dtLbl,txt:obs.length?`রবিবার সাপ্তাহিক ছুটি (N.I. Act) · ${obs.join(' & ')}`:'রবিবার সাপ্তাহিক ছুটি (N.I. Act)'});
+  }
+  const hols=BM_WB_HOL_2027.filter(x=>x.y===y&&x.m===m&&x.d===d);
+  hols.forEach(h=>{
+    if(dow===0&&h.name.includes('Sunday Obs.'))return;
+    items.push({dt:dtLbl,txt:`${h.name}${h.type==='reg'?' [আঞ্চলিক/বিশেষ]':' (অফিসিয়াল ছুটি)'}`});
+  });
+  return items;
+}
+
+function bmHolidayEveBannerHtml(){
+  const items=bmGetTomorrowHolidayItems();
+  if(!items.length)return '';
+  const chunk=items.map(it=>`<span class="bm-hol-item"><span class="bm-hol-dt">${it.dt}</span><span>আগামীকাল ছুটি: ${it.txt}</span></span>`).join('')
+    + `<span class="bm-hol-item"><span class="bm-hol-dt">2027 Calendar</span><span>ক্লিক করে পুরো ২০২৭ ছুটির তালিকা দেখুন</span></span>`;
+  return `<div class="bm-hol-bar noprint" role="button" tabindex="0" onclick="bmOpenHoliday2027Modal()" title="ক্লিক করে পুরো ২০২৭ হলিডে ক্যালেন্ডার দেখুন">
+    <div class="bm-hol-lbl">📢 আগামীকাল ছুটি</div>
+    <div class="bm-hol-vp"><div class="bm-hol-track">${chunk}${chunk}</div></div>
+  </div>`;
+}
+
+let bmHolState={view:'grid',filter:'all',month:-1,q:''};
+function bmHolFmtDt(m,d){const dt=new Date(2027,m,d);return `${String(d).padStart(2,'0')} ${BM_HOL_MS[m]} (${BM_HOL_DOW[dt.getDay()]})`;}
+function bmHolPrevDt(m,d){const dt=new Date(2027,m,d-1);return `${String(dt.getDate()).padStart(2,'0')} ${BM_HOL_MS[dt.getMonth()]} ${dt.getFullYear()} (${BM_HOL_DOW[dt.getDay()]})`;}
+
+function bmEnsureHoliday2027Modal(){
+  if(document.getElementById('bmHolModalBg'))return;
+  const bg=document.createElement('div');
+  bg.id='bmHolModalBg';
+  bg.className='bm-hc-bg noprint';
+  bg.innerHTML=`<div class="bm-hc-box" onclick="event.stopPropagation()">
+    <div class="bm-hc-hdr">
+      <div>
+        <h3>📅 Govt. of West Bengal — Dept. of Power (Holiday Calendar 2027)</h3>
+        <small>Notification No. 4418-F(P2) dt. 03.12.2026 · Circular No. 29 dt. 07.12.2026</small>
+      </div>
+      <button class="bm-hc-x" onclick="bmCloseHoliday2027Modal()">✕</button>
+    </div>
+    <div class="bm-hc-body">
+      <div class="bm-hc-tools">
+        <div class="bm-hc-pills">
+          <button class="bm-hc-pill on" data-bmhv="grid" onclick="bmHolSetView('grid')">🗓️ মাসভিত্তিক গ্রিড</button>
+          <button class="bm-hc-pill" data-bmhv="list" onclick="bmHolSetView('list')">📋 তালিকা ভিউ</button>
+          <button class="bm-hc-pill on" data-bmhf="all" onclick="bmHolSetFilter('all')">সব ছুটি</button>
+          <button class="bm-hc-pill" data-bmhf="pub" onclick="bmHolSetFilter('pub')">সাধারণ ছুটি</button>
+          <button class="bm-hc-pill" data-bmhf="reg" onclick="bmHolSetFilter('reg')">আঞ্চলিক/বিশেষ</button>
+        </div>
+        <input class="bm-hc-inp" id="bmHolQ" placeholder="ছুটির নাম খুঁজুন..." oninput="bmHolState.q=this.value;bmHolRender()" />
+      </div>
+      <div class="bm-hc-mbar" id="bmHolMBar"></div>
+      <div class="bm-hc-leg">
+        <span><i class="bm-hc-dot" style="background:#fee2e2;border:1px solid #ef4444"></i>রবিবার (Weekly Off)</span>
+        <span><i class="bm-hc-dot" style="background:#dc2626"></i>অফিসিয়াল ছুটি</span>
+        <span><i class="bm-hc-dot" style="background:#f59e0b"></i>আঞ্চলিক / কমিউনিটি ছুটি</span>
+      </div>
+      <div id="bmHolContent"></div>
+      <div class="bm-hc-sun">
+        <h4>📌 Sunday Observances in 2027 (রবিবারে পড়া উৎসবসমূহ)</h4>
+        <div class="bm-hc-sg">${BM_SUN_OBS_2027.map(s=>`<div class="bm-hc-sc"><span>${s.name}</span><b>${s.dt}</b></div>`).join('')}</div>
+      </div>
+      <div class="bm-hc-note">
+        <strong>নোট:</strong> প্রতি রবিবার <em>Negotiable Instrument Act (N.I. Act)</em> অনুযায়ী সাপ্তাহিক ছুটি। <strong>Karam Puja:</strong> To be notified later। <em>(মূল পোস্টারে 09 Oct শনি 'Maha Dasami' এবং Sunday Observances-এ 10 Oct রবি 'Dasami'—দুটোই উল্লেখ আছে।)</em> যেকোনো লাল বা হলুদ তারিখে ক্লিক করলে তার <strong>আগের দিন কখন স্ক্রলিং বার অ্যাক্টিভেট হবে</strong> তা দেখতে পাবেন।
+      </div>
+    </div>
+  </div>`;
+  bg.onclick=bmCloseHoliday2027Modal;
+  document.body.appendChild(bg);
+
+  const pb=document.createElement('div');
+  pb.id='bmHolPopBg';
+  pb.className='bm-hc-popbg noprint';
+  pb.innerHTML=`<div class="bm-hc-pop" onclick="event.stopPropagation()">
+    <div class="bm-hc-poph"><span id="bmHolPopT">Holiday</span><button class="bm-hc-x" style="width:26px;height:26px;font-size:12px" onclick="bmHolCloseDate()">✕</button></div>
+    <div class="bm-hc-popb" id="bmHolPopB"></div>
+  </div>`;
+  pb.onclick=bmHolCloseDate;
+  document.body.appendChild(pb);
+}
+
+function bmOpenHoliday2027Modal(){
+  bmEnsureHoliday2027Modal();
+  bmHolRender();
+  document.getElementById('bmHolModalBg').classList.add('open');
+}
+function bmCloseHoliday2027Modal(){
+  const el=document.getElementById('bmHolModalBg');
+  if(el)el.classList.remove('open');
+}
+function bmHolSetView(v){
+  bmHolState.view=v;
+  document.querySelectorAll('[data-bmhv]').forEach(b=>b.classList.toggle('on',b.dataset.bmhv===v));
+  bmHolRender();
+}
+function bmHolSetFilter(f){
+  bmHolState.filter=f;
+  document.querySelectorAll('[data-bmhf]').forEach(b=>b.classList.toggle('on',b.dataset.bmhf===f));
+  bmHolRender();
+}
+function bmHolSetMonth(m){
+  bmHolState.month=m;
+  bmHolRender();
+}
+function bmHolOpenDate(m,d){
+  const list=BM_WB_HOL_2027.filter(h=>h.m===m&&h.d===d);
+  if(!list.length)return;
+  document.getElementById('bmHolPopT').textContent=bmHolFmtDt(m,d);
+  document.getElementById('bmHolPopB').innerHTML=list.map(h=>`
+    <div style="margin-bottom:8px;padding-bottom:7px;border-bottom:1px dashed #e2e8f0">
+      <div style="font-size:14px;font-weight:800;color:#0f172a">${h.name}</div>
+      <div style="font-size:11px;color:#64748b;margin-top:2px">ধরন: <strong>${h.type==='pub'?'অফিসিয়াল সাধারণ ছুটি':'আঞ্চলিক / কমিউনিটি ছুটি'}</strong></div>
+    </div>`).join('')
+    + `<div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:8px 10px;font-size:11.5px;color:#78350f">
+      <strong>📢 স্ক্রলিং বার অ্যাক্টিভেট হবে:</strong><br/>${bmHolPrevDt(m,d)} (শুধু ওই ১ দিনই দেখাবে)
+    </div>`;
+  document.getElementById('bmHolPopBg').classList.add('open');
+}
+function bmHolCloseDate(){
+  const el=document.getElementById('bmHolPopBg');
+  if(el)el.classList.remove('open');
+}
+function bmHolRender(){
+  const mbar=document.getElementById('bmHolMBar');
+  const wrap=document.getElementById('bmHolContent');
+  if(!mbar||!wrap)return;
+  mbar.innerHTML=['All',...BM_HOL_MS].map((lbl,i)=>`<button class="bm-hc-mb ${bmHolState.month===(i-1)?'on':''}" onclick="bmHolSetMonth(${i-1})">${lbl}</button>`).join('');
+  const q=(bmHolState.q||'').trim().toLowerCase();
+  const flt=BM_WB_HOL_2027.filter(h=>{
+    if(bmHolState.month!==-1&&h.m!==bmHolState.month)return false;
+    if(bmHolState.filter!=='all'&&h.type!==bmHolState.filter)return false;
+    if(q&&!h.name.toLowerCase().includes(q))return false;
+    return true;
+  });
+  if(bmHolState.view==='grid'){
+    const ms=bmHolState.month===-1?[0,1,2,3,4,5,6,7,8,9,10,11]:[bmHolState.month];
+    wrap.innerHTML=`<div class="bm-hc-grid">${ms.map(m=>{
+      const first=new Date(2027,m,1).getDay(),dim=new Date(2027,m+1,0).getDate();
+      const mHols=flt.filter(h=>h.m===m);
+      let cells='';
+      for(let i=0;i<first;i++)cells+='<div class="bm-hc-d em"></div>';
+      for(let d=1;d<=dim;d++){
+        const dow=new Date(2027,m,d).getDay();
+        const dh=BM_WB_HOL_2027.filter(h=>h.m===m&&h.d===d);
+        const cls=dh.some(h=>h.type==='pub')?'bm-hc-d pb':dh.some(h=>h.type==='reg')?'bm-hc-d rg':dow===0?'bm-hc-d sn':'bm-hc-d';
+        const attr=dh.length?`onclick="bmHolOpenDate(${m},${d})"`:'';
+        cells+=`<div class="${cls}" ${attr}>${d}</div>`;
+      }
+      const listHtml=mHols.length?mHols.map(h=>`<div class="bm-hc-mli ${h.type==='reg'?'rg':''}" onclick="bmHolOpenDate(${h.m},${h.d})"><b>${String(h.d).padStart(2,'0')} ${BM_HOL_MS[m]}</b><span>${h.name}</span></div>`).join(''):'<div style="color:#94a3b8;font-size:10px">কোনো ছুটি নেই</div>';
+      return `<div class="bm-hc-mc"><div class="bm-hc-mh">${BM_HOL_MONTHS[m]} 2027<span>${mHols.length} টি ছুটি</span></div><div class="bm-hc-dow"><div class="sn">S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div><div class="bm-hc-days">${cells}</div><div class="bm-hc-ml">${listHtml}</div></div>`;
+    }).join('')}</div>`;
+  }else{
+    wrap.innerHTML=`<div class="bm-hc-tblw"><table class="bm-hc-tbl"><thead><tr><th>তারিখ</th><th>ছুটির নাম</th><th>ধরন</th><th>স্ক্রলিং বার চালু হবে</th></tr></thead><tbody>${flt.map(h=>`<tr style="cursor:pointer" onclick="bmHolOpenDate(${h.m},${h.d})"><td><strong>${bmHolFmtDt(h.m,h.d)}</strong></td><td>${h.name}</td><td><span class="bm-hc-tag ${h.type==='pub'?'pb':'rg'}">${h.type==='pub'?'সাধারণ':'আঞ্চলিক'}</span></td><td style="color:#b45309;font-weight:700;font-size:11px">${bmHolPrevDt(h.m,h.d)}</td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:#94a3b8">কোনো ছুটি পাওয়া যায়নি</td></tr>'}</tbody></table></div>`;
+  }
 }
 
 let bmBehindOpen=false;
