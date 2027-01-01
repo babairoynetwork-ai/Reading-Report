@@ -1679,7 +1679,123 @@ body.dark .bm-en36 label{color:#93c5fd!important}
 .bm-wa-tog{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .bm-wa-tog label{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:5px 9px;border:1px solid var(--b);border-radius:99px;background:var(--c);cursor:pointer}
 
-</style></head><body>
+
+/* ===== rbt-v3.7: Fix 6-Page PDF + Royal Blue Daily Table + Closing Forecast Direct Share Modal ===== */
+/* Daily Matrix Table — Compact Royal Blue (screen only) */
+@media screen{
+  .bm-dt-chips{display:flex;gap:5px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+  .bm-dt-chips::-webkit-scrollbar{display:none}
+  .bm-dt-chip{
+    border:1px solid #93c5fd!important;background:#fff!important;color:#1e3a8a!important;
+    font-size:10.2px!important;font-weight:800!important;padding:4px 10px!important;border-radius:99px!important;
+    white-space:nowrap!important;cursor:pointer!important;margin:0!important;flex-shrink:0;
+  }
+  .bm-dt-chip.on{background:#1d4ed8!important;color:#fff!important;border-color:#1d4ed8!important}
+  body.dark .bm-dt-chip{background:#172554!important;color:#dbeafe!important;border-color:#3b82f6!important}
+  body.dark .bm-dt-chip.on{background:#2563eb!important;color:#fff!important}
+
+  .dprint .dt{border-collapse:separate!important;border-spacing:0!important}
+  .dprint .dt th,.dprint .dt td{padding:4px 5px!important;font-size:10px!important}
+  .dprint .dt th.nm,.dprint .dt tr:nth-child(2) th,.dprint .dt tr.sh th{
+    background:#dbeafe!important;color:#1e3a8a!important;border-color:#93c5fd!important;
+  }
+  .dprint .dt tr.sm th,.dprint .dt tr.sm td{background:#eff6ff!important}
+  .dprint .dt .dr-sum-bar i{background:#1d4ed8!important}
+  .dprint .dt th.sc,.dprint .dt td.sc{
+    position:sticky!important;left:0!important;z-index:5!important;
+    background:#ffffff!important;border-right:2px solid #1d4ed8!important;
+    color:#0f172a!important;
+  }
+  .dprint .dt tr:first-child th.sc{z-index:8!important;background:#dbeafe!important;color:#1e3a8a!important}
+  .dprint .dt tr.sm th.sc,.dprint .dt tr.sm td.sc,.dprint .dt tr.sh th.sc{background:#dbeafe!important;color:#1e3a8a!important}
+  body.dark .dprint .dt th.sc,body.dark .dprint .dt td.sc{background:#131c31!important;color:#f1f5f9!important}
+  body.dark .dprint .dt tr:first-child th.sc,body.dark .dprint .dt tr.sm th.sc,body.dark .dprint .dt tr.sh th.sc{background:#1e3a8a!important;color:#eff6ff!important}
+  .dprint .dt .dr-off-tag.off{background:#fef3c7!important;color:#92400e!important;border:none!important;border-radius:99px!important;padding:1px 7px!important}
+  .bm-hist-ttl{color:#1e3a8a!important}
+  body.dark .bm-hist-ttl{color:#93c5fd!important}
+  .bm-rcol-hide{display:none!important}
+}
+
+/* FIX 6-PAGE PDF BUG: strictly hide header marquee, nav, legacy table & cards when printing Daily Report */
+@media print{
+  @page dr{size:A4 landscape;margin:5mm 5mm}
+  body.bm-printing-dr .bm-rb-hdr,
+  body.bm-printing-dr .bm-dt-hdr36,
+  body.bm-printing-dr .bm-dt-sels36,
+  body.bm-printing-dr .bm-dt-chips,
+  body.bm-printing-dr .bm-lh-print,
+  body.bm-printing-dr .bm-off-hdr,
+  body.bm-printing-dr .bm-sig-foot,
+  body.bm-printing-dr .bm-en36,
+  body.bm-printing-dr .bm-bh36,
+  body.bm-printing-dr .bnav,
+  body.bm-printing-dr .hf,
+  body.bm-printing-dr .tw,
+  body.bm-printing-dr .dt,
+  body.bm-printing-dr .noprint{display:none!important}
+
+  body.bm-printing-dr #v > *:not(.dprint){display:none!important}
+  body.bm-printing-dr .dprint{margin:0!important;padding:0!important;background:#fff!important}
+  body.bm-printing-dr .dprint > *:not(.bm-pdf36-wrap){display:none!important}
+  body.bm-printing-dr .bm-pdf36-wrap{
+    display:block!important;width:100%!important;background:#fff!important;color:#000!important;
+    margin:0!important;padding:0!important;
+  }
+  body.bm-printing-dr .bm-pdf36-lh{padding-bottom:4px!important;margin-bottom:5px!important}
+  body.bm-printing-dr .bm-pdf36-ttl{margin-bottom:4px!important}
+  body.bm-printing-dr .bm-pdf36-kpis{padding:4px 6px!important;margin-bottom:5px!important}
+  body.bm-printing-dr .bm-pdf36-tbl{
+    width:100%!important;border-collapse:collapse!important;table-layout:fixed!important;
+    font-size:var(--p37fs, 6.2px)!important;color:#000!important;line-height:1.15!important;
+  }
+  body.bm-printing-dr .bm-pdf36-tbl tr{break-inside:avoid!important;page-break-inside:avoid!important}
+  body.bm-printing-dr .bm-pdf36-tbl th,
+  body.bm-printing-dr .bm-pdf36-tbl td{
+    border:0.7px solid #334155!important;padding:1.5px 1px!important;text-align:center!important;
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;
+  }
+  body.bm-printing-dr .bm-pdf36-tbl th.sc,
+  body.bm-printing-dr .bm-pdf36-tbl td.sc{width:38px!important;min-width:38px!important;max-width:38px!important}
+  body.bm-printing-dr .bm-pdf36-tbl tr.hd th{font-size:5.8px!important;padding:2px 1px!important;white-space:normal!important;line-height:1.05!important}
+  body.bm-printing-dr .bm-pdf36-tbl tr.sub th{font-size:5.2px!important;padding:1.5px 0.5px!important}
+  body.bm-printing-dr .bm-pdf36-tbl tr.sum td{font-size:5.6px!important;font-weight:800!important}
+  body.bm-printing-dr .bm-pdf36-tbl tr.sch-hd th{font-size:5.5px!important}
+  body.bm-printing-dr .bm-pdf36-tbl td.p37-st{font-size:5.1px!important;padding:1px 0.5px!important}
+  body.bm-printing-dr .bm-pdf36-sig{
+    margin-top:10px!important;padding-top:3px!important;font-size:8px!important;
+    break-inside:avoid!important;page-break-inside:avoid!important;
+  }
+}
+
+/* Closing Forecast In-App PDF Preview Modal */
+.bm-cf-ov{position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:9999;display:flex;flex-direction:column}
+.bm-cf-bar{background:#0f172a;color:#fff;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bm-cf-bar b{font-size:12.5px}
+.bm-cf-body{flex:1;overflow-y:auto;padding:10px 8px;background:#e2e8f0}
+.bm-cf-a4{max-width:720px;margin:0 auto;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:6px;padding:16px 16px 14px;box-shadow:0 10px 26px rgba(15,23,42,.18)}
+.bm-cf-lh{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:2px solid #0f172a;padding-bottom:7px;margin-bottom:8px}
+.bm-cf-lhl{display:flex;align-items:center;gap:9px}
+.bm-cf-lhl img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:1.5px solid #1d4ed8;flex-shrink:0}
+.bm-cf-lhl b{font-size:13.5px;display:block;color:#0f172a}
+.bm-cf-lhl small{font-size:8.4px;color:#334155;display:block;line-height:1.25}
+.bm-cf-lhr{text-align:right;font-size:8.2px;color:#334155;line-height:1.3;flex-shrink:0}
+.bm-cf-ttl{text-align:center;margin-bottom:9px}
+.bm-cf-ttl h3{font-size:12.8px;color:#1e3a8a;font-weight:900;margin:0}
+.bm-cf-ttl small{font-size:8.8px;color:#475569}
+.bm-cf-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:9px}
+.bm-cf-kb{border:1px solid #cbd5e1;border-radius:6px;padding:5px 4px;text-align:center;background:#eff6ff}
+.bm-cf-kb small{display:block;font-size:8px;color:#334155;font-weight:700}
+.bm-cf-kb b{font-size:12px;color:#1e3a8a;font-weight:900}
+.bm-cf-tbl{width:100%;border-collapse:collapse;font-size:9px;color:#0f172a}
+.bm-cf-tbl th,.bm-cf-tbl td{border:1px solid #334155;padding:4px 4px;text-align:center}
+.bm-cf-tbl th{background:#1d4ed8;color:#fff;font-weight:800}
+.bm-cf-tbl td.nm{text-align:left;font-weight:700}
+.bm-cf-tbl tr.tot td{background:#eff6ff;font-weight:900;color:#1e3a8a}
+.bm-cf-foot{background:#fff;border-top:1px solid #cbd5e1;padding:9px 12px;display:grid;grid-template-columns:auto 1fr;gap:8px}
+.bm-cf-sh{border:none;border-radius:10px;padding:10px 14px;background:linear-gradient(135deg,#16a34a,#10b981);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;margin:0}
+
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
 <script>
@@ -2103,7 +2219,7 @@ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns=
 function xbook(name,rows,w,hr,extraMerges){const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const bd='<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>';
 const xf=(nf,f,fl,al)=>`<xf numFmtId="${nf}" fontId="${f}" fillId="${fl}" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"${al?' applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>':'/>'}`;
-const st=X+`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F6B4F"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F1EC"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9">${xf(0,0,0)}${xf(0,2,2,1)}${xf(3,0,0)}${xf(164,0,0)}${xf(0,0,0)}${xf(0,1,3)}${xf(3,1,3)}${xf(164,1,3)}${xf(0,3,0,1)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+const st=X+`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts><fonts count="6"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF9A3412"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF0B512C"/><name val="Calibri"/></font></fonts><fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF107C41"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6F4EA"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF7ED"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF14532D"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12">${xf(0,0,0)}${xf(0,2,2,1)}${xf(3,0,0)}${xf(164,0,0)}${xf(0,0,0)}${xf(0,1,3)}${xf(3,1,3)}${xf(164,1,3)}${xf(0,3,0,1)}${xf(0,4,4,1)}${xf(0,5,3,1)}${xf(0,2,5,1)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 const nm=name.replace(/[\\\/\?\*\[\]:]/g,'').slice(0,31)||'Report';
 return xzip([
 {n:'[Content_Types].xml',d:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
@@ -2445,7 +2561,7 @@ const drLastIdx=ds.reduce((mx,d,di)=>{const k=dk(d);return B.some(g=>g.d[k]!=nul
 drNote=drLastIdx>=0&&drLastIdx<ds.length-1?`<div class=noprint style="font-size:11.5px;color:var(--m);margin-top:6px">প্রিভিউতে শেষ আপডেট হওয়া তারিখ (<b>${lab(ds[drLastIdx])}</b>) পর্যন্ত দেখানো হয়েছে। PDF সেভে সব তারিখ (<b>${lab(ds[0])} – ${lab(end)}</b>) থাকবে।</div>`:'',
 fs=Math.max(4,Math.min(8,(1050/(3*G.length+2)-3)/3.2)).toFixed(1),
 gc=g=>`<td><b style="color:#ea580c;font-size:1.05em">${n(g.a)}</b></td><td><b style="color:#14532d;font-size:1.05em">${n(g.dn)}</b><br><small style="color:#14532d;font-weight:700">${p(pc(g))}</small><div class=dr-sum-bar><i style="width:${Math.min(100,Math.max(0,pc(g))).toFixed(1)}%"></i></div></td><td><b style="color:#991b1b;font-size:1.05em">${n(ub(g))}</b><br><small style="color:#991b1b;font-weight:700">${p(up(g))}</small></td>`,
-tb=G.length?`<table class=dt style="--pfs:${fs}px"><tr><th class="sc dc" rowspan=2>Date</th>${G.map(g=>`<th class=nm colspan=3>${E(g.nm).toUpperCase()}</th>`).join('')}</tr>
+tb=G.length?`<div class="bm-dt-chips noprint"><button type=button class="bm-dt-chip on" onclick="bmDrFilter('all',this)">All Readers</button>${B.map((g,gi)=>`<button type=button class=bm-dt-chip onclick="bmDrFilter('${gi}',this)">${E(g.nm.split(' ').slice(0,2).join(' '))}</button>`).join('')}</div><table class=dt style="--pfs:${fs}px"><tr><th class="sc dc" rowspan=2>Date</th>${G.map(g=>`<th class=nm colspan=3>${E(g.nm).toUpperCase()}</th>`).join('')}</tr>
 <tr>${G.map(()=>'<th>Total<br>Allocation</th><th>Complete</th><th>Unbill</th>').join('')}</tr>
 <tr class=sm><th class=sc>Summary</th>${G.map(gc).join('')}</tr>`+sch+
 ds.map((d,di)=>{const k=dk(d),isFut=di>drLastIdx;return `<tr${isFut?' class=dr-fut':''}><td class=sc>${dlb(d)}</td>${G.map(g=>{const sdM=g.emp?(sdMap.byRD[g.nm.trim().toLowerCase()+'|'+k]||0):0;return `<td colspan=3${sdM>0?` title="⚡ ${sdFmtDur(sdM)} Power Off"`:''}>${g.d[k]!=null?(isDrOff(g.d[k])?`<span class="dr-off-tag ${g.d[k]==='OFF'?'off':'leave'}">${drOffLbl(g.d[k]).toUpperCase()}</span>`:n(drNum(g.d[k]))):''}${sdM>0?`<br><small style="color:#b45309;font-size:8px;font-weight:700">⚡${sdFmtDur(sdM)}</small>`:''}</td>`}).join('')}</tr>`}).join('')+`</table>`:'';
@@ -2476,13 +2592,13 @@ const bmPdf36Html=B.length?`<div class="bm-pdf36-wrap">
       <div class="bm-pdf36-kbox"><small>Power Off (মোট)</small><b style="color:#b45309">${cycSdTotalM>0?sdFmtDur(cycSdTotalM):'0m'}</b></div>
     </div>
   </div>
-  <table class="bm-pdf36-tbl">
+  <table class="bm-pdf36-tbl" style="--p37fs:${Math.max(4.8,Math.min(7.2,(100/(G.length*0.95+1.2)))).toFixed(1)}px">
     <tr class="hd"><th class="sc" rowspan="2">Date</th>${G.map(g=>`<th colspan="3">${E(g.nm)}</th>`).join('')}</tr>
     <tr class="sub">${G.map(()=>'<th>Alloc</th><th>Done</th><th>Unbill</th>').join('')}</tr>
     <tr class="sum"><td class="sc">Summary</td>${G.map(g=>`<td style="color:#c2410c">${n(g.a)}</td><td style="color:#14532d">${n(g.dn)}<br>${p(pc(g))}<div class="bar"><i style="width:${Math.min(100,pc(g)).toFixed(1)}%"></i></div></td><td style="color:#991b1b">${n(ub(g))}<br>${p(up(g))}</td>`).join('')}</tr>
     ${ds.map(d=>{const dk0=dk(d);return `<tr><td class="sc">${lab(d)}</td>${G.map(g=>{const v=g.d[dk0];const off=isDrOff(v);return `<td colspan="3"${off?' class="off"':''}>${v!=null&&v!==''?(off?drOffLbl(v).toUpperCase():n(drNum(v))):'—'}</td>`}).join('')}</tr>`}).join('')}
     <tr class="sch-hd"><th class="sc">Schedule</th>${G.map(()=>'<th>Target</th><th>Achieved</th><th>Status</th>').join('')}</tr>
-    ${SR.map(s=>`<tr><td class="sc">${lab(s.e)}<br><small>${s.q}%</small></td>${s.x.map(x=>{const st=s.op?'চলছে':(x.sh===0?`<span style="color:#15803d;font-weight:800">▲ +${n(Math.max(0,x.dn-x.tg))}</span>`:`<span style="color:#b91c1c;font-weight:800">▼ -${n(x.sh)}</span>`);return `<td>${n(x.tg)}</td><td><b>${n(x.dn)}</b><br>${p(x.pc)}</td><td>${st}</td>`}).join('')}</tr>`).join('')}
+    ${SR.map(s=>`<tr><td class="sc">${lab(s.e)}<br><small>${s.q}%</small></td>${s.x.map(x=>{const st=s.op?'চলছে':(x.sh===0?`<span style="color:#15803d;font-weight:800">+${n(Math.max(0,x.dn-x.tg))}</span>`:`<span style="color:#b91c1c;font-weight:800">-${n(x.sh)}</span>`);return `<td>${n(x.tg)}</td><td><b>${n(x.dn)}</b><br>${p(x.pc)}</td><td class="p37-st">${st}</td>`}).join('')}</tr>`).join('')}
   </table>
   <div class="bm-pdf36-sig">
     <div>Prepared By (CCC Admin)</div>
@@ -2518,7 +2634,7 @@ ${showBulkEntry?`<div class=bq-wrap>
 </div>`}</div>
 ${B.length?`<div class=lg>Completion Schedule (cumulative % of total allocation): ${lg}</div>${drNote}<div class=tw style="margin-top:10px">${tb}</div>${bmSigFootHtml()}`:''}
 <div class="card noprint" style="margin-top:12px">
-<h3 style="margin:0 0 8px">Saved Report History</h3>
+<h3 class=bm-hist-ttl style="margin:0 0 8px">Saved Report History</h3>
 <small>আগে Save করা রিপোর্ট খুলে তথ্য Edit করে আবার Save করতে পারবে।</small>
 ${Object.keys(D.cyc||{}).length?Object.keys(D.cyc||{}).sort((a,b)=>{const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return by-ay||bm-am}).map(k=>{const [y,m]=k.split('-').map(Number),items=Object.entries(D.cyc[k]||{}),count=items.length;return `<div class=rl><div class=li><b>${M[m-1]} ${y}</b><small>${count} Reader</small></div><button onclick="loadDailyCycle('${k}')">Open / Edit</button></div>`}).join(''):'<small>এখনও কোনো Saved Report নেই।</small>'}
 </div></div>`}
@@ -2531,6 +2647,32 @@ const t=$('#wta').value,u='https://wa.me/?text='+encodeURIComponent(t);
 if(!window.open(u,'_blank'))location.href=u;R()}
 function wun(){if(wnow&&D.wa){delete D.wa[wnow.key];save();R()}}
 function sd(){if(navigator.share)navigator.share({title:'Daily Reading Report',text:dtxt}).catch(()=>{});else navigator.clipboard.writeText(dtxt).then(()=>alert('রিপোর্ট কপি হয়েছে'))}
+function bmDrFilter(idx,btn){
+  document.querySelectorAll('.bm-dt-chip').forEach(c=>c.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  const tbl=document.querySelector('.dprint .dt');if(!tbl)return;
+  const rows=tbl.querySelectorAll('tr');
+  rows.forEach((tr,ri)=>{
+    const cells=[...tr.children];
+    if(ri===0){
+      cells.forEach((td,ci)=>{if(ci===0)return;const gIdx=ci-1;td.classList.toggle('bm-rcol-hide',idx!=='all'&&String(gIdx)!==idx&&gIdx<cells.length-2)});
+    }else{
+      cells.forEach((td,ci)=>{
+        if(ci===0)return;
+        const gIdx=(ri===1||ri===2||tr.classList.contains('sh')||tr.classList.contains('sl'))?Math.floor((ci-1)/3):(ci-1);
+        const totalGrps=Math.max(1,tbl.rows[0].cells.length-1);
+        if(tr.classList.contains('dr-fut')||(!tr.classList.contains('sm')&&!tr.classList.contains('sh')&&!tr.classList.contains('sl')&&ri>1)){
+          td.classList.toggle('bm-rcol-hide',idx!=='all'&&String(ci-1)!==idx&&ci-1<totalGrps-1);
+        }else if(ri===2||tr.classList.contains('sm')||tr.classList.contains('sh')||tr.classList.contains('sl')){
+          td.classList.toggle('bm-rcol-hide',idx!=='all'&&String(gIdx)!==idx&&gIdx<totalGrps-1);
+        }else if(ri===1){
+          const gi2=Math.floor((ci-1)/3);
+          td.classList.toggle('bm-rcol-hide',idx!=='all'&&String(gi2)!==idx&&gi2<totalGrps-1);
+        }
+      });
+    }
+  });
+}
 function pd(){const o=document.title;document.title='Daily-Reading-Report-'+M[DMo]+'-'+DYr;document.body.classList.add('bm-printing-dr');try{print()}finally{setTimeout(()=>document.body.classList.remove('bm-printing-dr'),300);document.title=o}}
 function ds1(){const i=+$('#dsd').value;document.querySelectorAll('.dl').forEach((l,j)=>l.style.display=j==i?'block':'none');document.querySelectorAll('.dn')[i].focus()}
 function dpv(){const q=$('#dsd');if(q.selectedIndex>0){q.selectedIndex--;ds1()}}
@@ -4014,7 +4156,7 @@ function bmRepCtx(){
   const [y,m]=k.split('-').map(Number), ds=dcy(m-1,y), end=ds[ds.length-1];
   const td=new Date(), t0=new Date(td.getFullYear(),td.getMonth(),td.getDate());
   const dLeft=Math.max(0,Math.round((end-t0)/864e5));
-  const sdMap=(typeof sdCycleMinsMap==='function')?sdCycleMinsMap(ds):{byRD:{},totalM:0};
+  const sdMap=(typeof bmSdReaderMap==='function')?bmSdReaderMap():{byRD:{},byR:{}};const _sdTot=ds.reduce((tot,d)=>{const k0=dk(d);return tot+rs.reduce((s,r)=>s+(sdMap.byRD[String(r.name||'').trim().toLowerCase()+'|'+k0]||0),0)},0);
   const rows=rs.map(r=>{
     const o=cy[r.emp]||{a:0,d:{}}, dd=o.d||{};
     const a=drNum(o.a);
@@ -4039,24 +4181,128 @@ function bmRepCtx(){
     return {r,a,dn,u,pc,pres,offC,sunWork,avg,proj,projPc,vals,sdM,lastVal,lastDt};
   });
   const totA=rows.reduce((s,x)=>s+x.a,0), totDn=rows.reduce((s,x)=>s+x.dn,0);
-  return {k,y,m,ds,end,dLeft,rows,totA,totDn,totU:Math.max(0,totA-totDn),totPc:totA?totDn/totA*100:0,sdTotM:sdMap.totalM||0};
+  return {k,y,m,ds,end,dLeft,rows,totA,totDn,totU:Math.max(0,totA-totDn),totPc:totA?totDn/totA*100:0,sdTotM:_sdTot||0};
 }
 
+function bmOpenCfPdfPreview(){
+  const c=bmRepCtx();
+  const rows=c.rows.filter(x=>x.a>0||x.dn>0).slice().sort((a,b)=>a.projPc-b.projPc);
+  const onCnt=rows.filter(x=>x.projPc>=95).length;
+  const warnCnt=rows.filter(x=>x.projPc>=75&&x.projPc<95).length;
+  const riskCnt=rows.filter(x=>x.projPc<75).length;
+  const totAvg=Math.round(rows.reduce((s,x)=>s+x.avg,0));
+  const totProj=rows.reduce((s,x)=>s+x.proj,0);
+  const totProjPc=c.totA?Math.min(100,totProj/c.totA*100):0;
+  const totRem=Math.max(0,c.totA-totProj);
+  const dtStr=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  const old=document.getElementById('bmCfPdfOv');if(old)old.remove();
+  const ov=document.createElement('div');
+  ov.id='bmCfPdfOv';ov.className='bm-cf-ov';
+  ov.innerHTML=`<div class=bm-cf-bar>
+    <button type=button style="margin:0;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-weight:700" onclick="document.getElementById('bmCfPdfOv').remove()">← Back</button>
+    <b>Closing-Forecast-${M[c.m-1]}-${c.y}.pdf</b>
+    <span style="font-size:10px;opacity:.8">1 Page A4</span>
+  </div>
+  <div class=bm-cf-body>
+    <div class=bm-cf-a4 id=bmCfPdfEl>
+      <div class=bm-cf-lh>
+        <div class=bm-cf-lhl>
+          <img src="${PACE_LOGO}" alt="PACE">
+          <div>
+            <b>PACE COMPUTER SERVICES</b>
+            <small>P-21, Bose Para Lane, 3rd Floor, Bagbazar, Kolkata - 700 003<br>WBSEDCL Billing Operations · ${E(ORG)}</small>
+          </div>
+        </div>
+        <div class=bm-cf-lhr>Mobile: 09331075445<br>Email: pacecoms1@gmail.com<br>Date: ${dtStr}</div>
+      </div>
+      <div class=bm-cf-ttl>
+        <h3>Closing Forecast Report (১৭ তারিখ প্রেডিকশন) — ${M[c.m-1]} ${c.y}</h3>
+        <small>Cycle: ${fd(c.ds[0])} – ${fd(c.end)} · বাকি দিন: <b>${c.dLeft} দিন</b></small>
+      </div>
+      <div class=bm-cf-kpis>
+        <div class=bm-cf-kb><small>বর্তমান অগ্রগতি</small><b>${p(c.totPc)}</b></div>
+        <div class=bm-cf-kb style="background:#ecfdf5;border-color:#6ee7b7"><small>অন-ট্র্যাক</small><b style="color:#065f46">${onCnt} জন</b></div>
+        <div class=bm-cf-kb style="background:#fffbeb;border-color:#fcd34d"><small>সতর্ক</small><b style="color:#92400e">${warnCnt} জন</b></div>
+        <div class=bm-cf-kb style="background:#fff1f2;border-color:#fda4af"><small>ঝুঁকি</small><b style="color:#9f1239">${riskCnt} জন</b></div>
+      </div>
+      <table class=bm-cf-tbl>
+        <tr><th>#</th><th style="text-align:left">রিডার</th><th>Alloc</th><th>বর্তমান (%)</th><th>AVG/দিন</th><th>সম্ভাব্য %</th><th>সম্ভাব্য বাকি</th><th>স্ট্যাটাস</th></tr>
+        ${rows.map((x,i)=>{
+          const col=x.projPc>=95?'#059669':x.projPc>=75?'#b45309':'#b91c1c';
+          const lbl=x.projPc>=95?'অন-ট্র্যাক':x.projPc>=75?'সতর্ক':'ঝুঁকি';
+          return `<tr><td>${i+1}</td><td class=nm>${E(x.r.name)}</td><td>${n(x.a)}</td><td>${n(x.dn)} (${p(x.pc)})</td><td>${Math.round(x.avg)}</td><td><b>${p(x.projPc)}</b></td><td>${n(Math.max(0,x.a-x.proj))}</td><td style="color:${col};font-weight:800">${lbl}</td></tr>`;
+        }).join('')}
+        <tr class=tot><td colspan=2 style="text-align:left">মোট (${E(ORG)})</td><td>${n(c.totA)}</td><td>${n(c.totDn)} (${p(c.totPc)})</td><td>${totAvg}</td><td>${p(totProjPc)}</td><td>${n(totRem)}</td><td>${totProjPc>=95?'অন-ট্র্যাক':totProjPc>=75?'সতর্ক':'ঝুঁকি'}</td></tr>
+      </table>
+      <div style="margin-top:7px;font-size:8px;color:#334155;background:#f8fafc;border:1px dashed #94a3b8;padding:4px 7px;border-radius:5px">
+        💡 প্রতিটি রিডারের গড় দৈনিক গতি (AVG/দিন) ধরে আগামী ${c.dLeft} দিনের আনুমানিক হিসাব। লাল (&lt;৭৫% ঝুঁকি), হলুদ (৭৫–৯৪% সতর্ক), সবুজ (≥৯৫% অন-ট্র্যাক)।
+      </div>
+    </div>
+  </div>
+  <div class=bm-cf-foot>
+    <button type=button style="margin:0;padding:10px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:800" onclick="document.getElementById('bmCfPdfOv').remove()">← Back</button>
+    <button type=button id=bmCfShBtn class=bm-cf-sh onclick="bmDirectShareCfPdf('${M[c.m-1]}-${c.y}')">📤 Direct Share PDF</button>
+  </div>`;
+  document.body.appendChild(ov);
+}
+async function bmDirectShareCfPdf(tag){
+  const el=document.getElementById('bmCfPdfEl');
+  const btn=document.getElementById('bmCfShBtn');
+  if(!el)return;
+  if(btn){btn.disabled=true;btn.textContent='⏳ PDF তৈরি হচ্ছে...';}
+  try{
+    if(typeof html2pdf==='function'){
+      const blob=await html2pdf().set({
+        margin:6,
+        filename:`Closing-Forecast-${tag}.pdf`,
+        image:{type:'jpeg',quality:0.95},
+        html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},
+        jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+      }).from(el).outputPdf('blob');
+      const file=new File([blob],`Closing-Forecast-${tag}.pdf`,{type:'application/pdf'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:`Closing Forecast — ${tag}`});
+        if(typeof bmToast==='function')bmToast('✅ PDF শেয়ার হয়েছে!');
+      }else{
+        alert('এই ব্রাউজার সরাসরি PDF ফাইল শেয়ার সাপোর্ট করে না। অনুগ্রহ করে Android Chrome বা TWA অ্যাপ ব্যবহার করুন।');
+      }
+    }else{
+      alert('PDF শেয়ার লাইব্রেরি লোড হয়নি (ইন্টারনেট চেক করুন)।');
+    }
+  }catch(e){
+    if(e&&e.name!=='AbortError')alert('শেয়ার হয়নি: '+(e.message||e));
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='📤 Direct Share PDF';}
+  }
+}
 function vClosingForecast(){
   const c=bmRepCtx();
-  return `<div class="li noprint"><h2>Closing Forecast</h2><button onclick="T=15;R()">← Report Hub</button></div>
+  const rows=c.rows.filter(x=>x.a>0||x.dn>0).slice().sort((a,b)=>a.projPc-b.projPc);
+  const onCnt=rows.filter(x=>x.projPc>=95).length;
+  const warnCnt=rows.filter(x=>x.projPc>=75&&x.projPc<95).length;
+  const riskCnt=rows.filter(x=>x.projPc<75).length;
+  return `<div class="li noprint"><h2>Closing Forecast</h2><div style="display:flex;gap:6px"><button type=button class=p style="margin:0;padding:6px 10px;font-size:11.5px" onclick="bmOpenCfPdfPreview()">📄 PDF Preview</button><button style="margin:0" onclick="T=15;R()">← Hub</button></div></div>
   <div class=card style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #93c5fd">
     <b>১৭ তারিখ প্রেডিকশন (${M[c.m-1]} ${c.y})</b><br>
     <small style="color:#1e3a8a">বাকি দিন: <b>${c.dLeft} দিন</b> · বর্তমান মোট অগ্রগতি: <b>${p(c.totPc)}</b></small>
   </div>
-  ${c.rows.length?`<div class=card><div class=tw><table>
-    <tr><th>রিডার</th><th>বর্তমান %</th><th>AVG/দিন</th><th>১৭ তারিখ সম্ভাব্য %</th><th>সম্ভাব্য বাকি</th><th>স্ট্যাটাস</th></tr>
-    ${c.rows.slice().sort((a,b)=>a.projPc-b.projPc).map(x=>{
-      const cls=x.projPc>=95?'g':x.projPc>=75?'a':'r';
-      const lbl=x.projPc>=95?'অন-ট্র্যাক':x.projPc>=75?'সতর্ক':'ঝুঁকি';
-      return `<tr><td style="text-align:left"><b>${E(x.r.name)}</b></td><td>${p(x.pc)}</td><td>${Math.round(x.avg)}</td><td><b>${p(x.projPc)}</b></td><td>${n(Math.max(0,x.a-x.proj))}</td><td><span class="bm-rh-pill ${cls}">${lbl}</span></td></tr>`;
-    }).join('')}
-  </table></div></div>`:'<div class=card>এই সাইকেলে কোনো রিডার ডেটা নেই।</div>'}`;
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px">
+    <div class=card style="margin:0;padding:7px 4px;text-align:center"><small>অগ্রগতি</small><br><b>${p(c.totPc)}</b></div>
+    <div class=card style="margin:0;padding:7px 4px;text-align:center"><small>অন-ট্র্যাক</small><br><b style="color:#059669">${onCnt}</b></div>
+    <div class=card style="margin:0;padding:7px 4px;text-align:center"><small>সতর্ক</small><br><b style="color:#b45309">${warnCnt}</b></div>
+    <div class=card style="margin:0;padding:7px 4px;text-align:center"><small>ঝুঁকি</small><br><b style="color:#b91c1c">${riskCnt}</b></div>
+  </div>
+  ${rows.length?`<div class=card>${rows.map(x=>{
+    const cls=x.projPc>=95?'g':x.projPc>=75?'a':'r';
+    const col=x.projPc>=95?'#059669':x.projPc>=75?'#d97706':'#dc2626';
+    const lbl=x.projPc>=95?'অন-ট্র্যাক':x.projPc>=75?'সতর্ক':'ঝুঁকি';
+    return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--b);border-left:3.5px solid ${col};padding-left:8px;margin-bottom:4px">
+      <div style="flex:1;min-width:0"><b style="font-size:12px">${E(x.r.name)}</b><div style="font-size:10.5px;color:var(--m)">Done ${n(x.dn)} (${p(x.pc)}) · AVG ${Math.round(x.avg)}/দিন · সম্ভাব্য <b>${p(x.projPc)}</b></div></div>
+      <span class="bm-rh-pill ${cls}">${lbl}</span>
+    </div>`;
+  }).join('')}
+  <button type=button style="width:100%;margin-top:8px;padding:9px;border:0;border-radius:10px;background:linear-gradient(135deg,#16a34a,#10b981);color:#fff;font-weight:800" onclick="bmOpenCfPdfPreview()">📄 PDF Preview ও Direct Share</button>
+  </div>`:'<div class=card>এই সাইকেলে কোনো রিডার ডেটা নেই।</div>'}`;
 }
 
 function vAttendanceSummary(){
@@ -4309,7 +4555,7 @@ function vProfile(){
   </div>`:''}
   ${FP_MSG?`<div style="font-size:12px;font-weight:700;padding:4px 0 8px;color:${FP_MSG.startsWith('✅')?'#15803d':'var(--m)'}">${E(FP_MSG)}</div>`:''}
   <div style="text-align:center;margin:18px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.22)">
-    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v3.6 (rbt-v3.6)</div>
+    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v3.7 (rbt-v3.7)</div>
     <div style="font-size:11px;color:#047857;margin-top:2px">Last Updated: 02 Jan 2027</div>
     <div style="font-size:10.5px;color:var(--m);margin-top:3px">🔒 Your data is encrypted &amp; protected</div>
   </div>`;
@@ -5418,22 +5664,23 @@ function bmDownloadXlsx(sheetName,aoa,widths,fileName,hdrRows,extraMerges){
 
 /* Excel Export: Daily Reading Report */
 function bmExportDailyExcel(){
-  const k=dkey(), cy=(D.cyc||{})[k]||{}, rs=rd();
-  if(!rs.length)return appAlert('এই মাসে কোনো রিডার নেই।');
+  const k=dkey(), cy=(D.cyc||{})[k]||{}, rsAll=rd();
+  if(!rsAll.length)return appAlert('এই মাসে কোনো রিডার নেই।');
   const [y,m]=k.split('-').map(Number);
   const ds=dcy(m-1,y);
   const end=ds[ds.length-1];
   const rg=fd(ds[0])+' – '+fd(end);
   const td=new Date(), t0=new Date(td.getFullYear(),td.getMonth(),td.getDate());
-  const sdMap=(typeof sdCycleMinsMap==='function')?sdCycleMinsMap(ds):{byRD:{},totalM:0};
-  const B=rs.map(r=>{
+  const sdMap=(typeof bmSdReaderMap==='function')?bmSdReaderMap():{byRD:{},byR:{}};
+  const B=rsAll.map(r=>{
     const o=cy[r.emp]||{a:0,d:{}}, dd=o.d||{};
     const dn=Object.values(dd).reduce((x,v)=>x+drNum(v),0);
     const a=drNum(o.a);
     const rn=String(r.name||'').trim().toLowerCase();
     const sdM=ds.reduce((s,d)=>s+(sdMap.byRD[rn+'|'+dk(d)]||0),0);
     return {r,a,d:dd,dn,u:Math.max(0,a-dn),sdM};
-  });
+  }).filter(o=>o.a>0||o.dn>0||o.sdM>0);
+  if(!B.length)return appAlert('এই মাসে কোনো অ্যালোকেশন বা এন্ট্রি নেই।');
   const totA=B.reduce((x,o)=>x+o.a,0), totDn=B.reduce((x,o)=>x+o.dn,0), totU=Math.max(0,totA-totDn);
   const totD={};ds.forEach(d=>{const dk0=dk(d);totD[dk0]=B.reduce((x,o)=>x+drNum(o.d[dk0]),0)});
   const totSdM=B.reduce((x,o)=>x+o.sdM,0);
@@ -5442,30 +5689,30 @@ function bmExportDailyExcel(){
   const blankRow=()=>Array(totalCols).fill({v:'',s:0});
   const merges=[];
 
-  // Row 1: Classic Excel Green Title banner + right WBSEDCL · PACE
+  // Row 1: Classic Excel Green Title banner (#107C41) + right WBSEDCL · PACE
   const r0=blankRow();
   r0[0]={v:`${ORG} — Daily Reading Report (${mcLabel(k)} • ${rg})`,s:1};
   merges.push(`A1:${xlCol(totalCols-4)}1`);
   r0[totalCols-3]={v:'WBSEDCL · PACE',s:1};
   merges.push(`${xlCol(totalCols-3)}1:${xlCol(totalCols-1)}1`);
 
-  // Row 2: Date (merged A2:A3) + Reader Names + TOTAL (ALL)
+  // Row 2: Date (merged A2:A3) + Reader Names + TOTAL (ALL) (s:10 = #E6F4EA bold dark green)
   const r1=blankRow();
-  r1[0]={v:'Date',s:3};
+  r1[0]={v:'Date',s:10};
   merges.push('A2:A3');
   ALL.forEach((o,idx)=>{
     const c=1+idx*3;
-    r1[c]={v:o.r.name,s:3};
+    r1[c]={v:o.r.name,s:10};
     merges.push(`${xlCol(c)}2:${xlCol(c+2)}2`);
   });
 
-  // Row 3: Sub-headers
+  // Row 3: Sub-headers (s:10 = #E6F4EA bold dark green)
   const r2=blankRow();
   ALL.forEach((o,idx)=>{
     const c=1+idx*3;
-    r2[c]={v:'Total Alloc',s:3};
-    r2[c+1]={v:'Complete',s:3};
-    r2[c+2]={v:'Unbill',s:3};
+    r2[c]={v:'Total Alloc',s:10};
+    r2[c+1]={v:'Complete',s:10};
+    r2[c+2]={v:'Unbill',s:10};
   });
 
   // Row 4: Summary row
@@ -5480,24 +5727,24 @@ function bmExportDailyExcel(){
     r3[c+2]={v:`${n(o.u)} (${up})`,s:5};
   });
 
-  // Row 5: ⚡ Power Off row (reader-wise + TOTAL)
+  // Row 5: ⚡ Power Off row (s:9 = soft orange #FFF7ED, bold #9A3412)
   const rPo=blankRow();
-  rPo[0]={v:'⚡ Power Off',s:5};
+  rPo[0]={v:'⚡ Power Off',s:9};
   ALL.forEach((o,idx)=>{
     const c=1+idx*3;
     const lbl=o.sdM>0?(typeof sdFmtDur==='function'?sdFmtDur(o.sdM):o.sdM+'m')+(o.isTot?' (মোট)':' (এই মাসে)'):'0h 00m';
-    rPo[c]={v:lbl,s:5};
+    rPo[c]={v:lbl,s:9};
     merges.push(`${xlCol(c)}5:${xlCol(c+2)}5`);
   });
 
-  // Row 6: Schedule header row
+  // Row 6: Schedule header row (s:11 = dark green #14532D white bold)
   const r4=blankRow();
-  r4[0]={v:'Schedule',s:3};
+  r4[0]={v:'Schedule',s:11};
   ALL.forEach((o,idx)=>{
     const c=1+idx*3;
-    r4[c]={v:'Target',s:3};
-    r4[c+1]={v:'Achieved',s:3};
-    r4[c+2]={v:'Status / গতি',s:3};
+    r4[c]={v:'Target',s:11};
+    r4[c+1]={v:'Achieved',s:11};
+    r4[c+2]={v:'Status / গতি',s:11};
   });
 
   const aoa=[r0,r1,r2,r3,rPo,r4];
@@ -5533,7 +5780,7 @@ function bmExportDailyExcel(){
     aoa.push(row);
   });
 
-  // Daily reading rows (18 Dec – 17 Jan), each reader merged across 3 cols + TOTAL
+  // Daily reading rows (18 Dec – 17 Jan)
   ds.forEach((d)=>{
     const rowNum=aoa.length+1;
     const row=blankRow();
@@ -5552,7 +5799,7 @@ function bmExportDailyExcel(){
   });
 
   const ws=[14];
-  ALL.forEach(()=>{ws.push(13,13,20)});
+  ALL.forEach(()=>{ws.push(12,13,20)});
   bmDownloadXlsx('Daily Reading',aoa,ws,`Daily-Reading-${k}.xlsx`,3,merges);
 }
 
@@ -6858,7 +7105,7 @@ async function bmLoadPmLocations(force){
 function bmInlineMarqHtml(refDate){
   const todayItems=(typeof bmGetTodayHolidayBannerItems==='function')?bmGetTodayHolidayBannerItems(refDate):[];
   const eveItems=(typeof bmGetTomorrowHolidayItems==='function')?bmGetTomorrowHolidayItems(refDate):[];
-  let cls='bm-in-marq', tag='● Live', txt='Billing Monitor v3.6 · '+(ORG||'WBSEDCL')+' · Cloud Synced';
+  let cls='bm-in-marq', tag='● Live', txt='Billing Monitor v3.7 · '+(ORG||'WBSEDCL')+' · Cloud Synced';
   if(todayItems.length){
     cls='bm-in-marq today'; tag='🎉 আজ ছুটি';
     txt=todayItems.map(it=>it.dt+' · '+it.txt).join('  |  ')+' — 2027 ছুটির তালিকা দেখতে ট্যাপ করুন';
