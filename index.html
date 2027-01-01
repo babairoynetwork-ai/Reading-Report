@@ -1377,6 +1377,83 @@ body.bm-ccc-rb .mc18-kpi{padding:9px 5px!important}
 body.bm-ccc-rb .mc18-spot{padding:8px 11px!important;margin-bottom:8px!important}
 body.bm-ccc-rb .mc18-tile{padding:12px 8px 10px!important}
 
+
+/* ===== rbt-v3.3: #06 Asymmetric Bento Quick Modules + #06 Unified Profile + T=27 Filters ===== */
+.bm-bento06{display:grid;grid-template-columns:1.12fr 1fr;gap:8px;margin-top:6px}
+.bm-bento06-tall{
+  grid-row:span 2;border:none;text-align:left;cursor:pointer;font:inherit;
+  background:linear-gradient(160deg,#1d4ed8 0%,#1e40af 100%);
+  color:#fff;border-radius:16px;padding:13px 12px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+  box-shadow:0 8px 20px rgba(29,78,216,.24);transition:transform .12s;
+}
+.bm-bento06-tall:active{transform:scale(.98)}
+.bm-bento06-tall b{display:block;font-size:14px;font-weight:800;color:#fff;line-height:1.25}
+.bm-bento06-tall small{display:block;font-size:11.5px;color:rgba(255,255,255,.86);margin-top:3px;line-height:1.3}
+.bm-bento06-sm{
+  border:1px solid var(--bd);text-align:left;cursor:pointer;font:inherit;
+  background:var(--c);color:var(--t);border-radius:14px;padding:10px 10px;
+  display:flex;align-items:center;gap:9px;
+  box-shadow:0 2px 8px rgba(15,23,42,.04);transition:transform .12s;
+}
+.bm-bento06-sm:active{transform:scale(.98)}
+.bm-bento06-ico{
+  width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;
+  flex-shrink:0;color:#fff;
+}
+.bm-bento06-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.bm-bento06-sm b{display:block;font-size:12.5px;font-weight:800;color:var(--t);line-height:1.2}
+.bm-bento06-sm small{display:block;font-size:10.8px;color:var(--m);margin-top:2px;line-height:1.2}
+.bm-bento06-bot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+body.dark .bm-bento06-sm{background:#131c31;border-color:#24324f}
+
+/* #06 Asymmetric Bento Profile (All Users: Owner, PM, CCC) */
+.bm-p06-top{display:grid;grid-template-columns:1.15fr 1fr;gap:8px;margin-bottom:8px}
+.bm-p06-hero{
+  grid-row:span 2;background:linear-gradient(155deg,#1e3a8a 0%,#1d4ed8 55%,#2563eb 100%);
+  color:#fff;border-radius:16px;padding:13px 12px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+  box-shadow:0 8px 20px rgba(29,78,216,.24);
+}
+.bm-p06-av{
+  width:48px;height:48px;border-radius:50%;background:#fff;padding:2px;
+  border:2px solid rgba(255,255,255,.75);object-fit:contain;
+}
+.bm-p06-nm{font-size:15px;font-weight:800;color:#fff;line-height:1.2}
+.bm-p06-sub{font-size:11px;color:rgba(255,255,255,.86);margin-top:2px;word-break:break-word}
+.bm-p06-pill{
+  display:inline-flex;align-items:center;gap:4px;margin-top:6px;
+  padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:700;
+  background:rgba(255,255,255,.2);color:#fff;width:fit-content;
+}
+.bm-p06-card{
+  background:var(--c);border:1px solid var(--bd);border-radius:14px;padding:10px 11px;
+  box-shadow:0 2px 8px rgba(15,23,42,.04);
+}
+.bm-p06-micro{font-size:9.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--m)}
+.bm-p06-val{font-size:13px;font-weight:800;color:var(--t);margin-top:2px;word-break:break-word}
+.bm-p06-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.bm-p06-actbtn{
+  border:1px solid var(--bd);background:var(--c);color:var(--t);border-radius:13px;
+  padding:10px;text-align:left;cursor:pointer;font:inherit;width:100%;margin:0;
+  box-shadow:0 2px 8px rgba(15,23,42,.04);
+}
+.bm-p06-actbtn b{display:block;font-size:12.5px;font-weight:800;color:var(--t)}
+.bm-p06-actbtn small{display:block;font-size:10.5px;color:var(--m);margin-top:2px}
+.bm-p06-actbtn.red{border-color:rgba(220,38,38,.3);background:rgba(220,38,38,.06);color:#dc2626}
+.bm-p06-actbtn.red b{color:#dc2626}
+body.dark .bm-p06-card,body.dark .bm-p06-actbtn{background:#131c31;border-color:#24324f}
+body.dark .bm-p06-actbtn.red{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.35)}
+body.dark .bm-p06-actbtn.red b{color:#fca5a5}
+
+/* T=27 User Locations & Last Login Filter Bar */
+.ul-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-bottom:10px}
+.ul-filters label{display:block;font-size:10.5px;font-weight:700;color:var(--m);margin-bottom:3px}
+.ul-filters select{width:100%;margin:0;padding:7px 8px;border-radius:9px;font-size:12px}
+.ul-role-tag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.ul-role-tag.pm{background:#dbeafe;color:#1d4ed8}
+.ul-role-tag.ccc{background:#dcfce7;color:#15803d}
+
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
@@ -2936,7 +3013,7 @@ function vH(){
     <button type=button class=n25-t onclick="T=11;R();scrollTo(0,0)"><b>👥 PM &amp; CCC</b><small>Manage Accounts</small></button>
     <button type=button class=n25-t onclick="navOpenSub(20,15);R();scrollTo(0,0)"><b>🏆 CCC Ranking</b><small>Top-3 Podium &amp; Score</small></button>
     <button type=button class=n25-t style="border-left-color:#0f766e" onclick="T=12;R();scrollTo(0,0)"><b>🪪 User Details</b><small>Admin &amp; PM Contact List</small></button>
-    <button type=button class=n25-t style="border-left-color:#1d4ed8;background:linear-gradient(135deg,#eff6ff,#fff)" onclick="T=27;R();scrollTo(0,0)"><b>📍 PM Locations</b><small>Check-in &amp; Map View</small></button>
+    <button type=button class=n25-t style="border-left-color:#1d4ed8;background:linear-gradient(135deg,#eff6ff,#fff)" onclick="T=27;R();scrollTo(0,0)"><b>📍 User Locations</b><small>Last Login &amp; PM Map</small></button>
   </div>`:isPM?`<div class=n25-bn><span>PM CONTROL MODULES</span><span class=pm>PM</span></div>
   <div class=n25-grid>
     <button type=button class=n25-t onclick="T=10;admDPM='';admDDiv='';admDSel=false;R();scrollTo(0,0)"><b>📊 Daily Div/CCC</b><small>Division &amp; CCC Summary</small></button>
@@ -2944,19 +3021,36 @@ function vH(){
     <button type=button class=n25-t onclick="T=11;R();scrollTo(0,0)"><b>👥 CCC Admins</b><small>Manage CCC Accounts</small></button>
     <button type=button class=n25-t onclick="navOpenSub(20,15);R();scrollTo(0,0)"><b>🏆 CCC Ranking</b><small>Top-3 Podium &amp; Score</small></button>
     <button type=button class=n25-t style="grid-column:1/-1;border-left-color:#0284c7" onclick="navOpenSub(25,15);R();scrollTo(0,0)"><b>📈 Division vs Division Trend</b><small>3 / 6-Month Performance Chart &amp; Badges</small></button>
-  </div>`:`<div class=tiles>${tiles.map(([l,i,c,svgP],idx)=>{
-    let badgeHtml='';
-    if(i===6&&showProgress){
-      badgeHtml=st.pendingCnt>0?`<span class="mc18-tbadge red">${st.pendingCnt} Pending</span>`:`<span class="mc18-tbadge grn">✓ Done</span>`;
-    }else if(i===17){
-      badgeHtml=sdCnt>0?`<span class="mc18-tbadge red mc18-pulse">● ${sdCnt} ON</span>`:`<span class="mc18-tbadge grn">✓ All OK</span>`;
-    }else if(i===4&&bkInfo.badge){
-      badgeHtml=`<span class="mc18-tbadge ${bkInfo.cls}">${bkInfo.badge}</span>`;
-    }
-    const icoHtml=i===6?`<div class=mc18-cal><div class=mc18-cal-top>${cy.shortMon}</div><div class=mc18-cal-body>${cy.dayNum}</div></div>`:`<div class=tile-ico style="background:linear-gradient(135deg,${tileGrad[i]||`${c},${c}`})"><svg viewBox="0 0 24 24" aria-hidden="true">${svgP}</svg></div>`;
-    const subCls=(i===4&&bkInfo.subCls)?` ${bkInfo.subCls}`:'';
-    return `<button class="${idx===tiles.length-1&&tiles.length%2===1?'full ':''}${(i==4&&bdue())||((i==8||i==9)&&nwDue())?'due':''}" onclick="T=${i};showR=false;admRSel=false;admRDiv='';admDPM='';admDDiv='';admDSel=false;showDRList=false;drTab='div';drDiv='';drCDiv='';drCId='';pmNWSel=false;pmNWDiv='';pmRStep=0;editCccUid=null;showCccForm=false;nwOk=nwShow=nwFromSaved=false;mrwOk=mrwShow=mrwFromSaved=false;mrwDiv='';mrwSel=false;mrwFiltMr='';mrwFiltDt='';eSet(false);R();scrollTo(0,0)">${badgeHtml}${icoHtml}<span class=tile-lbl>${l}</span><small class="tile-sub${subCls}">${tileSub[i]||''}</small></button>`;
-  }).join('')}</div>`}
+  </div>`:`<div class=bm-bento06>
+    <button type=button class=bm-bento06-tall onclick="T=6;R();scrollTo(0,0)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;width:100%">
+        <div class=mc18-cal style="margin:0"><div class=mc18-cal-top>${cy.shortMon}</div><div class=mc18-cal-body>${cy.dayNum}</div></div>
+        <span class="mc18-tbadge ${st.pendingCnt>0?'red':'grn'}" style="position:static">${st.pendingCnt>0?`${st.pendingCnt} Pending`:'✓ Done'}</span>
+      </div>
+      <div>
+        <b>Daily Reading Report</b>
+        <small>${st.pendingCnt>0?`${st.pendingCnt} জন বাকি (Leave বাদে)`:'আজ সবার এন্ট্রি সম্পন্ন'}</small>
+      </div>
+    </button>
+    <button type=button class=bm-bento06-sm onclick="T=0;R();scrollTo(0,0)">
+      <div class=bm-bento06-ico style="background:linear-gradient(135deg,#059669,#10b981)"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <div style="min-width:0"><b>Reader Details</b><small>Device ID Match</small></div>
+    </button>
+    <button type=button class=bm-bento06-sm onclick="T=16;R();scrollTo(0,0)">
+      <div class=bm-bento06-ico style="background:linear-gradient(135deg,#0284c7,#38bdf8)"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <div style="min-width:0"><b>Consumer</b><small>Upload Excel</small></div>
+    </button>
+  </div>
+  <div class=bm-bento06-bot>
+    <button type=button class=bm-bento06-sm onclick="T=17;R();scrollTo(0,0)">
+      <div class=bm-bento06-ico style="background:linear-gradient(135deg,#dc2626,#f87171)"><svg viewBox="0 0 24 24"><path d="M10.513 4.856 13.12 2.17a.5.5 0 0 1 .86.46l-1.377 4.317"/><path d="M15.656 10H20a1 1 0 0 1 .78 1.63l-1.72 1.773"/><path d="M16.273 16.273 10.88 21.83a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14H4a1 1 0 0 1-.78-1.63l4.507-4.643"/><path d="m2 2 20 20"/></svg></div>
+      <div style="min-width:0"><b>Shutdown</b><small>${sdCnt>0?`${sdCnt} টি লাইন অফ`:'✓ All OK'}</small></div>
+    </button>
+    <button type=button class=bm-bento06-sm onclick="T=4;R();scrollTo(0,0)">
+      <div class=bm-bento06-ico style="background:linear-gradient(135deg,#475569,#64748b)"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></div>
+      <div style="min-width:0"><b>Backup</b><small>${E(bkInfo.sub||'Safe · Today')}</small></div>
+    </button>
+  </div>`}
   ${ip?'<button class=p style="margin-top:14px" onclick="ip.prompt();ip=null;R()">📲 Install App</button>':''}
   <div class=hf><div class=hf-inner style="justify-content:center"><span id=hdt>${fmtDT()}</span></div></div>`;
 }
@@ -3718,38 +3812,64 @@ function vConsumerDash(){
 
 function vProfile(){
   const isOwn=UP&&UP.role==='owner', isPM=UP&&UP.role==='pm';
-  const roleTxt=isOwn?'Admin':isPM?'Project Manager':'CCC Admin';
+  const roleTxt=isOwn?'Main Admin':isPM?'Project Manager':'CCC Admin';
   const subTxt=isOwn?'All Divisions & CCCs':isPM?'Project Manager Portal':E(ORG);
   const curOff=ALL_OFF.find(o=>o.id===(UP&&UP.officeId||OID));
   const offCode=(UP&&UP.officeCode)||(curOff&&curOff.officeCode)||'-';
   const sapCode=(UP&&UP.sapCode)||(curOff&&curOff.sapCode)||'-';
+  const fpOn=Boolean(CU&&fpGetRec(CU.uid));
+  const syncTxt=SYNC_ST||'☁️ Synced';
   return `<h2>Profile &amp; Settings</h2>
-  <div class=card style="text-align:center">
-    <div class=pace-logo-wrap style="width:62px;height:62px;margin:0 auto 10px"><img src="${PACE_LOGO}" alt="PACE Logo"></div>
-    <div style="font-size:18px;font-weight:800">${E(UP.name||CU.email)}</div>
-    <small style="display:block;margin-top:2px">${E(roleTxt)} · ${subTxt}</small>
-    <small style="display:block;color:var(--m)">${E(CU.email||'')}</small>
+  <div class=bm-p06-top>
+    <div class=bm-p06-hero>
+      <img class=bm-p06-av src="${PACE_LOGO}" alt="PACE Logo">
+      <div>
+        <div class=bm-p06-nm>${E(UP.name||CU.email)}</div>
+        <div class=bm-p06-sub>${E(roleTxt)}</div>
+        <div class=bm-p06-sub>${subTxt}</div>
+        <div class=bm-p06-sub style="opacity:.78;font-size:10px">${E(CU.email||'')}</div>
+        <div class=bm-p06-pill id=syncst>${E(syncTxt)}</div>
+      </div>
+    </div>
+    <div class=bm-p06-card>
+      <div class=bm-p06-micro>${!isOwn&&!isPM?'Office / SAP':'Portal Scope'}</div>
+      <div class=bm-p06-val>${!isOwn&&!isPM?`${E(offCode)} / ${E(sapCode)}`:(isOwn?'All CCCs':'PM View')}</div>
+      <small style="color:var(--m);font-size:10.5px">${!isOwn&&!isPM?'WBSEDCL':'PACE Services'}</small>
+    </div>
+    <div class=bm-p06-card style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+      <div>
+        <div class=bm-p06-micro>Biometric</div>
+        <div class=bm-p06-val style="font-size:12px">Lock</div>
+      </div>
+      <label class=bm-sw><input type=checkbox ${fpOn?'checked':''} onchange="if(this.checked)fpEnable();else fpDisable()"><span></span></label>
+    </div>
   </div>
-  <div class=card>
-    ${!isOwn&&!isPM?`<div class=prow><span>Office Code</span><b>${E(offCode)}</b></div>
-    <div class=prow><span>SAP Code</span><b>${E(sapCode)}</b></div>`:''}
-    <div class=prow><span>Cloud Status</span><b id=syncst style="color:var(--g)">${SYNC_ST||'☁️ Synced'}</b></div>
-    <div class=prow><span>Last Login</span><b>${E(fmtLastLogin())}</b></div>
-    <div class=prow><span>Theme Mode</span>${thmBtnHtml()}</div>
-    ${!isOwn?`<div class=prow><span>Change Password</span><button type=button class=thm-btn onclick="openChangePw()">Update</button></div>`:''}
-    <div class=prow><span>Cloud Force Save</span><button type=button class=thm-btn onclick="cloudSave()">Save Now</button></div>
-    <div class=prow><span>Fingerprint Login</span><label class=bm-sw><input type=checkbox ${CU&&fpGetRec(CU.uid)?'checked':''} onchange="if(this.checked)fpEnable();else fpDisable()"><span></span></label></div>
-    ${CU&&fpGetRec(CU.uid)?`<div class=prow><span>Test / Remove Fingerprint</span><span style="display:flex;gap:6px"><button type=button class=thm-btn onclick="FP_LOCKED=true;FP_MSG='';R()">Lock App</button><button type=button class=thm-btn onclick="fpTest()">Test</button><button type=button class=thm-btn style="color:#dc2626" onclick="fpDisable()">Remove</button></span></div>`:''}
-    ${FP_MSG?`<div style="font-size:12px;font-weight:700;padding:4px 0 8px;color:${FP_MSG.startsWith('✅')?'#15803d':'var(--m)'}">${E(FP_MSG)}</div>`:''}
-    <div class=prow><span>Account</span><button type=button class=thm-btn style="color:#dc2626" onclick="doLogout()">Logout</button></div>
+  <div class=bm-p06-grid2>
+    <button type=button class=bm-p06-actbtn onclick="cloudSave()">
+      <b>☁️ Force Save</b>
+      <small>${E(fmtLastLogin())}</small>
+    </button>
+    <div class=bm-p06-card style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+      <div><b style="font-size:12.5px">Theme</b><small style="display:block;font-size:10.5px;color:var(--m)">Day / Night</small></div>
+      ${thmBtnHtml()}
+    </div>
   </div>
+  <div class=bm-p06-grid2>
+    ${!isOwn?`<button type=button class=bm-p06-actbtn onclick="openChangePw()"><b>🔑 Password</b><small>Update account password</small></button>`:`<button type=button class=bm-p06-actbtn onclick="T=27;R();scrollTo(0,0)"><b>📍 User Locations</b><small>Last Login &amp; PM Map</small></button>`}
+    <button type=button class="bm-p06-actbtn red" onclick="doLogout()"><b>🚪 Logout</b><small>Sign out safely</small></button>
+  </div>
+  ${fpOn?`<div class=card style="padding:10px 12px;margin-bottom:10px">
+    <div class=prow style="border:none;padding:2px 0"><span>Test / Remove Fingerprint</span><span style="display:flex;gap:6px"><button type=button class=thm-btn onclick="FP_LOCKED=true;FP_MSG='';R()">Lock App</button><button type=button class=thm-btn onclick="fpTest()">Test</button><button type=button class=thm-btn style="color:#dc2626" onclick="fpDisable()">Remove</button></span></div>
+  </div>`:''}
+  ${FP_MSG?`<div style="font-size:12px;font-weight:700;padding:4px 0 8px;color:${FP_MSG.startsWith('✅')?'#15803d':'var(--m)'}">${E(FP_MSG)}</div>`:''}
   ${bmProfilePrefsHtml()}
-  <div style="text-align:center;margin:22px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.22)">
-    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v3.2 (rbt-v32)</div>
+  <div style="text-align:center;margin:18px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.22)">
+    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v3.3 (rbt-v3.3)</div>
     <div style="font-size:11px;color:#047857;margin-top:2px">Last Updated: 01 Jan 2027</div>
-    <div style="font-size:10.5px;color:var(--m);margin-top:6px;font-weight:600">🔒 Your data is encrypted &amp; protected</div>
+    <div style="font-size:10.5px;color:var(--m);margin-top:3px">🔒 Your data is encrypted &amp; protected</div>
   </div>`;
 }
+
 function navGo(idx){
   if(idx<0){navStack=[]}else if(T!==idx){if(T>=0&&navStack[navStack.length-1]!==T)navStack.push(T);try{history.pushState({p:1,t:idx},'')}catch{}}
   T=idx;
@@ -6226,50 +6346,143 @@ async function bmLoadPmLocations(force){
   BM_PM_LOCS_LOADING=false; R();
 }
 
+let UL_ROLE='all', UL_PM='', UL_DIV='', UL_CCC='';
+function ulFmtRel(ts){
+  if(!ts)return 'No login yet';
+  const diffMin=Math.floor((Date.now()-ts)/60000);
+  if(diffMin<1)return 'Just now';
+  if(diffMin<60)return diffMin+'m ago';
+  if(diffMin<1440)return Math.floor(diffMin/60)+'h ago';
+  return Math.floor(diffMin/1440)+'d ago';
+}
+function ulResetFilters(){ UL_ROLE='all'; UL_PM=''; UL_DIV=''; UL_CCC=''; R(); }
 function vPmLocations(){
-  if(!UP||UP.role!=='owner')return `<div class=card><h3>Access Denied</h3><p>শুধুমাত্র Main Admin PM Locations দেখতে পারবেন।</p></div>`;
+  if(!UP||UP.role!=='owner')return `<div class=card><h3>Access Denied</h3><p>শুধুমাত্র Main Admin এই প্যানেলটি দেখতে পারবেন।</p></div>`;
   if(!Object.keys(BM_PM_LOCS).length&&!BM_PM_LOCS_LOADING&&!BM_PM_LOCS_ERR){
     setTimeout(()=>bmLoadPmLocations(true),40);
   }
   const pms=ALL_USR.filter(u=>u.role==='pm');
+  const cccs=ALL_USR.filter(u=>u.role==='ccc');
+  const pmOfCcc=u=>pms.find(p=>p.uid===u.pmUid)||(pms.length===1?pms[0]:null);
+  const divOfUser=u=>{
+    if(u.division)return String(u.division).trim();
+    const o=ALL_OFF.find(x=>x.id===u.officeId);
+    if(o&&typeof offDiv==='function')return offDiv(o);
+    return (o&&o.division)||'Unassigned';
+  };
+  const divsForPm=UL_PM
+    ?[...new Set(cccs.filter(u=>{const p=pmOfCcc(u);return p&&p.uid===UL_PM;}).map(divOfUser))].sort()
+    :[...new Set(cccs.map(divOfUser))].sort();
+  if(UL_DIV&&!divsForPm.includes(UL_DIV))UL_DIV='';
+  const cccsForSel=cccs.filter(u=>{
+    if(UL_PM){const p=pmOfCcc(u);if(!p||p.uid!==UL_PM)return false;}
+    if(UL_DIV&&divOfUser(u)!==UL_DIV)return false;
+    return true;
+  }).sort((a,b)=>String(a.officeName||a.name||'').localeCompare(String(b.officeName||b.name||'')));
+  if(UL_CCC&&!cccsForSel.some(u=>u.officeId===UL_CCC||u.uid===UL_CCC))UL_CCC='';
+
+  let list=ALL_USR.filter(u=>u.role==='pm'||u.role==='ccc');
+  if(UL_ROLE==='pm')list=list.filter(u=>u.role==='pm');
+  else if(UL_ROLE==='ccc')list=list.filter(u=>u.role==='ccc');
+  if(UL_PM){
+    list=list.filter(u=>u.role==='pm'?u.uid===UL_PM:((pmOfCcc(u)||{}).uid===UL_PM));
+  }
+  if(UL_DIV){
+    list=list.filter(u=>u.role==='ccc'&&divOfUser(u)===UL_DIV);
+  }
+  if(UL_CCC){
+    list=list.filter(u=>u.role==='ccc'&&(u.officeId===UL_CCC||u.uid===UL_CCC));
+  }
+
   const nowMs=Date.now();
-  let liveCnt=0, recCnt=0, offCnt=0;
-  const rows=pms.map(u=>{
-    const rec=BM_PM_LOCS[u.uid]||null;
-    const hasCoords=rec&&typeof rec.lat==='number'&&typeof rec.lng==='number'&&rec.status==='active';
-    const ageMin=hasCoords&&rec.ts?Math.floor((nowMs-rec.ts)/60000):999999;
-    let stCls='pm-loc-off', stTxt='🔴 Location Off';
-    if(hasCoords&&ageMin<=10){stCls='pm-loc-live';stTxt=`🟢 Active (${ageMin<=0?'Just now':ageMin+'m ago'})`;liveCnt++;}
-    else if(hasCoords&&ageMin<=1440){stCls='pm-loc-rec';stTxt=`🟡 ${ageMin<60?ageMin+'m ago':Math.floor(ageMin/60)+'h ago'}`;recCnt++;}
-    else{offCnt++;}
-    const timeStr=rec&&rec.ts?new Date(rec.ts).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'কোনো ডেটা নেই';
-    const mapUrl=hasCoords?`https://www.google.com/maps?q=${rec.lat},${rec.lng}`:'#';
-    const coordTxt=hasCoords?`Lat: ${rec.lat.toFixed(4)}, Lng: ${rec.lng.toFixed(4)} (±${rec.accuracy||0}m)`:'লোকেশন শেয়ার করেনি';
+  let pmLiveCnt=0, loggedTodayCnt=0, locOffCnt=0;
+  list.forEach(u=>{
+    const llMs=u.lastLogin?Date.parse(u.lastLogin):0;
+    if(llMs&&(nowMs-llMs)<=86400000)loggedTodayCnt++;
+    if(u.role==='pm'){
+      const rec=BM_PM_LOCS[u.uid]||null;
+      const hasCoords=rec&&typeof rec.lat==='number'&&typeof rec.lng==='number'&&rec.status==='active';
+      const ageMin=hasCoords&&rec.ts?Math.floor((nowMs-rec.ts)/60000):999999;
+      if(hasCoords&&ageMin<=10)pmLiveCnt++;
+      else if(!hasCoords||ageMin>1440)locOffCnt++;
+    }
+  });
+
+  const rows=list.map(u=>{
+    const isPm=u.role==='pm';
+    const llMs=u.lastLogin?Date.parse(u.lastLogin):0;
+    const llTxt=llMs?new Date(llMs).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'এখনো লগইন নেই';
+    const llRel=llMs?ulFmtRel(llMs):'';
+    const roleBadge=isPm?'<span class="ul-role-tag pm">PM</span>':'<span class="ul-role-tag ccc">CCC Admin</span>';
+    const subInfo=isPm
+      ? E(u.email||'')
+      : `${E(u.officeName||u.officeId||'-')} · ${E(divOfUser(u))} · ${E(u.email||'')}`;
+
+    let locHtml='', actionHtml='';
+    if(isPm){
+      const rec=BM_PM_LOCS[u.uid]||null;
+      const hasCoords=rec&&typeof rec.lat==='number'&&typeof rec.lng==='number'&&rec.status==='active';
+      const ageMin=hasCoords&&rec.ts?Math.floor((nowMs-rec.ts)/60000):999999;
+      let stCls='pm-loc-off', stTxt='🔴 Location Off';
+      if(hasCoords&&ageMin<=10){stCls='pm-loc-live';stTxt=`🟢 Active (${ageMin<=0?'Just now':ageMin+'m ago'})`;}
+      else if(hasCoords&&ageMin<=1440){stCls='pm-loc-rec';stTxt=`🟡 ${ageMin<60?ageMin+'m ago':Math.floor(ageMin/60)+'h ago'}`;}
+      const mapUrl=hasCoords?`https://www.google.com/maps?q=${rec.lat},${rec.lng}`:'#';
+      const coordTxt=hasCoords?`Lat: ${rec.lat.toFixed(4)}, Lng: ${rec.lng.toFixed(4)} (±${rec.accuracy||0}m)`:'লোকেশন শেয়ার করেনি';
+      locHtml=`<div style="font-size:11px;color:var(--t);margin-top:3px">📍 ${coordTxt}</div>`;
+      actionHtml=`<span class="pm-loc-st ${stCls}">${stTxt}</span><a class="pm-loc-map ${hasCoords?'':'dis'}" href="${mapUrl}" target="_blank" rel="noopener">View on Map ↗</a>`;
+    }else{
+      locHtml=`<div style="font-size:10.8px;color:var(--m);margin-top:3px">📍 Location: আপাতত CCC Admin থেকে বন্ধ</div>`;
+      actionHtml=`<span class="pm-loc-st" style="background:#f1f5f9;color:#475569">Last Login Only</span>`;
+    }
+
     return `<div class=pm-loc-item>
-      <div style="min-width:200px;flex:1">
-        <div style="font-size:13.5px;font-weight:800;color:var(--t)">${E(u.name||u.email||'PM User')}</div>
-        <div style="font-size:11px;color:var(--m);margin-top:2px">${E(u.email||'')}</div>
-        <div style="font-size:11px;color:var(--t);margin-top:3px">${coordTxt} · ${E(timeStr)}</div>
+      <div style="min-width:210px;flex:1">
+        <div style="font-size:13.5px;font-weight:800;color:var(--t)">${E(u.name||u.email||'User')}${roleBadge}</div>
+        <div style="font-size:11px;color:var(--m);margin-top:2px">${subInfo}</div>
+        <div style="font-size:11.2px;color:#1d4ed8;font-weight:700;margin-top:3px">🕒 Last Login: ${E(llTxt)}${llRel?` (${E(llRel)})`:''}</div>
+        ${locHtml}
       </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span class="pm-loc-st ${stCls}">${stTxt}</span>
-        <a class="pm-loc-map ${hasCoords?'':'dis'}" href="${mapUrl}" target="_blank" rel="noopener">View on Map ↗</a>
-      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${actionHtml}</div>
     </div>`;
   }).join('');
+
   return `<div class=card style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-    <div><h3 style="margin:0">📍 PM Locations</h3><small style="color:var(--m)">শুধুমাত্র Main Admin দৃশ্যমান (Foreground Check-in)</small></div>
-    <button type=button class=p style="margin:0;padding:8px 12px" onclick="bmLoadPmLocations(true)">🔄 Refresh</button>
+    <div><h3 style="margin:0">📍 User Locations &amp; Last Login</h3><small style="color:var(--m)">শুধুমাত্র Main Admin দৃশ্যমান · GPS শুধু PM-এর জন্য</small></div>
+    <div style="display:flex;gap:6px">
+      <button type=button class=thm-btn onclick="ulResetFilters()">Reset Filter</button>
+      <button type=button class=p style="margin:0;padding:8px 12px" onclick="bmLoadPmLocations(true)">🔄 Refresh</button>
+    </div>
+  </div>
+  <div class=card style="padding:10px 12px;margin-bottom:10px">
+    <div class=ul-filters>
+      <div><label>Role</label><select onchange="UL_ROLE=this.value;R()">
+        <option value="all" ${UL_ROLE==='all'?'selected':''}>All Users (PM + CCC)</option>
+        <option value="pm" ${UL_ROLE==='pm'?'selected':''}>PM Only</option>
+        <option value="ccc" ${UL_ROLE==='ccc'?'selected':''}>CCC Admin Only</option>
+      </select></div>
+      <div><label>1. Select PM</label><select onchange="UL_PM=this.value;UL_DIV='';UL_CCC='';R()">
+        <option value="">All PMs</option>
+        ${pms.map(p=>`<option value="${E(p.uid)}" ${UL_PM===p.uid?'selected':''}>${E(p.name||p.email)}</option>`).join('')}
+      </select></div>
+      <div><label>2. Select Division</label><select onchange="UL_DIV=this.value;UL_CCC='';R()">
+        <option value="">All Divisions</option>
+        ${divsForPm.map(d=>`<option value="${E(d)}" ${UL_DIV===d?'selected':''}>${E(d)}</option>`).join('')}
+      </select></div>
+      <div><label>3. Select CCC</label><select onchange="UL_CCC=this.value;R()">
+        <option value="">All CCCs</option>
+        ${cccsForSel.map(u=>`<option value="${E(u.officeId||u.uid)}" ${UL_CCC===(u.officeId||u.uid)?'selected':''}>${E(u.officeName||u.name||u.email)}</option>`).join('')}
+      </select></div>
+    </div>
   </div>
   <div class=pm-loc-kpis>
-    <div class=pm-loc-kpi><small>মোট PM</small><b>${pms.length}</b></div>
-    <div class=pm-loc-kpi style="border-top-color:#16a34a"><small>Active (&le;10m)</small><b>${liveCnt}</b></div>
-    <div class=pm-loc-kpi style="border-top-color:#f59e0b"><small>Recent Today</small><b>${recCnt}</b></div>
-    <div class=pm-loc-kpi style="border-top-color:#dc2626"><small>Location Off</small><b>${offCnt}</b></div>
+    <div class=pm-loc-kpi><small>মোট ইউজার</small><b>${list.length}</b></div>
+    <div class=pm-loc-kpi style="border-top-color:#16a34a"><small>PM Active (&le;10m)</small><b>${pmLiveCnt}</b></div>
+    <div class=pm-loc-kpi style="border-top-color:#2563eb"><small>Logged In Today</small><b>${loggedTodayCnt}</b></div>
+    <div class=pm-loc-kpi style="border-top-color:#dc2626"><small>PM Location Off</small><b>${locOffCnt}</b></div>
   </div>
   ${BM_PM_LOCS_LOADING?'<div class=card>Loading PM locations...</div>':''}
   ${BM_PM_LOCS_ERR?`<div class=card style="color:#dc2626">${E(BM_PM_LOCS_ERR)}</div>`:''}
-  ${pms.length?rows:'<div class=card>কোনো PM ইউজার পাওয়া যায়নি।</div>'}`;
+  ${list.length?rows:'<div class=card>কোনো ইউজার পাওয়া যায়নি।</div>'}`;
 }
 
 let bmBehindOpen=false;
