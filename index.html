@@ -1260,10 +1260,13 @@ body.dark .bm-bk-st{color:#d1fae5}
 .bm-rb-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bm-rb-brand{display:flex;align-items:center;gap:10px;min-width:0}
 .bm-rb-ico{
-  width:42px;height:42px;border-radius:13px;
-  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);
-  display:grid;place-items:center;font-weight:900;font-size:15px;color:#fff;flex-shrink:0;
+  width:44px;height:44px;border-radius:50%;
+  background:#fff;border:2px solid rgba(255,255,255,.88);
+  display:grid;place-items:center;overflow:hidden;flex-shrink:0;
+  box-shadow:0 3px 10px rgba(0,0,0,.22);padding:2px;
 }
+.bm-rb-ico img{width:100%;height:100%;object-fit:contain;border-radius:50%;display:block}
+.bm-rb-ibtn.moon-btn{background:rgba(255,255,255,.94);border-color:#fde68a;color:#f59e0b;font-size:16px}
 .bm-rb-title{min-width:0}
 .bm-rb-title b{display:block;font-size:16.5px;font-weight:800;line-height:1.15;color:#fff}
 .bm-rb-title small{display:block;font-size:11px;color:#dbeafe;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
@@ -1358,6 +1361,21 @@ body.bm-ccc-rb .cal-ico div,body.bm-ccc-rb .mc18-cal-top{background:linear-gradi
 .pm-loc-off{background:#fee2e2;color:#991b1b}
 .pm-loc-map{text-decoration:none;background:#0b1437;color:#fde68a;border:1px solid #f59e0b;font-size:11.5px;font-weight:800;padding:7px 11px;border-radius:8px;white-space:nowrap}
 .pm-loc-map.dis{background:#e2e8f0;color:#64748b;border-color:#cbd5e1;pointer-events:none}
+
+
+/* rbt-v31: Hide duplicate inner header inside Progress Card & compact spacing for CCC Admin */
+body.bm-ccc-rb .mc18-topbar{display:none!important}
+body.bm-ccc-rb .mc18-hero{padding:11px 13px!important;margin-bottom:9px!important}
+body.bm-ccc-rb .mc18-cd-row{margin-top:0!important}
+body.bm-ccc-rb .mc18-big{font-size:29px!important}
+body.bm-ccc-rb .mc18-ring{width:64px!important;height:64px!important}
+body.bm-ccc-rb .mc18-ring svg{width:64px!important;height:64px!important}
+body.bm-ccc-rb .mc18-ring b{font-size:13px!important}
+body.bm-ccc-rb .mc18-strip{padding:6px 10px!important;margin-bottom:8px!important}
+body.bm-ccc-rb .mc18-kpis{margin-bottom:8px!important;gap:7px!important}
+body.bm-ccc-rb .mc18-kpi{padding:9px 5px!important}
+body.bm-ccc-rb .mc18-spot{padding:8px 11px!important;margin-bottom:8px!important}
+body.bm-ccc-rb .mc18-tile{padding:12px 8px 10px!important}
 
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
@@ -2867,24 +2885,24 @@ function vH(){
   const tileSub={0:'Device ID Match',1:'Spot & Manual',2:'Monthly Summary',3:'Visual Summary',4:bkInfo.sub,5:'Month / Reader',6:(st.pendingCnt>0?`${st.pendingCnt} জন বাকি (Leave বাদে)`:'আজ সবার এন্ট্রি সম্পন্ন'),8:'Excel Upload',9:'Admin Synced',10:'Division & CCC Wise',11:'Manage Users',12:'Admin List',13:'AVG Reading/Hrs সহ',16:'Upload Excel',17:(sdCnt>0?`${sdCnt} টি লাইন অফ চলছে`:'কোনো শাটডাউন নেই')};
   const tileGrad={0:'#059669,#10b981',1:'#b45309,#f59e0b',2:'#4527a0,#9575cd',3:'#9d174d,#f472b6',4:'#475569,#94a3b8',5:'#0f766e,#2dd4bf',6:'#059669,#10b981',8:'#2e7d32,#66bb6a',9:'#4527a0,#9575cd',10:'#0b5394,#2575c0',11:'#6d28d9,#a78bfa',12:'#0f766e,#2dd4bf',13:'#00796b,#26a69a',16:'#0284c7,#38bdf8',17:'#dc2626,#f87171'};
   const syncClean=String(SYNC_ST||'').replace(/☁️?\s*/g,'').trim()||'Synced';
+  const isDarkNow=(typeof curTheme==='function'?curTheme()==='dark':document.body.classList.contains('dark'));
   const rbHdrHtml=(!isSup)?`<div class="bm-rb-hdr noprint">
     <div class=bm-rb-top>
       <div class=bm-rb-brand>
-        <div class=bm-rb-ico>BM</div>
+        <div class=bm-rb-ico><img src="${PACE_LOGO}" alt="PACE Computer Services"></div>
         <div class=bm-rb-title>
           <b>Billing Monitor</b>
           <small>${E(ORG||'CCC Office')} · WBSEDCL</small>
         </div>
       </div>
       <div class=bm-rb-btns>
-        <button type=button class=bm-rb-ibtn title="Sync" onclick="if(typeof loadOffice==='function'&&OID){loadOffice(OID,ORG,O_PM).then(()=>R())}else{R()}">↻</button>
-        <button type=button class=bm-rb-ibtn title="Backup" onclick="T=4;R();scrollTo(0,0)">↓</button>
-        <button type=button class=bm-rb-ibtn title="Profile" onclick="T=14;R();scrollTo(0,0)">👤</button>
+        <button type=button class=bm-rb-ibtn title="Cloud Upload / Sync" onclick="if(typeof loadOffice==='function'&&OID){loadOffice(OID,ORG,O_PM).then(()=>R())}else{R()}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/></svg></button>
+        <button type=button class=bm-rb-ibtn title="Backup" onclick="T=4;R();scrollTo(0,0)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="17"/><polyline points="7 12 12 17 17 12"/></svg></button>
+        <button type=button class="bm-rb-ibtn moon-btn" title="Day / Night Mode" onclick="if(typeof toggleTheme==='function'){toggleTheme()}else{document.body.classList.toggle('dark');R()}">${isDarkNow?'☀️':'🌙'}</button>
       </div>
     </div>
     <div class=bm-rb-meta>
       <span class=bm-rb-sync><span class=bm-rb-dot></span>${E(syncClean)}</span>
-      <span class=bm-rb-close>⏳ Closing: ${cy.daysLeft} Days Left</span>
     </div>
   </div>`:'';
   return `${rbHdrHtml}${nwWarn}
@@ -3726,7 +3744,7 @@ function vProfile(){
   </div>
   ${bmProfilePrefsHtml()}
   <div style="text-align:center;margin:22px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.22)">
-    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v3.0 (rbt-v30)</div>
+    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v3.1 (rbt-v31)</div>
     <div style="font-size:11px;color:#047857;margin-top:2px">Last Updated: 01 Jan 2027</div>
     <div style="font-size:10.5px;color:var(--m);margin-top:6px;font-weight:600">🔒 Your data is encrypted &amp; protected</div>
   </div>`;
