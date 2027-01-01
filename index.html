@@ -1141,6 +1141,9 @@ body.dark .bm-bk-st{color:#d1fae5}
 @keyframes bmHolScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .bm-hol-item{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700}
 .bm-hol-dt{background:rgba(245,158,11,.2);color:#fde68a;border:1px solid rgba(245,158,11,.55);font-size:10.5px;font-weight:800;padding:1.5px 7px;border-radius:999px;white-space:nowrap}
+.bm-hol-bar.today{background:#1e1b4b;border-top-color:rgba(248,113,113,.45);border-bottom-color:#22c55e}
+.bm-hol-lbl.today{background:#dc2626;color:#fff}
+.bm-hol-dt.today{background:rgba(220,38,38,.28);color:#fecaca;border-color:rgba(248,113,113,.6)}
 
 .bm-hc-bg{position:fixed;inset:0;background:rgba(15,23,42,.66);z-index:9990;display:none;align-items:center;justify-content:center;padding:10px}
 .bm-hc-bg.open{display:flex}
@@ -3592,7 +3595,7 @@ function vProfile(){
   </div>
   ${bmProfilePrefsHtml()}
   <div style="text-align:center;margin:22px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.22)">
-    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v2.8 (rbt-v28)</div>
+    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v2.9 (rbt-v29)</div>
     <div style="font-size:11px;color:#047857;margin-top:2px">Last Updated: 31 Dec 2026</div>
     <div style="font-size:10.5px;color:var(--m);margin-top:6px;font-weight:600">🔒 Your data is encrypted &amp; protected</div>
   </div>`;
@@ -5664,13 +5667,42 @@ function bmGetTomorrowHolidayItems(refDate){
   return items;
 }
 
-function bmHolidayEveBannerHtml(){
-  const items=bmGetTomorrowHolidayItems();
-  if(!items.length)return '';
-  const chunk=items.map(it=>`<span class="bm-hol-item"><span class="bm-hol-dt">${it.dt}</span><span>আগামীকাল ছুটি: ${it.txt}</span></span>`).join('')
-    + `<span class="bm-hol-item"><span class="bm-hol-dt">2027 Calendar</span><span>ক্লিক করে পুরো ২০২৭ ছুটির তালিকা দেখুন</span></span>`;
-  return `<div class="bm-hol-bar noprint" role="button" tabindex="0" onclick="bmOpenHoliday2027Modal()" title="ক্লিক করে পুরো ২০২৭ হলিডে ক্যালেন্ডার দেখুন">
-    <div class="bm-hol-lbl">📢 আগামীকাল ছুটি</div>
+function bmGetTodayHolidayBannerItems(refDate){
+  const now=refDate?new Date(refDate):new Date();
+  const y=now.getFullYear(),m=now.getMonth(),d=now.getDate(),dow=now.getDay();
+  const dtLbl=`${String(d).padStart(2,'0')} ${BM_HOL_MS[m]} ${y} (${BM_HOL_DOW_BN[dow]})`;
+  const key=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const items=[];
+  const hols=BM_WB_HOL_2027.filter(x=>x.y===y&&x.m===m&&x.d===d);
+  hols.forEach(h=>{
+    const extra = key==='2027-01-01' ? ' — সবাইকে শুভ নববর্ষ ২০২৭!' : (h.type==='reg' ? ' [আঞ্চলিক/বিশেষ]' : '');
+    items.push({dt:dtLbl,txt:`আজ অফিসিয়াল ছুটি: ${h.name}${extra}`});
+  });
+  if(!items.length){
+    const obs=BM_SUN_OBS_2027.filter(x=>x.y===y&&x.m===m&&x.d===d);
+    if(obs.length){
+      items.push({dt:dtLbl,txt:`আজ অফিসিয়াল ছুটি: ${obs.map(x=>x.name).join(' & ')}`});
+    }
+  }
+  return items;
+}
+
+function bmHolidayEveBannerHtml(refDate){
+  const todayItems=bmGetTodayHolidayBannerItems(refDate);
+  const eveItems=bmGetTomorrowHolidayItems(refDate);
+  if(!todayItems.length&&!eveItems.length)return '';
+  const isToday=todayItems.length>0;
+  const barCls=isToday?'bm-hol-bar today noprint':'bm-hol-bar noprint';
+  const lblCls=isToday?'bm-hol-lbl today':'bm-hol-lbl';
+  const dtCls=isToday?'bm-hol-dt today':'bm-hol-dt';
+  const lblTxt=isToday?'🎉 আজ ছুটি':'📢 আগামীকাল ছুটি';
+  const parts=[];
+  todayItems.forEach(it=>parts.push(`<span class="bm-hol-item"><span class="${dtCls}">${it.dt}</span><span>${it.txt}</span></span>`));
+  eveItems.forEach(it=>parts.push(`<span class="bm-hol-item"><span class="${dtCls}">${it.dt}</span><span>আগামীকাল ছুটি: ${it.txt}</span></span>`));
+  parts.push(`<span class="bm-hol-item"><span class="${dtCls}">2027 Calendar</span><span>ক্লিক করে পুরো ২০২৭ ছুটির তালিকা দেখুন</span></span>`);
+  const chunk=parts.join('');
+  return `<div class="${barCls}" role="button" tabindex="0" onclick="bmOpenHoliday2027Modal()" title="ক্লিক করে পুরো ২০২৭ হলিডে ক্যালেন্ডার দেখুন">
+    <div class="${lblCls}">${lblTxt}</div>
     <div class="bm-hol-vp"><div class="bm-hol-track">${chunk}${chunk}</div></div>
   </div>`;
 }
