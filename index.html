@@ -1454,6 +1454,84 @@ body.dark .bm-p06-actbtn.red b{color:#fca5a5}
 .ul-role-tag.pm{background:#dbeafe;color:#1d4ed8}
 .ul-role-tag.ccc{background:#dcfce7;color:#15803d}
 
+
+/* ===== rbt-v3.4: 6 Approved UI Upgrades ===== */
+
+/* (1) Inline Header Scrolling Text Between Home & Cloud Icon */
+.top.noprint{display:flex!important;align-items:center!important;gap:8px!important;padding:8px 10px!important;background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 55%,#2563eb 100%)!important;border-radius:14px!important;margin-bottom:10px!important;box-shadow:0 4px 14px rgba(29,78,216,.24)!important}
+.top.noprint .hb{width:34px!important;height:34px!important;border-radius:10px!important;border:1px solid rgba(255,255,255,.28)!important;background:rgba(255,255,255,.16)!important;color:#fff!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex-shrink:0!important;padding:0!important;margin:0!important}
+.bm-in-marq{flex:1;min-width:0;height:32px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;overflow:hidden;padding:0 3px;cursor:pointer}
+.bm-in-marq.today{background:rgba(220,38,38,.90);border-color:rgba(254,202,202,.55)}
+.bm-in-marq.tmr{background:rgba(217,119,6,.92);border-color:rgba(253,230,138,.55)}
+.bm-in-mtag{flex-shrink:0;font-size:9.8px;font-weight:800;padding:3px 7px;border-radius:99px;background:rgba(255,255,255,.22);color:#fff;margin-right:5px;white-space:nowrap}
+.bm-in-mview{flex:1;min-width:0;overflow:hidden;position:relative}
+.bm-in-mtrack{display:inline-block;white-space:nowrap;font-size:11.3px;font-weight:700;color:#fff;padding-left:100%;animation:bmInScroll 14s linear infinite}
+.bm-in-marq:hover .bm-in-mtrack,.bm-in-marq:active .bm-in-mtrack{animation-play-state:paused}
+@keyframes bmInScroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+.top.noprint .csave{width:34px!important;height:34px!important;border-radius:10px!important;border:1px solid rgba(110,231,183,.55)!important;background:rgba(16,185,129,.22)!important;color:#fff!important;padding:0!important;margin:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex-shrink:0!important}
+.top.noprint #syncst{display:none!important}
+
+/* (2) Bottom Navigation Bar — #16 Slim Horizontal Bar */
+.bnav{left:8px!important;right:8px!important;bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;border-radius:16px!important;padding:5px!important;border:1px solid var(--bd)!important;background:rgba(255,255,255,.96)!important;box-shadow:0 6px 22px rgba(15,23,42,.12)!important}
+body.dark .bnav{background:rgba(19,28,49,.96)!important;border-color:#24324f!important}
+.bnav-inner{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:3px!important;padding:0!important}
+.bnav-btn,.bnav button{
+  flex-direction:row!important;gap:4px!important;padding:9px 3px!important;border-radius:11px!important;
+  font-size:10px!important;font-weight:700!important;min-height:0!important;height:auto!important;
+  align-items:center!important;justify-content:center!important;white-space:nowrap!important;
+}
+.bnav-btn svg,.bnav button svg{width:15px!important;height:15px!important;flex-shrink:0!important}
+.bnav-btn.on,.bnav button.on,.bnav-btn.active,.bnav button.active{
+  background:#1d4ed8!important;color:#fff!important;box-shadow:0 4px 12px rgba(29,78,216,.28)!important;
+}
+.bnav-btn.on svg,.bnav button.on svg,.bnav-btn.active svg,.bnav button.active svg{stroke:#fff!important;color:#fff!important}
+
+/* (3) Billing Summary Card — #02 Royal Gradient Hero Card */
+.sp21-card.bm-sum02{
+  background:linear-gradient(145deg,#1e3a8a 0%,#1d4ed8 55%,#2563eb 100%)!important;
+  border:none!important;color:#fff!important;border-radius:18px!important;
+  box-shadow:0 10px 26px rgba(29,78,216,.28)!important;
+}
+.sp21-card.bm-sum02 .sp21-left{background:transparent!important;color:#fff!important}
+.sp21-card.bm-sum02 .sp21-left .rg,.sp21-card.bm-sum02 .sp21-left .dt{color:rgba(255,255,255,.88)!important}
+.sp21-card.bm-sum02 .sp21-right{border-left:1px solid rgba(255,255,255,.16)!important}
+.sp21-card.bm-sum02 .sp21-r{border-bottom-color:rgba(255,255,255,.16)!important;color:#fff!important}
+.sp21-card.bm-sum02 .sp21-r span{color:rgba(255,255,255,.82)!important}
+.sp21-card.bm-sum02 .sp21-foot{padding:0 12px 12px!important;border-top:none!important}
+.sp21-card.bm-sum02 .sp21-rw{
+  background:#fff!important;color:#1d4ed8!important;border:none!important;border-radius:12px!important;
+  font-weight:800!important;box-shadow:0 4px 12px rgba(0,0,0,.14)!important;width:100%!important;
+}
+
+/* (4) Daily Reading Entry + Export Bar + Behind Target — Royal Blue Color-Only (Same Layout) */
+.sp21-card{border:1.5px solid #93c5fd!important;box-shadow:0 6px 20px rgba(29,78,216,.09)!important}
+.sp21-left:not(.red){background:linear-gradient(175deg,#eff6ff 0%,#dbeafe 100%)!important;color:#1e3a8a!important}
+.sp21-left:not(.red) .rg{color:#1e3a8a!important}
+.sp21-left:not(.red) .dt{color:#1d4ed8!important}
+.sp21-rw{background:linear-gradient(135deg,#1e3a8a,#2563eb)!important;color:#fff!important;border:none!important}
+button.p{background:linear-gradient(135deg,#1d4ed8,#2563eb)!important;color:#fff!important;border-color:#1d4ed8!important}
+.bm-exp-xls{background:linear-gradient(135deg,#0f172a,#1e3a8a)!important;color:#fff!important;border:0!important}
+.bm-exp-shr{border:1.5px solid #93c5fd!important;background:var(--c)!important;color:var(--t)!important}
+body.dark .sp21-card{border-color:#2563eb!important}
+body.dark .sp21-left:not(.red){background:linear-gradient(175deg,#172554 0%,#1e3a8a 100%)!important;color:#dbeafe!important}
+body.dark .bm-exp-shr{border-color:#2563eb!important}
+
+/* (5) Profile #06 — App Customize Button & Bottom-Sheet Modal */
+.bm-p06-actbtn.cust{border-color:rgba(29,78,216,.38)!important;background:linear-gradient(135deg,rgba(29,78,216,.09),var(--c))!important}
+.bm-p06-actbtn.cust b{color:#1d4ed8!important}
+body.dark .bm-p06-actbtn.cust{background:linear-gradient(135deg,rgba(37,99,235,.22),#131c31)!important;border-color:rgba(96,165,250,.45)!important}
+body.dark .bm-p06-actbtn.cust b{color:#93c5fd!important}
+.bm-p06-full{grid-column:1 / -1!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important}
+.bm-cust-ov{position:fixed;inset:0;background:rgba(15,23,42,.56);z-index:260;display:none;align-items:flex-end;justify-content:center;padding:10px;backdrop-filter:blur(4px)}
+.bm-cust-ov.open{display:flex}
+.bm-cust-sheet{width:100%;max-width:440px;background:var(--c);border:1px solid var(--bd);border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.bm-cust-hdr{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
+.bm-cust-hdr h3{margin:0;font-size:14.5px;font-weight:800;color:#fff}
+.bm-cust-x{background:rgba(255,255,255,.22);color:#fff;border:none;width:28px;height:28px;border-radius:50%;font-size:17px;cursor:pointer;font-weight:700;padding:0;margin:0}
+.bm-cust-body{padding:12px 14px 16px;max-height:78vh;overflow:auto}
+.bm-cust-body .bm-pref-box{margin:0!important;border:none!important;padding:0!important;background:transparent!important;box-shadow:none!important}
+.bm-cust-body .bm-pref-box h3{display:none!important}
+
 </style></head><body>
 <div class="bg-mesh" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
 <div id="v"></div>
@@ -2125,13 +2203,13 @@ const drKpiStrip=`<div class=bm-kpi-strip>
 </div>`;
 const sp21Pct=Math.min(100,Math.max(0,pc(T0)));
 const sp21Dash=(sp21Pct/100*238.8).toFixed(1);
-const sc=B.length?`${bmAutoBackupBanner()}${bmClosingChecklistHtml(dkey())}<div class="sp21-card">
+const sc=B.length?`${bmAutoBackupBanner()}${bmClosingChecklistHtml(dkey())}<div class="sp21-card bm-sum02">
   <div class=sp21-split>
     <div class=sp21-left>
       <div style="position:relative;width:94px;height:94px">
         <svg width="94" height="94" viewBox="0 0 96 96">
-          <circle cx="48" cy="48" r="38" fill="none" stroke="rgba(6,78,59,.15)" stroke-width="9"/>
-          <circle cx="48" cy="48" r="38" fill="none" stroke="#059669" stroke-width="9" stroke-dasharray="${sp21Dash} 238.8" stroke-linecap="${sp21Pct>0?'round':'butt'}" transform="rotate(-90 48 48)"/>
+          <circle cx="48" cy="48" r="38" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="9"/>
+          <circle cx="48" cy="48" r="38" fill="none" stroke="#ffffff" stroke-width="9" stroke-dasharray="${sp21Dash} 238.8" stroke-linecap="${sp21Pct>0?'round':'butt'}" transform="rotate(-90 48 48)"/>
         </svg>
         <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1">
           <b style="font-size:16px;font-weight:900">${p(pc(T0))}</b>
@@ -2143,15 +2221,14 @@ const sc=B.length?`${bmAutoBackupBanner()}${bmClosingChecklistHtml(dkey())}<div 
       ${isOwn&&bmLastUpdFmt(cy)?`<small class=dt>🕒 ${E(bmLastUpdFmt(cy))}</small>`:''}
     </div>
     <div class=sp21-right>
-      <div class=sp21-r><span>Allocated</span><b style="color:#ea580c">${n(T0.a)}</b></div>
-      <div class=sp21-r><span>Complete</span><b style="color:#059669">${n(T0.dn)}</b></div>
-      <div class=sp21-r><span>Unbill</span><b style="color:#dc2626">${n(ub(T0))}</b></div>
-      <div class=sp21-r><span>Power Off</span><b style="color:#b45309">${cycSdTotalM>0?sdFmtDur(cycSdTotalM):'0m'}</b></div>
+      <div class=sp21-r><span>Allocated</span><b style="color:#ffffff">${n(T0.a)}</b></div>
+      <div class=sp21-r><span>Complete</span><b style="color:#6ee7b7">${n(T0.dn)}</b></div>
+      <div class=sp21-r><span>Unbill</span><b style="color:#fca5a5">${n(ub(T0))}</b></div>
+      <div class=sp21-r><span>Power Off</span><b style="color:#fde68a">${cycSdTotalM>0?sdFmtDur(cycSdTotalM):'0m'}</b></div>
     </div>
   </div>
   <div class=sp21-foot>
-    <button type=button class="sp21-rw noprint" onclick="showDRList=!showDRList;R()">${showDRList?'Hide Reader Wise View':'👥 Reader Wise View'}</button>
-    ${showDRList?'Hide Reader Wise View':'Reader Wise View'}</button></div>
+    <button type=button class="sp21-rw noprint" onclick="showDRList=!showDRList;R()">${showDRList?'Hide Reader Wise View':'👥 Reader Wise View'}</button></div>
 ${showDRList?`<div class=rlist style="margin-top:6px"><b>রিডার ধরে</b>${B.map((g,i)=>{
   const rn=g.nm.trim().toLowerCase();
   const isTop=drTopSet.has(g.emp);
@@ -2164,7 +2241,7 @@ ${showDRList?`<div class=rlist style="margin-top:6px"><b>রিডার ধর�
 
     <div class="sp21-acts noprint">
       <button type=button class=p onclick=pd()>⬇️ PDF সেভ</button>
-      <button type=button style="background:#14532d;color:#fff;border:0" onclick="bmExportDailyExcel()">📊 Excel</button>
+      <button type=button class=bm-exp-xls onclick="bmExportDailyExcel()">📊 Excel</button>
       <button type=button style="background:var(--c);color:var(--t);border:1px solid var(--b)" onclick=sd()>↗️ শেয়ার</button>
     </div>
     ${isOwn?'<button type=button class=noprint style="width:100%;margin:7px 0 0;background:#25D366;color:#fff;border:0;font-weight:800;padding:8px;border-radius:10px" onclick=sendPmDailySummaryWa()>📲 PM Daily Summary</button>':''}
@@ -2210,7 +2287,7 @@ tb=G.length?`<table class=dt style="--pfs:${fs}px"><tr><th class="sc dc" rowspan
 <tr class=sm><th class=sc>Summary</th>${G.map(gc).join('')}</tr>`+sch+
 ds.map((d,di)=>{const k=dk(d),isFut=di>drLastIdx;return `<tr${isFut?' class=dr-fut':''}><td class=sc>${dlb(d)}</td>${G.map(g=>{const sdM=g.emp?(sdMap.byRD[g.nm.trim().toLowerCase()+'|'+k]||0):0;return `<td colspan=3${sdM>0?` title="⚡ ${sdFmtDur(sdM)} Power Off"`:''}>${g.d[k]!=null?(isDrOff(g.d[k])?`<span class="dr-off-tag ${g.d[k]==='OFF'?'off':'leave'}">${drOffLbl(g.d[k]).toUpperCase()}</span>`:n(drNum(g.d[k]))):''}${sdM>0?`<br><small style="color:#b45309;font-size:8px;font-weight:700">⚡${sdFmtDur(sdM)}</small>`:''}</td>`}).join('')}</tr>`}).join('')+`</table>`:'';
 return H+admBox+pickD()+`<div class=dprint>${bmOfficialHdrHtml('Daily Reading Report',rg,ORG)}<div class="pt org noprint">${E(ORG)}</div><div class="pt noprint">Daily Reading Report</div>${sc}${wp}
-<div class="card noprint"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><h3 style="margin:0">রোজকার রিডিং এন্ট্রি</h3><button type=button style="margin:0;padding:5px 10px;font-size:11.5px;font-weight:700;background:${showBulkEntry?'var(--teal,#0b6b53)':'var(--c)'};color:${showBulkEntry?'#fff':'inherit'};border:1px solid var(--b);border-radius:8px" onclick="showBulkEntry=!showBulkEntry;if(!bulkDate||bulkDate<'${dk(ds[0])}'||bulkDate>'${dk(ds[ds.length-1])}')bulkDate='${dk(ds[si])}';R()">${showBulkEntry?'Single Entry':'⚡ Quick Bulk Entry'}</button></div>
+<div class="card noprint"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><h3 style="margin:0;color:#1e3a8a">রোজকার রিডিং এন্ট্রি</h3><button type=button style="margin:0;padding:5px 10px;font-size:11.5px;font-weight:700;background:${showBulkEntry?'var(--teal,#0b6b53)':'var(--c)'};color:${showBulkEntry?'#fff':'inherit'};border:1px solid var(--b);border-radius:8px" onclick="showBulkEntry=!showBulkEntry;if(!bulkDate||bulkDate<'${dk(ds[0])}'||bulkDate>'${dk(ds[ds.length-1])}')bulkDate='${dk(ds[si])}';R()">${showBulkEntry?'Single Entry':'⚡ Quick Bulk Entry'}</button></div>
 ${showBulkEntry?`<div class=bq-wrap>
   <label style="margin:0 0 6px;display:block">তারিখ (Bulk Date)<select id=bqDate onchange="bulkDate=this.value;R()">${ds.map(d=>{const k=dk(d),cur=(bulkDate||dk(ds[si]));return `<option value="${k}" ${k===cur?'selected':''}>${lab(d)}</option>`}).join('')}</select></label>
   <div style="display:grid;grid-template-columns:1fr 74px 72px auto;gap:6px;font-size:10.5px;font-weight:700;color:var(--m);padding:4px 0;border-bottom:1px solid var(--b)"><span>Reader</span><span>Alloc.</span><span>Reading</span><span>Off/L</span></div>
@@ -2965,12 +3042,9 @@ function vH(){
   const isDarkNow=(typeof curTheme==='function'?curTheme()==='dark':document.body.classList.contains('dark'));
   const rbHdrHtml=(!isSup)?`<div class="bm-rb-hdr noprint">
     <div class=bm-rb-top>
-      <div class=bm-rb-brand>
+      <div class=bm-rb-brand style="flex:1;min-width:0">
         <div class=bm-rb-ico><img src="${PACE_LOGO}" alt="PACE Computer Services"></div>
-        <div class=bm-rb-title>
-          <b>Billing Monitor</b>
-          <small>${E(ORG||'CCC Office')} · WBSEDCL</small>
-        </div>
+        ${bmInlineMarqHtml()}
       </div>
       <div class=bm-rb-btns>
         <button type=button class=bm-rb-ibtn title="Cloud Upload / Sync" onclick="if(typeof loadOffice==='function'&&OID){loadOffice(OID,ORG,O_PM).then(()=>R())}else{R()}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/></svg></button>
@@ -3855,16 +3929,18 @@ function vProfile(){
     </div>
   </div>
   <div class=bm-p06-grid2>
+    <button type=button class="bm-p06-actbtn cust" onclick="bmOpenCustModal()"><b>⚙️ App Customize</b><small>Start, Table, PDF &amp; WA</small></button>
     ${!isOwn?`<button type=button class=bm-p06-actbtn onclick="openChangePw()"><b>🔑 Password</b><small>Update account password</small></button>`:`<button type=button class=bm-p06-actbtn onclick="T=27;R();scrollTo(0,0)"><b>📍 User Locations</b><small>Last Login &amp; PM Map</small></button>`}
-    <button type=button class="bm-p06-actbtn red" onclick="doLogout()"><b>🚪 Logout</b><small>Sign out safely</small></button>
+  </div>
+  <div class=bm-p06-grid2>
+    <button type=button class="bm-p06-actbtn red bm-p06-full" onclick="doLogout()"><div><b>🚪 Logout</b><small>Sign out safely from this account</small></div><span style="font-size:17px;font-weight:800">›</span></button>
   </div>
   ${fpOn?`<div class=card style="padding:10px 12px;margin-bottom:10px">
     <div class=prow style="border:none;padding:2px 0"><span>Test / Remove Fingerprint</span><span style="display:flex;gap:6px"><button type=button class=thm-btn onclick="FP_LOCKED=true;FP_MSG='';R()">Lock App</button><button type=button class=thm-btn onclick="fpTest()">Test</button><button type=button class=thm-btn style="color:#dc2626" onclick="fpDisable()">Remove</button></span></div>
   </div>`:''}
   ${FP_MSG?`<div style="font-size:12px;font-weight:700;padding:4px 0 8px;color:${FP_MSG.startsWith('✅')?'#15803d':'var(--m)'}">${E(FP_MSG)}</div>`:''}
-  ${bmProfilePrefsHtml()}
   <div style="text-align:center;margin:18px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(5,150,105,.07);border:1px solid rgba(5,150,105,.22)">
-    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v3.3 (rbt-v3.3)</div>
+    <div style="font-size:12px;font-weight:700;color:#065f46">App Version: v3.4 (rbt-v3.4)</div>
     <div style="font-size:11px;color:#047857;margin-top:2px">Last Updated: 01 Jan 2027</div>
     <div style="font-size:10.5px;color:var(--m);margin-top:3px">🔒 Your data is encrypted &amp; protected</div>
   </div>`;
@@ -4842,11 +4918,11 @@ function R(){
   if(T>=0&&lastT!==T){try{history.pushState({p:1,t:T},'')}catch{}}lastT=T;try{sessionStorage.setItem('rbtT',T)}catch{}
   const old=bdue(),
   b=old?`<div class="banner noprint">⚠️ ${new Date(bslot()).toLocaleDateString('en-GB')} তারিখের ব্যাকআপ এখনও নেওয়া হয়নি। <button onclick="T=4;R()">ব্যাকআপ নিন</button></div>`:'';
-  const top=T>=0?`<div class="top noprint"><button class=hb onclick="goH()" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><span style="display:inline-flex;align-items:center">${CS_BTN}<small id=syncst>${SYNC_ST}</small></span></div>`:'';
+  const top=T>=0?`<div class="top noprint"><button class=hb onclick="goH()" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg></button>${bmInlineMarqHtml()}<span style="display:inline-flex;align-items:center">${CS_BTN}<small id=syncst>${SYNC_ST}</small></span></div>`:'';
   const foot=T<0?'':`<div class="hf noprint"><div class=hf-inner style="justify-content:center"><span id=hdt>${fmtDT()}</span></div></div>`;
   const offBan=!navigator.onLine?'<div class="bm-offline-ban noprint">📴 অফলাইনে আছেন — নেট এলে ডেটা অটো সেভ হবে।</div>':'';
   const lhHtml=BM_LH_TABS.includes(T)?`<div class=bm-lh-print><img src="${PACE_LETTERHEAD}" alt="PACE Computer Services"></div>`:'';
-  $('#v').innerHTML=top+bmHolidayEveBannerHtml()+offBan+b+lhHtml+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR,vProfile,vReportHub,vConsumerDash,vShutdown,vMonthlyCompare,vReaderScorecard,vCCCRanking,vWeeklySummary,vZeroMissed,vYearlyConsolidated,vAnchalBillingVsShutdown,vDivisionTrend,vRedFlagReport,vPmLocations][T])()+foot+bnavHtml();
+  $('#v').innerHTML=top+offBan+b+lhHtml+(T<0?vH:[vR,vE,vRp,vC,vB,vS,vD,vH,vN,vN,vAdminRep,vManage,vUserDetails,vMR,vProfile,vReportHub,vConsumerDash,vShutdown,vMonthlyCompare,vReaderScorecard,vCCCRanking,vWeeklySummary,vZeroMissed,vYearlyConsolidated,vAnchalBillingVsShutdown,vDivisionTrend,vRedFlagReport,vPmLocations][T])()+foot+bnavHtml();
   if(T==1)pv(1);if(T==6&&$('#dcv'))dc();if(T<0&&document.getElementById('mc18RingFg'))bmAnimHomeRing(window._mc18TargetPct||0);
   if(!_bmHpShownThisLoad)setTimeout(bmMaybeShowHolidayPopup,180);
 }
@@ -6344,6 +6420,38 @@ async function bmLoadPmLocations(force){
     BM_PM_LOCS_ERR=(e&&e.message)||'লোকেশন ডেটা লোড করা যায়নি।';
   }
   BM_PM_LOCS_LOADING=false; R();
+}
+
+
+function bmInlineMarqHtml(refDate){
+  const todayItems=(typeof bmGetTodayHolidayBannerItems==='function')?bmGetTodayHolidayBannerItems(refDate):[];
+  const eveItems=(typeof bmGetTomorrowHolidayItems==='function')?bmGetTomorrowHolidayItems(refDate):[];
+  let cls='bm-in-marq', tag='● Live', txt='Billing Monitor v3.4 · '+(ORG||'WBSEDCL')+' · Cloud Synced';
+  if(todayItems.length){
+    cls='bm-in-marq today'; tag='🎉 আজ ছুটি';
+    txt=todayItems.map(it=>it.dt+' · '+it.txt).join('  |  ')+' — 2027 ছুটির তালিকা দেখতে ট্যাপ করুন';
+  }else if(eveItems.length){
+    cls='bm-in-marq tmr'; tag='📢 কাল ছুটি';
+    txt=eveItems.map(it=>it.dt+' · '+it.txt).join('  |  ')+' — 2027 ছুটির তালিকা দেখতে ট্যাপ করুন';
+  }
+  return `<div class="${cls}" role="button" tabindex="0" onclick="bmOpenHoliday2027Modal()" title="2027 ছুটির তালিকা"><span class=bm-in-mtag>${tag}</span><div class=bm-in-mview><div class=bm-in-mtrack>${E(txt)}</div></div></div>`;
+}
+function bmOpenCustModal(){
+  let ov=document.getElementById('bmCustOv');
+  if(!ov){
+    ov=document.createElement('div'); ov.id='bmCustOv'; ov.className='bm-cust-ov';
+    ov.onclick=e=>{if(e.target===ov)bmCloseCustModal()};
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML=`<div class=bm-cust-sheet>
+    <div class=bm-cust-hdr><h3>⚙️ App Customization (আপনার পছন্দমতো)</h3><button type=button class=bm-cust-x onclick="bmCloseCustModal()">×</button></div>
+    <div class=bm-cust-body>${bmProfilePrefsHtml()}</div>
+  </div>`;
+  ov.classList.add('open');
+}
+function bmCloseCustModal(){
+  const ov=document.getElementById('bmCustOv');
+  if(ov)ov.classList.remove('open');
 }
 
 let UL_ROLE='all', UL_PM='', UL_DIV='', UL_CCC='';
